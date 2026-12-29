@@ -18,7 +18,11 @@ const lamps = [
   [50, 'middle'],
   [55, 'low'],
 ]
-const posts = lamps.map(([col, height, nature]) => at(col, 27, lampPost({ height, nature })))
+let voice=0
+const posts = lamps.map(([col, height, nature]) => {
+  const place=nature==='false' ? null : voice++
+  return at(col,27,lampPost({height,nature,place}))
+})
 
 export const tide = [
   posts,

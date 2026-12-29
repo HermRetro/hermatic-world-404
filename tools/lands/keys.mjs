@@ -12,7 +12,7 @@ const tap = 4
 /** So long she tries to get somewhere, a minute. */
 export const patience = 7200
 
-const her = ['left', 'right', 'up', 'down', 'jump', 'use']
+const her = ['left', 'right', 'up', 'down', 'jump', 'use','tool']
 
 /** `{ keys, ticks, until }` for every part. With `any` the keys of the page are allowed as well. */
 export const keysOf = (text = '', any = false) =>

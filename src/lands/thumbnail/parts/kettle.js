@@ -1,5 +1,6 @@
 import { ink, peach, cream } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
+import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { load } from '../../kit/parts/loads/load.js'
 
@@ -33,7 +34,31 @@ function draw({ d }) {
 
 /** The kettle as something to carry. `id` is what the stand knows it by. */
 export const kettle = (more = {}) =>
-  load({ name: 'kettle', w: 14, h: 12, weight: 0.5, paint: draw, ...more })
+  load({
+    name: 'kettle',
+    w: 14,
+    h: 12,
+    weight: 0.5,
+    paint: draw,
+    // One whistle answers another. A few seconds of living light will
+    // take her back through the cliff even if the lantern has gone home.
+    hear(it, w, { name, by }) {
+      if (name !== 'whistle' || by !== w.hero || it !== w.carried) return
+      it.until = w.time + 5
+      w.noise('kettle', it.x, it.y)
+    },
+    light: (it, w) => (it.until > w.time ? { x: it.x, y: it.y - 6, radius: 78, hot: false } : null),
+    live(it, b, w, t, x, y) {
+      if (!(it.until > w.time)) return
+      emit(b.ctx, x, y - 6, 78)
+      b.d(cream, x - 3, y - 8, 6, 4)
+      for (let n = 0; n < 3; n++) {
+        const rise = w.reduced ? 4 * n : Math.floor((t * 16 + n * 5) % 15)
+        b.d(n === 1 ? cream : enamel[2], x + 9 + Math.floor(rise / 3), y - 12 - rise, 3, 2)
+      }
+    },
+    ...more,
+  })
 
 const pot = still(24, 20, (b) => {
   b.ctx.translate(4, 8)

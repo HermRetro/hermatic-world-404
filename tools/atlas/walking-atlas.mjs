@@ -1,8 +1,9 @@
 import { join } from 'node:path'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { routeHistory } from './walk-imports.mjs'
 import { walkArea, walkFrame } from './walk.mjs'
 import { changeWalk } from './walk-patch.mjs'
+import { references } from './walk-state.mjs'
 import { walkSession } from './walk-session.mjs'
 import { camera } from './offline.mjs'
 
@@ -14,9 +15,14 @@ export async function testWalk(item, camera, settings) {
     import('../../src/explore/routes.js'),
     import('../../src/explore/walk.js'),
   ])
-  const traversal = [...routes.districts.values()].some((site) => site.wheel)
+  const traversal = [...routes.districts.values()].some((site) => site.wheel || site.school)
     ? await import('../../src/explore/traversal.js')
     : undefined
+  const rooms = new URL('../../src/explore/inside/rooms.js', import.meta.url)
+  if (existsSync(rooms)) {
+    const { doors = [] } = await import(rooms)
+    for (const door of doors) references(routes).addDoor(door)
+  }
   return walkSession(routes, walking, camera, item, settings, traversal)
 }
 

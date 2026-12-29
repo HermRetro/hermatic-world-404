@@ -49,7 +49,14 @@ const slab = still(26, 8, (b) => {
 })
 const stone = {
   layer: 1,
-  start: (it) => Object.assign(it, { air: false, sprung: -9, fell: -9 }),
+  touchedBy:{
+    key(it,w) {
+      const whole=it.land.things.find(({kind})=>kind===under)
+      if(!w.kept(whole)) press(it,w,whole)
+    },
+    lens(it,w){ it.shone = w.time }
+  },
+  start: (it) => Object.assign(it, { shone:-9, air: false, sprung: -9, fell: -9 }),
   step(it, w) {
     const h = w.hero
     const whole = it.land.things.find(({ kind }) => kind === under)
@@ -57,6 +64,9 @@ const stone = {
     if (!h.ground || !it.air) return
     it.air = false
     if (w.kept(whole) || !near(h, it.x, it.y, 13, 8)) return
+    // Until the race is loaded this slab is under the winch. Jumping to
+    // load it must never erase a moon already pressed on another night.
+    if(it.x === 3130 && w.game?.errands.has('race-chain') && !w.game.errands.has('race-weight')) return
     press(it, w, whole)
   },
   atop(it, b, w) {
@@ -67,7 +77,7 @@ const stone = {
     slab(b.ctx, it.x, y)
     if (!it.bit) return
     // A very small moon, worn nearly away. It is sharp again once the other dial has been set.
-    const sharp = w.on(null, 'undercroft/sundial') || down
+    const sharp = w.on(null, 'undercroft/sundial') || down || w.time-it.shone<6
     const [x, v] = [R(it.x), y - 5]
     b.d(sharp ? cream : '#76739a', x - 2, v - 1, 4, 1)
     b.d(sharp ? cream : '#76739a', x - 3, v, 3, 2)

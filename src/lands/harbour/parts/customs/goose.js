@@ -4,6 +4,7 @@ import { goose } from '../../../kit/parts/creatures/fowl.js'
 import { done } from '../../../kit/parts/finds/done.js'
 import { toward } from '../../../kit/numbers.js'
 import { size } from '../../../kit/tiles.js'
+import { taken } from '../../furniture/kites.js'
 import { hidden } from '../visitor/cloth.js'
 
 // Customs. The goose clears every crate, but visitors are not on its list: whoever walks past it from the field is
@@ -77,6 +78,7 @@ const customsKind = {
       awe: 0,
       dreams: false,
       stamped: 0,
+      inspecting: 0,
     })
     it.x = it.homeX
     it.end = it.homeX + it.long * size
@@ -94,10 +96,23 @@ const customsKind = {
     else if (h.x < it.homeX - 14) it.guest = false
     const here = inYard(it, h) && !h.ride
     if (w.kept(it) || it.guest) return nod(it, h, dt)
+    // Freight is allowed. A paper kite let go at speed just before the
+    // gate gets a thorough inspection while its owner slips past.
+    it.inspecting = Math.max(0,it.inspecting - dt)
     if (!here) {
+      const kite = taken(w)
+      if (kite && kite.up > 0.8 && h.vx > 0 && it.homeX-h.x < 44 && it.homeX>h.x && !it.inspecting) {
+        it.inspecting = 2.4
+        w.noise('goose',it.x,it.y,{soft:true})
+      }
       it.dir = Math.abs(h.x - it.x) < 200 ? Math.sign(h.x - it.x) || -1 : -1
       if (noon(w) && Math.abs(h.x - it.x) >= 60) return inspect(it, w, dt)
       return walkTo(it, it.homeX, stroll, dt)
+    }
+    if (it.inspecting) {
+      it.dir = -1
+      if (h.x > it.end - 2*size) pass(it,w,h)
+      return walkTo(it,it.homeX,stroll,dt)
     }
     if (hidden(it.land)) return escort(it, w, h, dt)
     it.dir = Math.sign(h.x - it.x) || 1
@@ -108,6 +123,11 @@ const customsKind = {
     if (noon(w)) b.d('#0a1022', R(it.x) - 15, R(it.y), 31, 2)
     made.kind.paint(it, b, w, t)
     cap(it, b, w, t)
+    if (it.inspecting) {
+      const [x,y]=[R(it.x)-17,R(it.y)-43]
+      b.d('#ffcc87',x,y-5,2,6)
+      b.d('#fff3bb',x,y+3,2,2)
+    }
   },
 }
 

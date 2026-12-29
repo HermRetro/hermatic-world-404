@@ -227,6 +227,18 @@ export const swimmer = (options) => ({ kind, obeys: 'swimmer', w: long, h: 120, 
 
 // ---- the chair by the window
 const chairKind = {
+  // At the very edge of the Crown the empty spot beside the chair looks
+  // out to sea. Answer the passing window with a light of the same size.
+  acceptsTool: (it,w) => it.whale.phase === 'away' &&
+    (w.on(it.land,'gathered') || (it.whale.pass && !it.whale.pass.fright)),
+  touchedBy: {
+    lens(it,w) {
+      const {whale} = it
+      whale.kind.obey(whale,w,{except:true,act:'come',turned:false})
+      whale.wanted=false
+      w.noise('lens-click',it.x,it.y)
+    },
+  },
   layer: 1,
   reach: 12,
   start(it) {

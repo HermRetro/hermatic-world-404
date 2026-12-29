@@ -32,7 +32,7 @@ function lineAt(it, h, y) {
       }
   for (const one of it.falls) {
     const gap = h.x - one.x
-    if (one.flow > 0.5 && Math.abs(gap) < near && y > one.y - one.h && y < one.y)
+    if (one.kind.wets(one, y) && Math.abs(gap) < near && y > one.y - one.h && y < one.y)
       return { at: R(one.x), gap, stands: true, from: one.y - one.h, to: one.y }
   }
   return null

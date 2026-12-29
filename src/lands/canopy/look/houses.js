@@ -93,7 +93,27 @@ function facade(b, x, sill, { wide, high, wall, roof, hung, near }, then) {
 const listed = new Map(houses.map((one) => [one.at.join(), one]))
 export function town(b, s, _, { page }) {
   const one = listed.get(s.col - col0 + ',' + (s.row - row0))
-  if (one) facade(b, s.x, s.y, one, page === 'then')
+  if (!one) return
+  if (!one.hung && !one.near && one.at[0] !== 39) {
+    // A dark fork under the sill, tied into the street on the side
+    // opposite the pull. Leave the ladder's path clear.
+    const x = s.x - 14
+    const y = s.y + 5
+    const long = (36 - one.at[1])*16 - 5
+    const wood = page==='then'?'#935746':'#50304a'
+    const rim = page==='then'?'#dd9463':'#784450'
+    b.d('#17122b', x-5,y,11,long)
+    b.d(wood,x-4,y,8,long)
+    b.d(rim,x-4,y,2,long)
+    for (const [span, fall] of [[-14,16],[32,32]]) {
+      b.line('#17122b',x+span,y,x,y+fall,8)
+      b.line(wood,x+span,y,x,y+fall,5)
+    }
+    b.d('#17122b',x-7,y+long-7,15,7)
+    b.d(wood,x-6,y+long-6,13,6)
+    b.d(rim,x-6,y+long-6,13,1)
+  }
+  facade(b, s.x, s.y, one, page === 'then')
 }
 town.along = 19
 town.across = 4

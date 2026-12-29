@@ -9,16 +9,16 @@ import { signs } from '../texts.js'
 // The square of a cord is the first one under the ceiling, that of a strip the middle of its lower edge.
 const text = signs.cord
 const cords = [
-  at(30, 23, redCord({ carriage: 0, long: 2, text })),
-  at(76, 30, redCord({ carriage: 1, long: 1, text, plate: [-24, -41] })),
-  at(86, 23, redCord({ carriage: 2, long: 8, text })),
-  at(149, 22, redCord({ carriage: 3, long: 9, text })),
-  at(186, 30, redCord({ carriage: 4, long: 1, text, plate: [0, -34] })),
-  at(205, 22, redCord({ carriage: 5, long: 9, text: signs.diningCord, plate: [33, -6] })),
-  at(264, 30, redCord({ carriage: 6, long: 1, text })),
-  at(303, 28, redCord({ carriage: 7, long: 3, text })),
+  at(30, 25, redCord({ carriage: 0, long: 1, text, plate: [36, -32] })),
+  at(77, 30, redCord({ carriage: 1, long: 1 })),
+  at(86, 23, redCord({ carriage: 2, long: 8 })),
+  at(151, 22, redCord({ carriage: 3, long: 9 })),
+  at(181, 30, redCord({ carriage: 4, long: 1 })),
+  at(205, 22, redCord({ carriage: 5, long: 9, text: signs.diningCord, plate: [36, -32] })),
+  at(263, 30, redCord({ carriage: 6, long: 1, dx: 6 })),
+  at(303, 28, redCord({ carriage: 7, long: 3 })),
   at(354, 22, redCord({ carriage: 8, long: 9, text: signs.worksCord, plate: [-46, -30] })),
-  at(366, 22, redCord({ carriage: 9, long: 9, text })),
+  at(365, 22, redCord({ carriage: 9, long: 9 })),
 ]
 
 const strips = [
@@ -26,12 +26,12 @@ const strips = [
   [59, 29, 0],
   [103, 27, 0],
   [138, 28, 0],
-  [180, 29, -4],
+  [177, 29, -4],
   [221, 28, 6],
-  [257, 29, -4],
+  [257, 29, 3],
   [313, 24, 6],
   [333, 29, 2],
-  [367, 27, 0],
+  [371, 27, 2],
 ].map(([col, row, dy], carriage) => at(col, row, strip({ carriage, dy: dy - 3 })))
 
 const plate = (col, text, up) => at(col, 33, label({ text, look: 'brass', up, free: true, era: 'now' }))
@@ -42,5 +42,4 @@ export const cordsAndStrips = [
   at(58, 24, chorus()),
   plate(18, signs.shelf, 54),
   plate(34, signs.barrier, 66),
-  plate(43, signs.behindBarrier, 66),
 ]

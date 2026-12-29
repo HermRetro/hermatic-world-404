@@ -14,6 +14,7 @@ const wet = (it, w) => w.levelAt(R(it.x), R(it.y - 6)) !== null
 const hub = (it) => it.y - it.h + it.drop
 
 const kind = {
+  touchedBy:{ bobbin:true,key:true },
   reach: 16,
   layer: -3,
   sign: { x: cord, rise: 59 },

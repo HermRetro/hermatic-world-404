@@ -8,11 +8,11 @@ import { blockOf, ground, open } from './block.js'
 
 // The goat behind the brambles, and the note that asks not to untie it. Untied, it eats its way through to the
 // other side, and then the note. From then on it belongs to no one.
-const post = -1290
-const stands = -1270
+const post = -1297
+const stands = -1272
 const R = Math.round
 const notes = [signs.goat, signs.goatAgain, signs.goatLast].map((text) =>
-  label({ text, width: 54, up: 30 }),
+  label({ text, width: 54, up: 43, look:'card' }),
 )
 
 /** @type {any} */
@@ -126,14 +126,22 @@ const kind = {
 
 const stake = {
   // The thorns stop her a few steps past the post, and there she has to be able to do something about them.
-  reach: 40,
+  reach: 36,
   opens: true,
-  sign: { y: -38 },
+  sign: { rise: 50 },
   layer: -1,
-  start: (it) => (it.beside = false),
-  step(it, w) {
-    if (it.land.state.note) notes[it.land.kept.goat].kind.step(it, w)
+  start(it) {
+    it.beside = false
+    it.read = 0
   },
+  step(it, w, dt) {
+    if (!it.land.state.note) return
+    const h = w.hero
+    const stays = Math.abs(h.x-it.x)<22 && Math.abs(h.y-it.y)<12 && Math.abs(h.vx)<10
+    it.read = stays ? it.read+dt : 0
+    notes[it.land.kept.goat].kind.step(it, w)
+  },
+  touchedBy:{bobbin:true},
   prompt: (it, w) => (goatOf(w).does === 'tied' ? prints.untie : null),
   use(it, w) {
     goatOf(w).does = 'thorns'
@@ -153,7 +161,20 @@ const stake = {
     d('#d9bf9e', x - 4, y - 16, 9, 1)
     if (tied) d('#a88f7f', x - 4, y - 14, 9, 2)
     else for (let v = 0; v < 13; v++) d('#d9bf9e', x + 5 + (v >> 2), y - 15 + v)
-    if (it.land.state.note) notes[it.land.kept.goat].kind.paint(it, b, w)
+    if (!it.land.state.note) return
+    // A small folded warning tied to the stake. She can read it if she
+    // pauses here. The goat unfolds it too, just before eating it.
+    d(ink, x-10, y-27, 13, 10)
+    d('#cfb081', x-9, y-26, 11, 8)
+    d('#ffe3a2', x-9, y-26, 8, 2)
+    d('#7c5547', x-8, y-22, 5)
+    d('#975047', x, y-25, 2, 3)
+    if (it.read>0.45 || (goatOf(w).does==='note' && goatOf(w).chewed>0)) {
+      const note=notes[it.land.kept.goat]
+      b.line(ink,x-5,y-26,x-17,y-44,3)
+      b.line('#bd9669',x-4,y-25,x-16,y-44)
+      note.kind.paint({x:x-13-Math.round(note.w/2),y},b,w)
+    }
   },
 }
 const goatOf = (w) => w.lands.get('road').things.find((it) => it.name === 'brambles-goat')

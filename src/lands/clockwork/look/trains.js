@@ -9,7 +9,7 @@ const inRock = { body: '#33262b', shade: '#281d24', rim: '#5b4334', hole: '#1b14
 const inWood = { body: '#3a2230', shade: '#2c1927', rim: '#6b3f38', hole: '#1b1220' }
 const inFrost = { body: '#24304a', shade: '#1c2640', rim: '#43597a', hole: '#141a30' }
 const inSoot = { body: '#2e2226', shade: '#221920', rim: '#53392f', hole: '#17121b' }
-const onWall = { body: '#4a3730', shade: '#372a29', rim: '#7d5c3c', hole: '' }
+const onWall = { body: '#372a29', shade: '#271f22', rim: '#584537', hole: '' }
 const tonesOf = { 1: inRock, 2: inWood, 3: inWood, 4: inFrost, 5: inSoot, 6: inWood }
 
 // Radius and teeth. All teeth have one size, so any two of them fit.
@@ -43,7 +43,7 @@ function lies(land, x, y, r, fits) {
 }
 
 /** Fills the places that fit with wheels: one is laid down, and others are hung on to it as long as there is room. */
-function lay(land, fits, { every, near }) {
+function lay(land, fits, { every, near, links }) {
   const placed = []
   const free = (x, y, r, but) =>
     lies(land, x, y, r + near, fits) &&
@@ -59,7 +59,7 @@ function lay(land, fits, { every, near }) {
       const kind = kinds.slice(Math.floor(speck(x, y, 13) * 3)).find(({ r }) => free(u, v, r))
       if (!kind) continue
       let last = add(u, v, kind, speck(x, y, 14) < 0.5 ? -1 : 1, 0)
-      for (let n = 0; n < 4; n++) {
+      for (let n = 0; n < links; n++) {
         let next = null
         for (let k = 0; k < 14 && !next; k++) {
           const other = kinds[Math.floor(speck(u + k, v, 20 + n) * kinds.length)]
@@ -89,7 +89,8 @@ function trainsOf(land, walls, but) {
   }
   const ground = (i) => owner[i] >= 0 && bits[i] & solid && stuff[i] < 7 && !within(i, but)
   const rock = lay(land, ground, {
-    every: 88,
+    every: 132,
+    links: 2,
     near: crust,
   })
   for (const one of rock) {
@@ -99,8 +100,9 @@ function trainsOf(land, walls, but) {
     one.show = shown(tones ?? inRock, one)
   }
   const wall = lay(land, (i) => !(bits[i] & (solid | hidden | veil)) && within(i, walls), {
-    every: 72,
-    near: 2,
+    every: 144,
+    links: 1,
+    near: 10,
   })
   for (const one of wall) one.show = shown(onWall, one)
   laid.set(land, (all = [...rock, ...wall]))

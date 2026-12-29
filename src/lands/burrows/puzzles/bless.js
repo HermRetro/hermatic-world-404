@@ -8,7 +8,7 @@ import { nose } from '../parts/nose.js'
 import { pot } from '../parts/pot.js'
 import { root } from '../parts/root.js'
 import { sleeper } from '../parts/sleeper.js'
-import { bed, spareBed, stool } from '../parts/ward.js'
+import { bed, spareBed, stool, stand } from '../parts/ward.js'
 import { people } from '../texts.js'
 
 // Puzzle 10. A cork that can only be blown out, by somebody who has to be tickled first. What tickles is in the
@@ -24,7 +24,8 @@ export const bless = [
   beds,
   // The third drop falls into a pot, or on somebody's nose.
   at(89, 71, drip({ every: 3, dx: 6, from: y(65) + 5 })),
-  at(89, 71, pot({ id: 'pot-4', sort: 'large', dx: 13, era: 'now' })),
+  at(89, 71, stand({dx:13,era:'now'})),
+  at(89, 71, pot({ id: 'pot-4', sort: 'large', dx: 13, dy:-24, free:true, era: 'now' })),
   at(98, 71, spareBed({ dx: 8, era: 'now' })),
   at(97, 71, hole({ art: 'burrows-2', place: (w, it) => [x(99), mossAt(it, w, x(99))] })),
   at(97, 70, feather({ id: 'feather', free: true, dx: 14 })),

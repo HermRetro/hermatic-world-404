@@ -13,7 +13,7 @@ export const overdue = (papers) => [
   at(
     67,
     37,
-    note({ id: 'overdue', ...leafOf(papers.overdue), stays: true, dx: 13, dy: -11, free: true }),
+    note({ id: 'overdue', ...leafOf(papers.overdue), stays: true, dx: 14, dy: -topOfStand('trolley'), reach: 3, free: true }),
   ),
   at(90, 27, owl({ id: 'owl', dx: 4 })),
   at(85, 33, pipeOf({ id: 'pipe', dx: 4 })),
@@ -46,7 +46,7 @@ export const overdue = (papers) => [
       ],
     }),
   ),
-  at(82, 37, lastDrawer({ id: 'thirteen', dx: 5, card: { look: 'notice', leaves: [papers.visitor] } })),
+  at(82, 37, lastDrawer({ id: 'thirteen', dx: 13, card: { look: 'notice', leaves: [papers.visitor] } })),
 ]
 
 const leafOf = ({ title, text }) => ({ title, look: 'notice', leaves: [{ text }] })

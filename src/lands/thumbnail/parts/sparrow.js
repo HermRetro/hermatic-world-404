@@ -98,7 +98,7 @@ function wind(it, w, h, input) {
   if (head === 2 && it.head !== 2) w.noise('key-click', it.x, it.y - high)
   it.head = head
   const at = looks[it.tries % looks.length]
-  const goes = input.holdUse && !input.jump && w.footing(h)
+  const goes = (h.hold.byKey ? input.holdTool : input.holdUse) && !input.jump && w.footing(h)
   if (goes && age < at + meets + most) return
   h.hold = null
   let ends = 'ticks'
@@ -184,6 +184,11 @@ const sits = (it, w) => w.on(it.land, 'perched')
 const kind = {
   always: true,
   reach: 18,
+  both: true,
+  touchedBy: { key: true },
+  winds: true,
+  acceptsTool: (it, w) => sits(it, w) && !w.hero.hold && !!w.footing(w.hero),
+  toolPoint: (it) => ({ x: it.x - 3, y: it.y - high - 5 }),
   layer: -1,
   sign: { x: 0, y: 0 },
   mark: (it, w) => (w.kept(it) ? null : unsolved(it, w, ['item:sparrow', 'item:key'])),
@@ -199,7 +204,7 @@ const kind = {
     if (!sits(it, w)) return w.on(it.land, 'item:sparrow') ? 'Set down' : null
     return owns(w, it, 'item:key') ? 'Wind' : 'Try'
   },
-  use(it, w, h) {
+  use(it, w, h, tool) {
     if (!sits(it, w)) {
       w.set(it.land, 'perched', true, true)
       w.noise('tin', it.x, it.y - high)
@@ -219,6 +224,7 @@ const kind = {
     h.vx = 0
     h.hold = {
       kind: 'sparrow',
+      byKey: tool === 'key',
       stance: 'crank',
       turn: 0,
       step: (her, input) => wind(it, w, her, input),
@@ -269,8 +275,15 @@ const kind = {
     const [u, v] = [x + 12 + R(it.dx), y - 1 - R(it.up)]
     birdAs(it.wing, it.head, it.foot)(b.ctx, u, v + 1, { flip: it.back })
     // The hole under its wing, and its key while somebody winds.
-    if (it.does === 'wound') butterfly(b, u - 4, v - 9, (w.time - it.since) * 1.2, '#ffcf6d')
-    else if (!it.up) b.d(ink, u - 4, v - 9, 2, 2)
+    if (it.does === 'wound') {
+      butterfly(b, u - 4, v - 9, (w.time - it.since) * 1.2, '#ffcf6d')
+      if (it.head === 2) {
+        for (const side of [-1, 1]) {
+          d(cream, u + 4 + side * 9, v - 24, 1, 5)
+          d(cream, u + 2 + side * 9, v - 22, 5, 1)
+        }
+      }
+    } else if (!it.up) b.d(ink, u - 4, v - 9, 2, 2)
   },
   near(it, b, w) {
     if (w.time - it.taken < 3) aloft(it, b, w, lens, 18)

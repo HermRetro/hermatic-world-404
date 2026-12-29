@@ -2,6 +2,7 @@ import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
 import { write } from '../../kit/text/write.js'
 import { signs } from '../texts.js'
+import { rub } from '../look/margin.js'
 import { lounge } from '../parts/lounge.js'
 import { prompts } from '../../words.js'
 import { box, brass, ink, knob, out, part, R, slate, wobble } from './paints.js'
@@ -11,6 +12,7 @@ import { box, brass, ink, knob, out, part, R, slate, wobble } from './paints.js'
 // Half a bed holds a whole girl, if she lies the right way round.
 const bed = lounge({
   id: 'half-bed',
+  reach: 9,
   w: 50,
   dx: 2,
   seat: [-4, 31],
@@ -25,6 +27,7 @@ const bed = lounge({
 // Where the bed was cut the springs look out. Pressed, one of them remembers what it is.
 const spring = toy({
   id: 'bed-spring',
+  reach: 4,
   w: 12,
   h: 28,
   dx: -2,
@@ -49,6 +52,7 @@ const spring = toy({
 // A molehill in the floor of a bedroom. Knocked at, it answers in writing.
 const molehill = toy({
   id: 'molehill',
+  reach: 3,
   w: 24,
   h: 12,
   word: prompts.knock,
@@ -94,26 +98,20 @@ const molehill = toy({
 // The pencil that ruled the margin is still willing. What it writes does not stay.
 const pencil = toy({
   id: 'pencil',
+  reach: 8,
   w: 14,
   h: 40,
-  dx: 12,
+  dx: 10,
   word: prompts.push,
   lasts: 3,
-  does: (it, w) => void w.noise('chalk', it.x, it.y - 30),
-  paint(b, x, y, u, it) {
+  touchedBy: { lens: rub, bobbin: true },
+  does: rub,
+  paint(b, x, y, u) {
     if (!u) return
-    // One line on the wall, as somebody draws who is on the telephone.
-    const kinds = [
-      (n) => [n * 0.5, 9 * Math.sin(n * 0.32)],
-      (n) => [n * 0.42 + 8 * Math.cos(n * 0.4), 8 * Math.sin(n * 0.4)],
-      (n) => [n * 0.5, (n % 16 < 8 ? n % 16 : 16 - (n % 16)) - 4],
-    ]
-    const draw = kinds[it.times % 3]
-    const [from, to] = [R(110 * part(u, 0.7, 1)), R(110 * part(u, 0, 0.6))]
-    for (let n = from; n < to; n++) {
-      const [p, q] = draw(n)
-      b.d('#a9bfd6', x - 74 + p, y - 48 + q, 2, 1)
-    }
+    // A little graphite comes off the point as the dotted line begins.
+    const length = R(11 * (1 - part(u, 0.7, 1)) * part(u, 0, 0.15))
+    b.d(ink, x + 3 - length, y - 1, length, 1)
+    b.d('#fff3bb', x + 1, y - 3, 2, 2)
   },
 })
 
@@ -124,7 +122,7 @@ const tube = toy({
   id: 'speaking-tube',
   w: 14,
   h: 30,
-  dx: -8,
+  dx: 3,
   word: prompts.call,
   lasts: 2.6,
   busy: 0.95,
@@ -139,10 +137,11 @@ const tube = toy({
   },
   paint(b, x, y, u) {
     const hum = u > 0.55 && u < 0.85 ? R(Math.sin(u * 120)) : 0
-    b.d(ink, x - 3, y - 74, 6, 46)
-    b.d(brass[0], x - 2, y - 74, 4, 46)
-    b.d(brass[1], x - 2, y - 74, 1, 46)
-    for (const v of [-66, -44]) b.d(ink, x - 5, y + v, 10, 3)
+    // A collar at the ceiling of the recess, with room for the bell below.
+    b.d(ink, x - 3, y - 32, 6, 6)
+    b.d(brass[0], x - 2, y - 32, 4, 6)
+    b.d(brass[1], x - 2, y - 32, 1, 6)
+    b.d(ink, x - 6, y - 32, 12, 2)
     for (let n = 0; n < 7; n++) {
       b.d(ink, x - 3 - n + hum, y - 30 + n, 7 + 2 * n, 2)
       b.d(n > 4 ? brass[1] : brass[0], x - 2 - n + hum, y - 30 + n, 5 + 2 * n, 1)
@@ -179,6 +178,6 @@ const pull = toy({
   },
 })
 
-export const margin = [at(4, 35, bed), at(8, 35, spring), at(10, 35, molehill), at(28, 35, pencil)]
-export const shaft = [at(32, 45, tube)]
+export const margin = [at(4, 35, bed), at(8, 35, spring), at(10, 35, molehill), at(27, 35, pencil)]
+export const shaft = [at(32, 46, tube)]
 export const bank = [at(42, 25, pull)]

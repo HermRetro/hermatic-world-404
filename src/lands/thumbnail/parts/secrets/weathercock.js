@@ -70,7 +70,7 @@ const kind = {
     if (w.on(it.land, 'stamps')) it.sunk = Math.min(deep, it.sunk + (w.reduced ? deep : 20 * dt))
     if (it.wears) it.wears.y = it.homeY + beak[1] + it.sunk
     const wind = windAt(w, it.x, it.y - high)
-    if (Math.abs(wind) > 20) it.dir = Math.sign(wind)
+    if (Math.abs(wind) > 20 && (!it.wears || w.kept(it.wears))) it.dir = Math.sign(wind)
   },
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y) - high + 2 + R(it.sunk)]
@@ -78,19 +78,28 @@ const kind = {
     else
       for (let v = 0; v < high - 8 - it.sunk; v += 8)
         b.d(iron[(v >> 3) % 3 ? 1 : 2], x - 4, R(it.y) - v - 8, 8, 8)
+    // The cast socket joins the two resolutions of the pole at any depth.
+    b.d(ink, x - 4, y - 4, 8, 14)
+    b.d(iron[2], x - 3, y - 1, 6, 4)
     if (w.plane.pageAt(it.x, y - 10) !== 'now' && !w.inHandheld) {
       for (const [u, v, tone] of /** @type {[number, number, string][]} */ ([
         [-16, -24, '#a45658'],
         [-8, -16, '#cf6a5d'],
         [0, -16, '#cf6a5d'],
         [0, -24, '#ed965b'],
+        [8, -18, '#ffcc87'],
+        [-8, -10, '#a45658'],
+        [0, -10, '#a45658'],
       ]))
         b.d(tone, x + u * it.dir - (it.dir < 0 ? 8 : 0), y + v, 8, 8)
       return
     }
     // Tapped, it goes round twice and comes to rest where it was.
     const age = w.time - it.turns
-    const turn = w.reduced || age > 2 ? 1 : Math.cos((1 - (1 - age / 2) ** 2) * 4 * Math.PI)
+    const turn =
+      w.reduced || (it.wears && !w.kept(it.wears)) || age > 2
+        ? 1
+        : Math.cos((1 - (1 - age / 2) ** 2) * 4 * Math.PI)
     const part = Math.sign(turn || 1) * Math.max(0.2, Math.abs(turn)) * it.dir
     b.ctx.save()
     b.ctx.translate(x, y)

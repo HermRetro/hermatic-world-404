@@ -10,6 +10,7 @@ export const tones = {
   dark: { body: '#6d4a50', shade: '#4a3040', rim: '#c5a597' },
   polished: { body: '#d98a52', shade: '#a8624a', rim: '#fff3bb' },
   wood: { body: '#8a4a43', shade: '#5f3540', rim: '#dd9a62' },
+  ink: { body: '#4872ac', shade: '#283c70', rim: '#a7e8ec' },
   ice: { body: '#68b3bf', shade: '#2f7f97', rim: '#e4f1ea' },
 }
 

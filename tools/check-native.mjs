@@ -1,107 +1,155 @@
-// Exercise the actual exported game rather than an SDK fixture.
+// Replay the exported game in its sandboxed player. No personal save is read.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { checkExport } from './check-export.mjs'
+import { circuit, climbInputs, jumpInputs, walkInputs } from './walk-world.mjs'
+import { ascents, crossings, districts, lake, spawn } from '../src/explore/routes.js'
+import { rideSeconds, upward, wander } from '../src/explore/walk.js'
 
 const manifest = checkExport('native')
 const route = []
+const stops = []
+const climbed = []
+const world = process.argv.includes('--world')
 const hold = (frames, keys = 0) => route.push({ frames, keys })
-const use = () => hold(1, 32)
-hold(366, 2)
-hold(3)
-use()
-hold(2)
-hold(64, 2)
-hold(2)
-use()
-hold(31, 2)
-use()
-// Haul at the three buoys. Passing the channel without doing so locks the lamp.
-for (const frames of [55, 60, 64]) {
-  hold(frames, 2)
-  use()
+// Plan the keystrokes at each landing. The native replay receives only
+// the key stream and starts from a fresh game, without any staged saves.
+let rehearsal = wander()
+function walk(to) {
+  route.push(...walkInputs(rehearsal, to))
 }
-hold(95, 2)
-use()
-hold(26, 2)
-use()
-hold(90, 2)
-use()
-for (const region of [
-  'drowned',
-  'shore',
-  'amber',
-  'ember',
-  'root',
-  'rail',
-  'frost',
-  'cloud',
-  'glass',
-  'silent',
-  'basin',
-]) {
-  if (region === 'rail') {
-    hold(108, 2)
-    use()
-    hold(275, 2)
-    use()
-    hold(118, 2)
-  } else if (region === 'drowned') hold(683, 18)
-  else hold(418, 2)
-  use()
+function landing(s) {
+  const state = { id: s.site.id, x: s.x - s.site.left, trail: s.ground.trail }
+  rehearsal = wander({ getItem: () => JSON.stringify(state) })
+  rehearsal.storage = null
 }
+
+function board(s, use = true) {
+  const i = route.length - 1
+  hold(1, use || (s.vista && !upward(s)) ? 32 : upward(s) ? 8 : 16)
+  hold(Math.ceil((rideSeconds[s.kind] ?? 3.3) * 60) + 14)
+  stops.push({ i, s })
+  landing(s.to)
+}
+
+function jump(a, entering) {
+  route.push(...jumpInputs(rehearsal, a, entering))
+}
+
+function climb(r) {
+  const i = route.length - 1
+  const up = climbInputs(rehearsal, r, true, true)
+  route.push(...up.actions)
+  const peak = route.length - 1
+  const down = climbInputs(rehearsal, r, false)
+  route.push(...down.actions)
+  climbed.push({ i, r, up, peak, down })
+}
+
+hold(1)
+if (world) {
+  assert.equal(circuit(walk, board, climb, jump), crossings.length * 2)
+  assert.equal(climbed.length, ascents.length)
+} else {
+  // The lower walk and ferry, then the balloon and the lift out of the
+  // harbour. Finish at the lake with an ordinary jump and open the map.
+  function visit(from, destination) {
+    const s = districts.get(from).stops.find((s) => s.name === destination)
+    walk(s.x)
+    board(s)
+    return s.to
+  }
+  function back(s) {
+    walk(s.x)
+    board(s, false)
+  }
+  const wharf = visit(lake.id, 'Sunken Wharf')
+  back(visit(lake.id, 'Forgotten Coast'))
+  back(wharf)
+  const harbour = visit(lake.id, 'The Harbour')
+  const dock = districts.get('harbour').steps.find((f) => f.deck.trail === 'High Dock')
+  const { left, right } = dock.steps.at(-1)
+  const approach = { deck: dock.deck, steps: [...dock.steps].reverse(), end: dock.deck.right - 17 }
+  walk((left + right) / 2)
+  jump(approach, true)
+  back(visit('harbour', 'Dead Air'))
+  walk(approach.end)
+  jump(approach, false)
+  back(harbour)
+  walk(spawn)
+}
+hold(30, 4)
+hold(28)
+hold(1, 512)
 hold(2, 128)
+
 const scratch = mkdtempSync(join(tmpdir(), 'world404-replay-'))
 try {
   const file = join(scratch, 'route.json')
-  function replay(steps) {
-    writeFileSync(file, JSON.stringify(steps))
-    return JSON.parse(
-      execFileSync(resolve('dist', manifest.entry), ['--replay', file], { timeout: 240000 }),
-    )
-  }
-  // The reed bed, the stone form and the little pier are three stops before the ferry.
-  const jobs = []
-  const stops = []
-  for (const frames of [288, 16, 46]) {
-    jobs.push({ keys: 2, frames }, { frames: 5 })
-    stops.push(jobs.length - 1)
-    jobs.push({ keys: 32, frames: 1 }, { frames: 1 })
-  }
-  const lake = replay([...jobs, { keys: 2, frames: 16 }, { frames: 5 }]).checkpoints
-  assert.deepEqual(
-    stops.map((i) => lake[i].action),
-    ['Cut reeds', 'Bind reeds', 'Set sail'],
+  writeFileSync(file, JSON.stringify(route))
+  const { checkpoints, ...stats } = JSON.parse(
+    execFileSync(resolve('dist', manifest.entry), ['--replay', file], {
+      timeout: world ? 720000 : 420000,
+    }),
   )
-  assert.equal(lake.at(-1).errands, 3)
-  assert.equal(lake.at(-1).action, 'Voyage')
-  const cabin = replay([{ keys: 1, frames: 54 }, { frames: 4 }, { keys: 32, frames: 1 }, { frames: 30 }])
-  assert.equal(cabin.checkpoints.at(-1).room, 'cabin')
-  // Hold right until the very end of the road. The bell calls her down
-  // without asking her to take a step back to find the bucket.
-  const rocks = replay([
-    { keys: 2, frames: 496 },
-    { frames: 2 },
-    { keys: 32, frames: 1 },
-    { frames: 240 },
-  ])
-  assert.equal(rocks.checkpoints[1].action, 'Down')
-  assert.equal(rocks.checkpoints.at(-1).trail, 'Sunken Wharf')
-  assert.ok(rocks.checkpoints.every((step) => !('coins' in step)))
-  const report = replay(route)
-  const { checkpoints, ...stats } = report
+  for (const { i, s } of stops) {
+    const desc = s.site.name + ' to ' + s.name + ' at step ' + i
+    const before = checkpoints[i],
+      after = checkpoints[i + 2]
+    assert.equal(before.action, s.name, desc)
+    assert.equal(checkpoints[i + 1].ride, s.kind, desc)
+    assert.equal(after.region, s.to.site.id, desc)
+    assert.equal(after.trail, s.to.ground.trail ?? '', desc)
+    assert.equal(after.action, s.to.name, desc)
+    assert.ok(Math.abs(after.x - s.to.x) < 0.01, desc)
+    assert.ok(Math.abs(after.y - s.to.y) < 0.01, desc)
+    assert.equal(after.saved, true, desc)
+  }
+  for (const { i, r, up, peak, down } of climbed) {
+    const approach = checkpoints[i]
+    const above = checkpoints[peak]
+    const back = checkpoints[peak + down.actions.length]
+    assert.equal(approach.action, r.top.site.name, r.name)
+    assert.ok(up.landings.some((p) => p.ground === r.lookout))
+    for (const [start, trip] of [
+      [i, up],
+      [peak, down],
+    ]) {
+      for (const { index, ground, x, y } of trip.landings) {
+        const point = checkpoints[start + 1 + index]
+        const desc = r.name + ' at ' + y
+        assert.equal(point.trail, ground.trail ?? '', desc)
+        assert.ok(Math.abs(point.x - x) < 0.01, desc)
+        assert.ok(Math.abs(point.y - y) < 0.01, desc)
+        if (ground === r.lookout) assert.ok(Math.abs(point.x - r.lookout.end) < 12, desc)
+      }
+    }
+    assert.equal(above.region, r.top.site.id)
+    assert.equal(above.action, r.bottom.site.name)
+    assert.equal(back.region, r.bottom.site.id)
+    assert.equal(back.action, r.top.site.name)
+    assert.equal(back.trail, r.bottom.ground.trail ?? '')
+  }
   const last = checkpoints.at(-1)
-  assert.equal(last.visited, 12)
-  assert.equal(last.region, 'coast')
+  assert.equal(last.visited, world ? districts.size : 4)
+  assert.equal(last.region, lake.id)
   assert.equal(last.phase, 'map')
-  assert.ok(last.star && last.story.restored)
-  assert.ok(checkpoints.some((c) => c.ride === 'train'))
-  assert.ok(checkpoints.some((c) => c.ride === 'boat'))
-  assert.ok(report.surfaceBytes < 96 * 1024 * 1024)
-  console.log({ ...stats, last })
+  assert.equal(last.night, true)
+  assert.ok(checkpoints.at(-4).y < last.y - 15)
+  assert.ok(
+    stats.surfaceBytes < 96 * 1024 * 1024,
+    'Retained graphics surfaces: ' + stats.surfaceBytes + ' bytes',
+  )
+  console.log({
+    ...stats,
+    arrivals: stops.length,
+    climbs: climbed.length * 2,
+    overlooks: climbed.length,
+    last,
+  })
 } finally {
   if (readdirSync(scratch).every((f) => f === 'route.json')) rmSync(scratch, { recursive: true })
 }

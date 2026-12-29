@@ -32,6 +32,7 @@ const kind = {
   always: true,
   layer: -2,
   reach: 12,
+  touchedBy: { key: true },
   start: (it) => ((it.ticks = false), (it.beat = 0), (it.pressed = 0)),
   prompt: (it) => (it.ticks ? 'Still' : 'Lift'),
   use(it, w) {

@@ -1,4 +1,5 @@
 import { at } from '../../kit/place.js'
+import { upperRing } from '../parts/arrow.js'
 import { plumage } from '../parts/bird.js'
 import { drawn } from '../parts/drawn.js'
 import { rope } from '../parts/rope.js'
@@ -48,6 +49,10 @@ export const west = [
   drawn({
     id: 'stair',
     ring: [57, 28],
+    // On the outside of the cliff. Above and below can both reach its lip.
+    mouth: [14, -10],
+    reel: upperRing,
+    reach: 45,
     parts: [
       {
         area: [

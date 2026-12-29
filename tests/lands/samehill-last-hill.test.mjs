@@ -96,7 +96,7 @@ test('VIII: as she finds it, everything is wrong and the door under the hill is 
   const world = hill(8, 160, 25)
   const { w, land, thing } = world
   assert.equal(thing('bench').mode, 'lies')
-  assert.ok(Math.abs(colOf(thing('bench')) - 173.5) < 0.6)
+  assert.ok(Math.abs(colOf(thing('bench')) - 174.5) < 0.6)
   assert.deepEqual([land.state.gate, land.state.arrow], [false, 'east'])
   assert.ok(Math.abs(thing('cup').x - thing('snail').x) < 12 && thing('cup').full === 0)
   assert.ok(w.on(land, 'door'))
@@ -118,7 +118,7 @@ for (const name of Object.keys(wanted))
       ),
       8,
     )
-    const at = { bench: 173, gate: 171, lamp: 147, cup: 140, arrow: 113 }[name]
+    const at = { bench: 174, gate: 171, lamp: 147, cup: 140, arrow: 113 }[name]
     assert.equal(stopped[0], name)
     assert.ok(Math.abs(stopped[1] - at) < 3, 'at ' + stopped[1])
     // The stone is blank again and takes the number once more, and nothing else has changed.

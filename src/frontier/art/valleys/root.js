@@ -4,7 +4,7 @@ import { bark, halo } from './detail.js'
 const S = Math.sin,
   R = Math.round
 const turquoise = ['#23375b', '#2e6d86', '#50ccbe', '#bdfff1']
-const lilac = ['#332d55', '#6b457f', '#bf72b4', '#ffdded']
+const shadow = ['#1c2844', '#294662', '#487393', '#73b6bf']
 const dormant = ['#29203c', '#493254', '#75527a', '#ad8395']
 const wood = [ink, '#29213d', '#493858', '#715273']
 
@@ -308,42 +308,32 @@ export function mycelium(b, { ground, restored }) {
   roots(b)
   for (const [x, r, h] of [
     [18, 19, 78],
-    [103, 28, 67],
     [149, 43, 105],
-    [211, 17, 80],
     [250, 23, 103],
-    [419, 34, 114],
-    [466, 24, 60],
-    [509, 17, 41],
-    [636, 14, 45],
-    [661, 23, 68],
-    [783, 39, 107],
-    [824, 15, 45],
-    [916, 26, 71],
+    [375, 34, 114],
+    [497, 21, 72],
+    [769, 34, 123],
     [977, 44, 124],
     [1017, 19, 69],
     [1234, 32, 105],
-    [1268, 22, 63],
     [1382, 41, 94],
     [1428, 16, 53],
   ]) {
-    fungus(b, x, ground(x) - h, r, h + 5, x % 3 ? turquoise : lilac)
+    fungus(b, x, ground(x) - h, r, h + 5, x === 149 || x === 977 || x === 1382 ? turquoise : shadow)
   }
   motherTree(b, ground(1120), restored)
-  for (const x of [
-    6, 75, 218, 389, 441, 516, 614, 668, 766, 809, 940, 1014, 1056, 1174, 1234, 1349, 1403,
-  ]) {
+  for (const x of [6, 75, 218, 389, 516, 940, 1014, 1174, 1234, 1403]) {
     const v = ground(x)
     rock(x, v + 4, 10 + rnd() * 18, 7 + rnd() * 17, [ink, '#242345', '#354463', '#427688'])
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       const u = x + R(rnd() * 30) - 15,
         h = R(6 + rnd() * 16)
-      fungus(b, u, ground(u) - h, 3 + R(rnd() * 5), h + 3, i % 3 ? turquoise : lilac)
+      fungus(b, u, ground(u) - h, 3 + R(rnd() * 5), h + 3, i ? turquoise : shadow)
     }
   }
 }
-export function spores({ d, disk }, { t, ox, W, restored, ground }) {
-  for (let j = 0; j < 103; j++) {
+export function spores({ d, disk }, { t, ox, W, restored, ground, lights }) {
+  for (let j = 0; j < 67; j++) {
     const mote = (j * 83) % 1440
     if (mote < ox - 6 || mote > ox + W + 6) continue
     const u = R(mote + S(t * 0.72 + j) * 6)
@@ -353,7 +343,21 @@ export function spores({ d, disk }, { t, ox, W, restored, ground }) {
     const y = ground(u) - age * 163
     if (age > 0.08 && age < 0.96) d(j % 4 ? '#76bfc8' : '#eab3ff', x, y, 1, 1 + S(j + t * 2))
   }
-  if (!restored || ox > 1190 || ox + W < 1040) return
+  if (ox > 1210 || ox + W < 1030) return
+  // Sap reaches the crown once all three roots have taken a drink.
+  // Leave the mother tree's heart quiet until she sets the spores.
+  if (lights?.every(Boolean)) {
+    const h = ground(1120)
+    for (let i = 0; i < 16; i++) {
+      const age = (t * 0.14 + i / 16) % 1
+      const u = 1120 - ox + S(age * 12) * 6 + S(i * 7) * 9
+      const v = h - 12 - age * 149
+      disk('#67fff11c', u, v, 4)
+      d('#84e7de', u, v, 1, 4)
+      d('#c5fff6', u, v)
+    }
+  }
+  if (!restored) return
   const heart = t % 5
   if (heart < 0.32 || (heart > 0.64 && heart < 0.96) || (heart > 1.28 && heart < 2.5)) {
     disk('#87fff128', 1119 - ox, ground(1120) - 43, 13, 16)

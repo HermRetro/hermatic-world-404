@@ -41,7 +41,7 @@ export const stops = [
   ['coach', 'middle', 'halfway', at(half, 20, 18), 'veranda', true],
   ['coach', 'far', 'abroad', at(there, 30, 18), 'edge', 'travel/stops'],
   ['coach', 'old', 'road', [7790, -693], 'rail', true],
-  ['moles', 'road', 'road', [-985, 184], 'road'],
+  ['moles', 'road', 'road', [-985, 167], 'road'],
   // Without a molehill of their own: they only fill the row, as in the whole world.
   ['moles', 'garden', 'garden', [0, 9000], 'burrows'],
   ['moles', 'mill', 'garden', [0, 9000], 'waterworks'],
@@ -160,7 +160,7 @@ export default {
     w.travel = { stops, legs }
     const road = w.lands.get('road')
     const beside = (part, x, y) => w.add(road, { ...part, x, y })
-    beside(moleStop({ stop: 'road', side: -1 }), -985, 184)
+    // The Old Road supplies its own cutting. Keep just one stop on those rails.
     beside(platform({ stop: 'old', side: -1 }), 7790, -693)
   },
   // The other lands arrive a while after somebody has asked for them, as they do over a slow line.

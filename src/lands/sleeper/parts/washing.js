@@ -37,15 +37,32 @@ export const damp = (land) => land.things.find((it) => it.name === 'washing')?.d
 const kind = {
   always: true,
   layer: 0,
+  // Aim at the wet cloth itself. Dry sheets come down on their own.
+  toolPoint: (it) => {
+    const at=middle(it,0.46)
+    return {x:at.x,y:at.y+28}
+  },
+  acceptsTool: (it) => it.damp>0,
+  touchedBy: {
+    umbrella(it,w,h) {
+      it.wind = h.dir
+      it.tug = 1
+      // Under the open pipe the water is replaced faster than she can shift it.
+      if(!rains(it.land))it.damp=Math.max(0,it.damp-0.38)
+      w.noise('cloth',it.x,it.y-72)
+      w.puff({x:it.x,y:it.y-65,vx:h.dir*50,vy:30,spread:34,count:7,colors:['#a9d3d8','#c9dcf0']})
+    },
+  },
   start(it, w) {
     it.box = it.land.things.find((one) => one.name === 'letterbox')
     it.damp = w.on(it.land, 'aired') ? null : 1
     it.taken = it.damp === null ? sheets.length : 0
     it.since = 0
-    it.tug = 0
+    it.tug = it.wind = 0
   },
   step(it, w, dt) {
     it.tug = Math.max(0, it.tug - dt)
+    if (!it.tug)it.wind=0
     if (it.damp === null) return
     if (it.taken || it.damp <= 0) {
       // One after another they come off the pegs and fall into the basket.
@@ -95,7 +112,7 @@ const kind = {
     for (const [n, one] of sheets.entries()) {
       const { x, y } = middle(it, one.at)
       if (n >= it.taken) {
-        sheet(b, one, R(x), R(y), wet, w.reduced ? 0 : t + n)
+        sheet(b, one, R(x), R(y), wet, w.reduced ? 0 : t + n, w.reduced ? 0 : it.tug*(it.wind||1))
         continue
       }
       for (const u of [-one.w / 2 + 3, one.w / 2 - 3]) d(peach, x + u, y - 2, 2, 5)
@@ -122,7 +139,7 @@ function middle(it, k) {
   return { x: R(from.x + (to.x - from.x) * k), y: from.y + (to.y - from.y) * k + sag * 4 * k * (1 - k) }
 }
 
-function sheet({ d }, one, x, y, wet, t) {
+function sheet({ d }, one, x, y, wet, t, gust) {
   const dry = 1 - wet
   const [light, soaked] = one.tone
   const face = mix(light, soaked, wet)
@@ -130,7 +147,7 @@ function sheet({ d }, one, x, y, wet, t) {
   const long = one.h + R(4 * wet)
   for (let u = 0; u < one.w; u++) {
     // Wet it hangs like a board; the drier it is the more it takes part in the wind.
-    const lift = R(dry * 5 * Math.sin(t * 3.1 + u * 0.22) * dry)
+    const lift = R(dry * 5 * Math.sin(t * 3.1 + u * 0.22) * dry + gust * (u/one.w - 0.5)*12)
     const low = long + lift
     const left = x - (one.w >> 1) + u
     d(ink, left, y - 1, 1, low + 2)

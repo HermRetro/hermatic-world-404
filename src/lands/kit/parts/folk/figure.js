@@ -61,14 +61,14 @@ const portrait = [
   '...KKKKKKKKKKKK..',
   '..KHHHHHHHHhhhHK.',
   '.KHHHHhhhhhFFFFK.',
-  'KHHhhhhhFFffffffK',
+  'KHHhhhhhFfffffffK',
   'KHhhhhhfffFFFFFFK',
-  'KhhhhhhFFFFFFFFFK',
+  'KhhhhhhfFFFFFFFFK',
   'KhhffhhFFFFFFFFFK',
-  'KhhFFhhFFFFFFFFFK',
+  'KhfFFhhFFFFFFFFFK',
   '.KhhffhFFrrFFFFFK',
-  '.KhhhffFFFFFFFFK.',
-  '..KhhhfffFFFFFK..',
+  '.KhhhfffFFFFFFFK.',
+  '..KhhhffffFFFfK..',
   '...KKKKKKKKKKK...',
 ]
 // The same head without a hair on it, for hats that come down low.
@@ -107,6 +107,13 @@ export function head({
     ctx.translate(aside + (p.gaze < 0 ? 1 : 0), top + nod)
     const side = p.turn ? other(b) : b
     face(side)
+    if (rows === portrait || rows === bald) {
+      // A rim of light at the ear, with the cheek just below the eye.
+      side.d(skin.F, -6, 6, 2, 2)
+      side.d(skin.f, -5, 7)
+      side.d(skin.f, 6, 8, 2)
+      if (!bare) side.d(hair.H, -3, 3, 2)
+    }
     if (eyes) {
       const v = eyes.y + (p.gaze < 0 ? 1 : p.gaze > 0 ? -1 : 0)
       for (const u of eyes.x)
@@ -137,58 +144,70 @@ export function legs(
     toe = 1,
   } = {},
 ) {
+  // Boots trade places every half stride. The hip stays under the coat
+  // even in the passing frames and one sole always touches the road.
   const n = p.step
-  const stride =
-    n === undefined
-      ? [0, 0]
-      : [
-          [-3, 3],
-          [0, 0],
-          [3, -3],
-          [0, 0],
-        ][n]
-  const lift =
-    n === undefined
-      ? [0, 0]
-      : [
-          [0, 0],
-          [0, -2],
-          [0, 0],
-          [-2, 0],
-        ][n]
-  for (const i of [0, 1]) {
-    const u = x + (i ? gap : -gap - wide) + stride[i]
-    const top = y
-    const foot = lift[i]
-    b.d(ink, u - 1, top, wide + 2, -top + foot)
-    b.d(cloth[i ? 0 : 1], u, top, wide, -top - 3 + foot)
-    b.d(ink, u - 1, foot - 4, wide + 3 + toe, 4)
-    b.d(boot[1], u, foot - 3, wide + 1 + toe, 2)
-    b.d(boot[0], u, foot - 3, wide + toe, 1)
+  const stride = n === undefined ? 0 : [1, 0, -1, 0][n]
+  const stance = gap + wide / 2
+  for (const far of [true, false]) {
+    const side = far ? 1 : -1
+    const spread = n === undefined ? stance : stride * (stance + 1) + (stride ? 0 : 1)
+    const hip = x + side * (n === undefined ? stance : 2)
+    const u = Math.round(x + side * spread - wide / 2)
+    const floor = n === (far ? 1 : 3) ? -2 : 0
+    const h = Math.max(1, floor - 3 - y)
+    for (let i = 0; i < h; i++) {
+      const leg = Math.round(u + (hip - wide / 2 - u) * (1 - (i + 1) / h))
+      b.d(ink, leg - 1, y + i, wide + 2)
+      b.d(far ? cloth[1] : cloth[0], leg, y + i, wide)
+      if (!far) b.d(cloth[1], leg + wide - 1, y + i)
+    }
+    b.d(ink, u - 1, floor - 4, wide + 2, 4)
+    b.d(ink, u + wide, floor - 3, 2 + toe, 3)
+    b.d(boot[1], u, floor - 3, wide, 2)
+    b.d(far ? boot[1] : boot[0], u + 1, floor - 2, wide + toe)
+    b.d(boot[0], u, floor - 3, far ? 2 : wide)
   }
 }
 
-/** An arm from shoulder over elbow to hand. `cloth` is a colour and its shade. */
-export function arm(b, shoulder, elbow, hand, cloth, skin = skins.tan, cuff = null) {
-  const joints = [shoulder, elbow, hand]
-  for (const [thick, color, off] of [
-    [5, ink, -2],
-    [3, cloth[1], -1],
-  ])
-    for (const i of [0, 1])
-      b.line(
-        color,
-        joints[i][0] + off,
-        joints[i][1] + off,
-        joints[i + 1][0] + off,
-        joints[i + 1][1] + off,
-        thick,
-      )
-  for (const i of [0, 1])
-    b.line(cloth[0], joints[i][0] - 1, joints[i][1] - 1, joints[i + 1][0] - 1, joints[i + 1][1] - 1, 2)
+// A single straight sleeve. The back hand stays in shadow, and the lit seam
+// follows the same edge of the coat as the sleeve swings past it.
+export function arm(b, shoulder, _elbow, hand, sleeve, skin = skins.tan, cuff = null, far = false) {
+  const [sx, sy] = shoulder
   const [x, y] = hand
-  b.d(ink, x - 2, y - 2, 5, 5)
-  if (cuff) b.d(cuff, x - 1, y - 2, 3, 1)
-  b.d(skin.f, x - 1, y - 1, 3, 3)
-  b.d(skin.F, x - 1, y - 1, 3, 2)
+  const [cloth, shade, glint = cloth] = sleeve
+  const { d } = b
+  const dx = x - sx,
+    dy = y - sy
+  const length = Math.max(1, Math.abs(dx), Math.abs(dy))
+  const horizontal = Math.abs(dx) > Math.abs(dy)
+  // Round off the outline before filling the cloth so the diagonal frames have no seams.
+  const rim = (u, v) => {
+    d(ink, u - 2, v - 1, 5, 3)
+    d(ink, u - 1, v - 2, 3, 5)
+  }
+  const along = (i) => [sx + Math.round((dx * i) / length), sy + Math.round((dy * i) / length)]
+  const wrist = Math.max(0, length - 2)
+  for (let i = 0; i <= wrist; i++) {
+    const [u, v] = along(i)
+    rim(u, v)
+  }
+  rim(x, y)
+  for (let i = 0; i <= wrist; i++) {
+    const [u, v] = along(i)
+    d(shade, u - 1, v - 1, 3, 3)
+    const lit = far ? 1 : 2
+    d(cloth, u - 1, v - 1, horizontal ? 3 : lit, horizontal ? lit : 3)
+  }
+  if (!far) {
+    d(glint, sx - 1, sy - 1, 2)
+    if (cuff) {
+      const [u, v] = along(wrist)
+      if (horizontal) d(cuff, u, v - 1, 1, 3)
+      else d(cuff, u - 1, v, 3)
+    }
+  }
+  d(far ? skin.h : skin.f, x - 1, y - 1, 3, 3)
+  d(far ? skin.f : skin.F, x - 1, y - 1, 2, 2)
+  if (!far) d(skin.F, x + 1, y)
 }

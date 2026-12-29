@@ -16,7 +16,7 @@ const [stem, light, dark, leaf] = ['#44634f', '#a9b27a', '#27443f', '#6f8a5e']
 const awake = (w) => !!w.on(null, 'canopy/bees') && w.hour() >= from && w.hour() < to
 
 function opens(it, w, dt) {
-  const goal = awake(w) ? 1 : 0
+  const goal = awake(w) || it.warmed>w.time ? 1 : 0
   const before = it.open
   it.open += Math.max(-dt / slow, Math.min(dt / slow, goal - it.open))
   if (before === 0 && it.open > 0) w.noise('rustle', it.x, it.y, { soft: true })
@@ -35,6 +35,15 @@ function bee(b, w, x, y, n, t) {
 
 const reed = {
   layer: 2,
+  // After the bees arrive a little borrowed light makes one bud
+  // think it is day. Climb by moving the light up the stalks.
+  touchedBy:{lens(it,w) {
+    it.warmed=w.time+9
+    w.noise('light',it.x,it.y-5)
+    return 'operate'
+  }},
+  acceptsTool:(it,w)=>!awake(w) && w.on(null,'canopy/bees') && !(it.warmed>w.time),
+  light:(it,w)=>it.warmed>w.time?{x:it.x,y:it.y-6,radius:56,hot:false}:null,
   start(it, w) {
     it.open = awake(w) ? 1 : 0
     it.dip = 0

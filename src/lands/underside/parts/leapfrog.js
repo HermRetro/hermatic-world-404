@@ -53,7 +53,8 @@ function track(it, u) {
 
 const kind = {
   layer: 6,
-  reach: 16,
+  touchedBy: { flag: true },
+  reach: 12,
   sound: 'croak',
   sign: { x: 0, y: -14 },
   start(it) {

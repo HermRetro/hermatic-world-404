@@ -107,6 +107,8 @@ const bowl = still(48, 46, ({ d, disk }) => {
 
 const deep = 21
 const tray = {
+  touchedBy: { bobbin: true },
+  acceptsTool: (it,w) => !w.carried && it.hard === 1,
   layer: -1,
   reach: 14,
   sign: { x: 0, y: -30 },
@@ -124,7 +126,9 @@ const tray = {
       if (it.full === 1) w.noise('drip', it.x, it.y - 30)
       return
     }
-    it.hard = Math.max(0, Math.min(1, it.hard + (cold ? dt : -dt) / freezes))
+    // A gust over the mould helps only once the winter is in the gallery.
+    const draft = cold && w.gear.tools.pocket.wind(it.x,it.y-deep) ? 4 : 1
+    it.hard = Math.max(0, Math.min(1, it.hard + (cold ? dt * draft : -dt) / freezes))
     if (before < 1 && it.hard === 1) {
       w.noise('glass', it.x, it.y - 24, { pitch: 1.3 })
       w.puff({ x: it.x, y: it.y - 26, spread: 30, wide: 14, count: 8, life: 0.6, colors: drops })

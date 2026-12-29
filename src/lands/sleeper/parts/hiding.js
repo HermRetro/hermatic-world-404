@@ -20,6 +20,8 @@ const cap = pattern(-10, -9, [
 
 const kind = {
   layer: 2,
+  touchedBy:{bobbin:true, umbrella:true},
+  acceptsTool:it=>!it.open,
   reach: 13,
   start(it, w) {
     it.open = !!w.on(it.land, it.sets)

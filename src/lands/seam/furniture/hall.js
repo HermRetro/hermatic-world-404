@@ -289,11 +289,11 @@ const stone = inSea(
 )
 
 export const hall = [
-  shelf(prints.westGallery)(58, 12),
-  shelf(prints.deskShelf)(54, 31),
-  shelf(prints.eastGallery)(92, 15),
+  shelf(prints.westGallery.slice(0, 4))(58, 12),
+  shelf(prints.deskShelf.slice(0, 3))(51, 29),
+  shelf(prints.eastGallery.slice(0, 3))(90, 14),
   shelf(prints.bookworm, { eaten: true })(114, 30),
-  heap(prints.truck)(89, 37, { dy: -26 }),
+  heap(prints.truck.slice(2))(89, 37, { dy: -26 }),
   truck(89, 37),
   clock(84, 37),
   thermometer(74, 27, { free: true }),
@@ -301,9 +301,9 @@ export const hall = [
   urchin(110, 36),
   bust(94, 37),
   diver(76, 37),
-  anemone(83, 37),
-  plastic(96, 37),
-  stone(90, 37),
+  anemone(85, 37),
+  plastic(104, 35),
+  stone(97, 37),
   // On the galleries.
   bust(110, 17),
 ]

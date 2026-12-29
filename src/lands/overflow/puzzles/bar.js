@@ -133,7 +133,8 @@ export const bar = [
         loose({ id: 'loose-board', sets: 'board' }),
         square({
           art: 'overflow-5',
-          when: 'board',
+          only: 'board',
+          trust: 'board',
           place: (w, it) => [
             it.aboard.x + 16 * 12.5 - it.aboard.w / 2,
             it.aboard.y - it.aboard.h + 37 * 16,
@@ -162,10 +163,11 @@ export const bar = [
       id: 'word-moon',
       text: prints.words.readingRoomFrame,
       on: 'plate',
-      dx: 8,
+      dx: 20,
       dy: -14,
       free: true,
-      reach: 4,
+      w: 18,
+      reach: 5,
     }),
   ),
 ]

@@ -1,6 +1,7 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { plain, small, marked } from './letters.js'
 import { bold } from './bold.js'
+import { voice } from './voice.js'
 
 // Words on squares. Nothing here asks the browser for a font, so a sign, a
 // letter and a voice look the same on every machine, and a line that has been
@@ -96,6 +97,14 @@ const fonts = {
   small: fontOf(small, { height: 5, below: 1, space: 3, cut: 3, leading: 7, spare: everyday }),
   // The lettering of the game's own title, for signs.
   bold: fontOf(bold, { height: 9, below: 2, space: 4, cut: 5, leading: 13, spare: everyday }),
+  voice: fontOf([...bold, ...voice], {
+    height: 9,
+    below: 2,
+    space: 5,
+    cut: 5,
+    leading: 16,
+    spare: everyday,
+  }),
   // A quick grown-up hand, and a child's capitals that will not stand in line.
   lean: { ...everyday, space: 3, glyph: leaning(everyday.glyph) },
   child: { ...everyday, space: 4, leading: 12, glyph: loud, hop: (n) => [0, 1, 0, 0, 1, 2, 1][n % 7] },
@@ -105,7 +114,7 @@ const fonts = {
 export const sizeOf = (font = 'plain') => fonts[font]
 
 const widths = new Map()
-/** How wide a line of text is in pixels. `font` is `plain`, `lean`, `child`, `small` or `bold`. */
+/** How wide a line of text is in pixels. `font` is `plain`, `lean`, `child`, `small`, `bold` or `voice`. */
 export function measure(text, font = 'plain') {
   const key = font + text
   let wide = widths.get(key)
@@ -228,7 +237,7 @@ function mending(ctx, line, x, y, color, font, clear) {
  * @param {number} x
  * @param {number} y
  * @param {{ color?: string, width?: number, align?: 'left' | 'center' | 'right',
- *   font?: 'plain' | 'lean' | 'child' | 'small' | 'bold', shade?: string, leading?: number, shown?: number,
+ *   font?: 'plain' | 'lean' | 'child' | 'small' | 'bold' | 'voice', shade?: string, leading?: number, shown?: number,
  *   clear?: ((x: number, y: number) => boolean) | null }} [options]
  *   `width` wraps, `shade` is a second colour one pixel below, `shown` stops after so many
  *   letters, `clear` tells where broken letters are seen whole

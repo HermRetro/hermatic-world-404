@@ -57,9 +57,13 @@ const all = (it) => it.land.things.find(({ kind }) => kind === whole)
 const lit = (it) => it.land.kept.stones
 
 const milestone = {
+  touchedBy:{
+    ink(it,w){ it.rubbed = w.time },
+    lens(it,w){ if(it.n===lit(it)-1) it.caught=w.time }
+  },
   reach: 16,
   sign: { x: 0, y: -36 },
-  start: (it) => Object.assign(it, { sat: 0, blown: -9, caught: -9, turned: false }),
+  start: (it) => Object.assign(it, { sat: 0, blown: -9, caught: -9, rubbed:-9, turned: false }),
   // Burning, all eight of them are one road: sitting at one she can wind on to the next.
   prompt: (it, w) => (lit(it) === 8 && sitting(w) ? prints.windOn : null),
   use: (it, w, h) => wind(w, h, { land: 'road', ...places[(it.n + 1) % 8] }),
@@ -90,6 +94,7 @@ const milestone = {
     figure(b, x, y, it.turned ? (it.n + 1) % 8 : it.n, 0, 5, '#2b2747', '#8a87a4')
     // Whatever was under it is weathered away.
     for (let n = 0; n < 7; n++) d('#5b5876', x - 6 + ((n * 5) % 12), y - 12 + (n % 5) * 2, 3, 1)
+    if(w.time-it.rubbed<9) figure(b,x,y,it.n,5,10,ink,cream)
     // It has been somewhere wet, where the last one still stands.
     if (it.n === 6) {
       d(ink, x + 4, y - 10, 6, 5)

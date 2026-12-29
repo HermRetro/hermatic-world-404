@@ -142,23 +142,6 @@ const tools = piece(52, 60, (b, w, h) => {
   b.d(iron.light, 35, h - 16, 6, 1)
 })
 
-// A life ring on a post, beside a sea of twelve squares.
-const ring = piece(34, 58, (b, w, h) => {
-  slab(b, 14, 6, 6, h - 6, wood)
-  b.d(ink, 9, 3, 16, 5)
-  b.d(wood.light, 10, 4, 14, 2)
-  const [x, y] = [17, 25]
-  for (let n = 0; n < 240; n++) {
-    const a = (n / 120) * Math.PI
-    b.d(ink, x + 13 * Math.cos(a) - 2, y + 13 * Math.sin(a) - 2, 6, 6)
-  }
-  for (let n = 0; n < 240; n++) {
-    const a = (n / 120) * Math.PI
-    b.d(n % 60 < 18 ? '#c8504a' : '#e4f0f5', x + 13 * Math.cos(a) - 1, y + 13 * Math.sin(a) - 1, 4, 4)
-  }
-  b.line(ink, 8, 34, 5, 48, 1)
-})
-
 export const foot = [
   at(54, 62, { ...clock, free: true, dx: 0 }),
   at(72, 66, { ...queue, dx: 8 }),
@@ -168,6 +151,5 @@ export const foot = [
   at(52, 75, tools),
   at(49, 60, lamp({ look: 'lantern', cord: 30 })),
 
-  at(89, 73, { ...ring, dx: 14 }),
   at(107, 74, boat({ id: 'half-boat' })),
 ]

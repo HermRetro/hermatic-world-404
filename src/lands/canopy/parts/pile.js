@@ -82,6 +82,14 @@ const doily = {
       b.d((u >> 2) % 2 ? '#e0483f' : '#fff3bb', x, y - 1, 4, 2)
       b.d((u >> 2) % 2 ? '#fff3bb' : '#a4343c', x, y + 1, 4, 2)
     }
+    // Three stitches in the hem. Turn the pale side out only when
+    // the Pair will leave that piece where it fell.
+    for (const [i, u] of [-16, 0, 16].entries()) {
+      const x = it.x + u
+      const y = Math.round(it.bough.kind.floor(it.bough, x)) + 6
+      b.d(ink, x-3,y-3,7,7)
+      b.d(it.land.kept.pile[2-i] ? '#fff3bb' : '#a4343c',x-2,y-2,5,5)
+    }
     for (const u of [-34, -30, 28, 33]) {
       const y = it.bough.kind.floor(it.bough, it.x + u)
       if (y !== null) b.d('#e9e2cf', it.x + u, Math.round(y) + 1, 4, 2)

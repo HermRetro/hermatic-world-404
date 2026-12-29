@@ -55,9 +55,53 @@ function picture(land) {
   return image
 }
 
+function slide(it, w, way) {
+  const { kept } = it.land
+  kept.notch = (kept.notch + notches.length + way) % notches.length
+  w.save()
+  w.noise('slide', it.x, it.y - outer.h)
+  return 'operate'
+}
+
+// The little roof and the drop of the real weight have the same centre.
+// Follow the line of air bubbles to see what's under the hole in the lid.
+function sounding(it, b, w, t) {
+  const { d } = b
+  const [x, y] = small(it, left + 180 * 16, top + 28 * 16).map(R)
+  const roof = !w.on(it.land, 'castle')
+  if (roof) {
+    d('#39415e', x - 4, y, 9, 6)
+    d('#ae9b9a', x - 4, y, 9, 5)
+    for (const u of [-4, -1, 3]) d('#e8cf98', x + u, y - 2, 2, 3)
+    d(ink, x - 1, y + 2, 3, 3)
+  }
+  const at = R(holeOf(it))
+  const lit = it.until > w.time
+  if (!lit && (it.land.state.sunk || Math.abs(w.hero.x - it.x) > 128)) return
+  const end = roof && Math.abs(x - at) < 4 ? y - 2 : it.y - 14
+  const glow = lit ? '#fff3bb' : '#83b7bf'
+  const off = w.reduced ? 0 : Math.floor(t * 6) % 4
+  for (let n = end - 1 - off; n > it.y - 29; n -= 4) d(glow, at, n, lit ? 2 : 1, 1)
+  if (lit) {
+    d(ink, at - 2, end - 1, 6, 3)
+    d(glow, at - 1, end, 4, 1)
+  }
+}
+
 const kind = {
+  touchedBy: {
+    bobbin: (it, w) => slide(it, w, -1),
+    key: (it, w) => slide(it, w, 1),
+    lens(it, w) {
+      it.until = w.time + 9
+      w.noise('lens-click', it.x, it.y - 24)
+    },
+  },
+  toolPoint: (it) => ({ x: holeOf(it), y: it.y - outer.h }),
+  acceptsTool: (it, w, tool) => isDry(w, holeOf(it), it.y - 12) &&
+    (tool === 'lens' || !it.land.state.gift),
   layer: -1,
-  reach: 16,
+  reach: 6,
   sign: { x: 0, y: -18 },
   start(it, w) {
     const { land } = it
@@ -65,6 +109,7 @@ const kind = {
     land.state.hole = notches[land.kept.notch]
     it.stamp = -1
     it.stir = 0
+    it.until = 0
   },
   step(it, w, dt) {
     const { state, kept } = it.land
@@ -76,18 +121,13 @@ const kind = {
     it.stir = Math.max(0, it.stir - dt)
   },
   prompt: (it, w) =>
-    it.land.state.gift || w.hero.y > it.y + 20 || !isDry(w, it.x, it.y - 4) ? null : 'Slide',
+    it.land.state.gift || w.hero.y > it.y + 20 || !isDry(w, it.x, it.y - 4) ||
+    w.hero.x < it.x - 33 || w.hero.x > it.x + 16 ? null : 'Slide',
   // Whatever lies or sits beside it comes first.
   first: () => -10,
   // With something on her head she wants to put that down first.
   wants: () => null,
-  use(it, w) {
-    const { kept } = it.land
-    kept.notch = (kept.notch + 1) % notches.length
-    w.save()
-    w.noise('slide', it.x, it.y - outer.h)
-    return 'operate'
-  },
+  use: (it, w) => slide(it, w, 1),
   paint(it, b, w, t) {
     const [x, y] = [R(it.x - outer.w / 2), R(it.y - outer.h)]
     onSide(b, it, dry, [x - 8, x + outer.w + 8], () => glass(it, b, w, t, x, y))
@@ -111,8 +151,7 @@ function glass(it, b, w, t, x, y) {
   d('#2f7f97', x + 1, y + 4, 1, outer.h - 8)
   d('#2f7f97', x + outer.w - 2, y + 4, 1, outer.h - 8)
   ctx.drawImage(it.image, u, v)
-  // The castle is dry as long as its roof is whole.
-  if (!w.on(land, 'castle')) d('#8d8aa0', ...small(it, left + 174 * 16, top + 28 * 16).map(R), 8, 5)
+  sounding(it, b, w, t)
   for (const draw of state.inTank ?? []) draw(b, it, w, t)
   if (night) {
     ctx.globalAlpha = 0.66

@@ -137,13 +137,12 @@ const plant = {
 
 /** Everything in the first room that answers besides its puzzles. */
 export const plughole = [
-  trinket({ id: 'towel-rail', col: 23, face: 8, ...towels }),
+  trinket({ id: 'towel-rail', col: 23, face: 8, reach: 3, asks: (it, w) => w.hero.turned ? it.prompt : false, ...towels }),
   seat({ id: 'plughole-bench', col: 6, face: 10, ...bench }),
   shaker({ col: 11, face: 10, long: 78 }),
-  shaker({ col: 33, face: 8 }),
   swimmer({ col: 34.6, floor: 5, from: 26, to: 31, rows: [5, 9] }),
-  trinket({ id: 'kettle', col: 30, floor: 14, when: '!door', ...kettle }),
-  trinket({ id: 'plant', col: 31.3, floor: 14, when: '!door', ...plant }),
+  trinket({ id: 'kettle', col: 29.875, floor: 14, reach: 3, when: '!door', ...kettle }),
+  trinket({ id: 'plant', col: 31.875, floor: 14, reach: 2, when: '!door', ...plant }),
   trinket({ id: 'kettle-isle', col: 26, floor: 43, when: 'door', ...kettle }),
   trinket({ id: 'plant-isle', col: 29, floor: 43, when: 'door', ...plant }),
 ]

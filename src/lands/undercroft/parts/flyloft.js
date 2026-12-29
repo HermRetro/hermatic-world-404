@@ -103,6 +103,7 @@ export const scenery = (options) => ({
 })
 
 const cord = {
+  touchedBy:{bobbin:true,key:true},
   passing: true,
   layer: 0,
   reach: 2,

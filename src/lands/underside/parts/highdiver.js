@@ -46,6 +46,15 @@ function flight(it, u) {
 
 const kind = {
   always: true,
+  touchedBy: {
+    flag(it, w) {
+      // Give her time to stand beside the duck before it takes the plunge.
+      it.clock = waits - 0.8
+      w.call('quack', it.x, it.y - 7, it, 110)
+      return 'talk'
+    },
+  },
+  acceptsTool: (it) => it.stage < 0,
   layer: 6,
   start(it) {
     Object.assign(it, { clock: 0, stage: -1, plan: plan(it), turned: false })

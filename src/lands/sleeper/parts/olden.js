@@ -288,6 +288,7 @@ export const mirror = (land) => ({
 
 const doors = [358, 318, 278, 238, 198, 158, 118, 78, 38]
 const cord = {
+  touchedBy: {bobbin:true, flag:true},
   layer: 1,
   reach: 26,
   first: () => 20,

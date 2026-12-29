@@ -28,6 +28,10 @@ const rag = small({
   sounds: 'cloth',
   draw(b, x, y, age) {
     const u = R(sway(age, 1, 4, 11))
+    // The underside of the shelf carries a wire loop.
+    b.d(ink, x - 2, y - 63, 5, 33)
+    b.d('#814345', x - 1, y - 63, 3, 32)
+    b.d('#ffcc87', x - 1, y - 55, 1, 24)
     b.d(ink, x - 1, y - 32, 3, 5)
     b.d('#ffcc87', x, y - 31, 1, 3)
     for (let v = 0; v < 20; v++) {
@@ -97,7 +101,7 @@ export const face = [
     }),
     ...middle(11, 6),
   },
-  at(131, 37, rag),
+  at(131, 37, { ...rag, dx: 6 }),
   at(146, 31, pot),
   at(152, 31, small({ id: 'bell-wire', w: 12, h: 40, word: 'Pull', sounds: ['wires', [0.5, 'glass-chime', { volume: 0.4 }]], draw: wire })), // prettier-ignore
   [139, 142].map((col, n) => at(col, 31, pigeon({ id: 'jackdaw-' + n, dye: jackdaw, range: 24 }))),

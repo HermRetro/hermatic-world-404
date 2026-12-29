@@ -8,7 +8,7 @@ const { flare, flareAfterLetter, interrupted } = people.una
 export const lampRoom = [
   greatLamps({
     at,
-    col: 57,
+    col: 59,
     row: 13,
     beetle: 6,
     spare: 3,

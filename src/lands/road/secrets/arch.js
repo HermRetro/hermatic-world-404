@@ -95,6 +95,7 @@ const sail = {
 // ---- 4, a pillar with nobody at home
 
 const doorbell = {
+  touchedBy:{bobbin:true,key:true},
   reach: 12,
   sign: { x: 0, y: -44 },
   start: (it) => Object.assign(it, { count: 0, at: -9 }),
@@ -113,6 +114,7 @@ const doorbell = {
     const [x, y] = [R(it.x) - 5, R(it.y) - 28]
     const { d } = b
     const age = w.time - it.at
+    if(age<4 && !w.kept(it)) for(let i=0;i<3;i++) d(i<it.count?cream:rose,x+i*4,y-4,2,2)
     const sunk = age < 0.14 && !w.kept(it) ? 1 : 0
     if (w.kept(it)) {
       d(ink, x, y, 10, 9)

@@ -12,7 +12,7 @@ export const squares = {
   // evening light through three leaves
   'burrows-3': { from: 'dusk', lies: ['burrows', -1592, 788], home: ['canopy', -3944, -1516] },
   // bark with one owl's feather
-  'burrows-4': { from: 'brick', lies: ['burrows', -2872, 2020], home: ['road', -1430, 126] },
+  'burrows-4': { from: 'brick', lies: ['burrows', -2872, 2020], home: ['road', -488, 152] },
   // green tile with a white wave
   'waterworks-1': { from: 'brick', lies: ['waterworks', 88, 1540], home: ['waterworks', 568, 1476] },
   // green tile with a round glass in it, lit from behind
@@ -52,13 +52,13 @@ export const squares = {
   // dark earth with a root
   'canopy-3': { from: 'ground', lies: ['canopy', -3912, -1356], home: ['burrows', -2872, 1140] },
   // red shingles round a hole
-  'canopy-4': { from: 'brick', lies: ['canopy', -2760, -556], home: ['road', -2190, 68] },
+  'canopy-4': { from: 'brick', lies: ['canopy', -2760, -556], home: ['road', -2170, 65] },
   // a board with a wet frog's foot
   'marsh-1': { from: 'brick', lies: ['marsh', -2824, 132], home: ['marsh', -3208, 148] },
   // black water with one light
   'marsh-2': { from: 'night', lies: ['marsh', -4264, 452], home: ['marsh', -5096, 100] },
   // four coarse blocks
-  'marsh-3': { from: 'brick', lies: ['marsh', -4840, -172], home: ['thumbnail', -6648, -1372] },
+  'marsh-3': { from: 'brick', lies: ['marsh', -4936, -188], home: ['thumbnail', -6648, -1372] },
   // bark with half a knothole
   'marsh-4': { from: 'brick', lies: ['marsh', -5560, -92], home: ['road', -1102, 106] },
   // planks with a rope's end

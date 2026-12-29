@@ -28,7 +28,7 @@ export const stops = [
   stop('moles', 'mines', 'mines', 'burrows/stop-mines', [5128, 1540]),
   stop('moles', 'clockwork', 'clockwork', 'burrows/stop-clockwork', [6456, 1188]),
   stop('moles', 'marsh', 'marsh', 'burrows/stop-marsh', [-4328, 132]),
-  stop('moles', 'road', 'road', 'burrows/stop-road', [-985, 184]),
+  stop('moles', 'road', 'road', 'burrows/stop-road', [-985, 167]),
   // The balloon
   stop('balloon', 'harbour', 'harbour', 'harbour/pole-harbour', [2824, -1020]),
   stop('balloon', 'marsh', 'marsh', 'harbour/pole-marsh', [-4456, 84]),

@@ -1,4 +1,6 @@
-import { perchFor } from './perches.js'
+import { places } from '../lands/road/blocks/places.js'
+import { winch } from '../trails/regions/whispering-pines.js'
+import { cryptPerch, perchFor } from './perches.js'
 import { design } from '../trails/design.js'
 import { regions, regionAt, floorAt, left, right, camps } from '../trails/atlas.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
@@ -20,19 +22,19 @@ const homes = [
   ...regions.flatMap((r) => r.stags.map((x) => ['stag', x])),
   ...regions.flatMap((r) => r.kingfishers.map((x) => ['bird', x])),
   ...design.props.filter((p) => Object.hasOwn(habitatSizes, p.kind)).map((p) => [p.kind, p.x]),
-  ['fox', -1910],
+  ['fox', -1740],
   ['fox', -596],
   ['fox', 6630],
   ['fox', 2840],
-  ['rabbit', -2200],
-  ['rabbit', -1280],
+  ['rabbit', -2322],
+  ['rabbit', -1575],
   ['rabbit', -325],
   ['rabbit', 677],
   ['rabbit', 2792],
   ['rabbit', 7170],
-  ['owl', -1430],
+  ['owl', winch.perch],
   ['owl', -720],
-  ['owl', 3320],
+  ['owl', cryptPerch],
   ['owl', 7660],
   ['frog', 151],
   ['frog', 350],
@@ -55,7 +57,7 @@ const homes = [
   ['butterfly', 420],
   ['butterfly', 670],
   ['butterfly', 2220],
-  ...[-1290, 601, 3200, 4860, 6740, 9150].map((x) => ['white-stag', x]),
+  ...[-2260, 601, 3200, 4860, 6680, 9150].map((x) => ['white-stag', x]),
 ]
 function population() {
   const groups = regions.map(() => [])
@@ -65,10 +67,17 @@ function population() {
       east = right - 64
     if (['fox', 'stag', 'white-stag', 'rabbit', 'frog'].includes(kind)) {
       const gap = kind.endsWith('stag') ? 48 : 31
-      for (const { fire } of camps) {
-        if (fire.x < home) west = Math.max(west, Math.min(home, fire.x + gap))
-        else east = Math.min(east, Math.max(home, fire.x - gap))
+      // Their paths stop short of solid obstacles and of the furniture
+      // each leaves behind. A saved, open road uses the same clearings.
+      const avoid = (a, b, space) => {
+        if (b < home) west = Math.max(west, Math.min(home, b + space))
+        if (a > home) east = Math.min(east, Math.max(home, a - space))
       }
+      for (const { fire } of camps) avoid(fire.x, fire.x, gap)
+      for (const { left, right } of Object.values(places)) avoid(left, right, gap - 11)
+      avoid(-2140, -2030, gap - 11)
+      avoid(-1515, -1250, gap - 11)
+      avoid(-508, -411, gap - 11)
     }
     groups[regionAt(home)].push({
       west,
@@ -220,8 +229,10 @@ function routine(a, c, visitor, t, dt, reduced = false) {
     pace = 95
   } else if (flying) {
     if (reduced) a.alarm = 0
-    // A clock jump starts each owl on its ledge. Take flight on the next motion step.
-    const hunting = dt > 0 && !reduced && kind === 'owl' && Math.sin(phase * 0.24) > 0.12
+    // Finish a startled flight at the perch before starting another hunt.
+    // A clock jump still puts the owl on its ledge until the next motion step.
+    const returning = previous === 'scatter' || previous === 'return'
+    const hunting = dt > 0 && !reduced && kind === 'owl' && !returning && Math.sin(phase * 0.24) > 0.12
     a.mode = a.alarm ? 'scatter' : hunting ? 'hunt' : 'perch'
     if (!dt && a.mode === 'perch') a.x = home
     if (a.mode === 'scatter') {

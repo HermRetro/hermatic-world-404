@@ -87,7 +87,7 @@ const cover = {
   },
   near(it, b, w) {
     const { wardrobe, gate } = it.land.state
-    if (gate && w.time - gate.looked < seen)
+    if (gate && !isInside(it) && !w.hero.old && (w.time < gate.focus || w.time - gate.looked < seen))
       peep(b, left + hole[0], top + hole[1], swing(wardrobe, w, middle), luz(w))
   },
 }
@@ -106,8 +106,21 @@ const gateKind = {
   layer: 5,
   start(it, w) {
     kind.start(it, w)
-    it.looked = -9
+    it.looked = it.focus = -9
     it.land.state.gate = it
+  },
+  // Her glass sees under the rail. The thread can only pull the
+  // handle she has reached from inside, on this side of the page.
+  acceptsTool(it, w, tool) {
+    if (!it.shut || w.hero.old) return false
+    return tool === 'lens' ? !isInside(it) && w.hero.x > it.x : isInside(it)
+  },
+  touchedBy: {
+    lens(it, w) {
+      it.focus = w.time + seen
+      jolt(it.land.state.wardrobe, w, -1, 0.25)
+    },
+    bobbin: true,
   },
   prompt: word,
   wants: (it, w) => (w.hero.low ? null : word(it, w)),
@@ -128,6 +141,7 @@ const gateKind = {
     const { hero: h } = w
     it.astride = it.shut && Math.abs(h.x - it.x) < 11 && h.y > it.y - it.h && h.y <= it.y + 2
     if (Math.abs(h.x - it.x) > 30) it.looked = -9
+    if (Math.abs(h.x - it.x) > 125 || !it.shut || h.old || isInside(it)) it.focus = -9
     if (it.rattle >= 0.3 - dt * 1.5 && it.rattle > 0) jolt(it.land.state.wardrobe, w, -1, 0.3)
   },
   paint(it, b, w) {

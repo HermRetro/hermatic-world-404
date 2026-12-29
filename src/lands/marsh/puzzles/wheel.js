@@ -1,4 +1,5 @@
 import { at } from '../../kit/place.js'
+import { gust } from '../../kit/parts/currents/winds.js'
 import { lever } from '../../kit/parts/switches/lever.js'
 import { wheel } from '../parts/wheel.js'
 
@@ -7,6 +8,9 @@ import { wheel } from '../parts/wheel.js'
 // lets it run by day as well.
 export const wheelPuzzle = [
   wheel({ id: 'wheel', col: 199.5, at: 41 }),
+  // The same air that tugs at the old pennant still blows west.
+  // A narrow band leaves a clean vertical drop without the umbrella.
+  at(192, 8, gust({ id:'high-air', w:176, h:80, speed:194, dir:-1, grass:false, free:true, era:'now' })),
   at(215, 53, lever({ id: 'wheel-lever', sets: 'wheel', keep: true, style: 'brass' })),
 ]
 

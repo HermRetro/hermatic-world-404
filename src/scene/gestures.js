@@ -1,5 +1,4 @@
-import { nearest } from '../trails/atlas.js'
-import { bellRope } from '../trails/bells.js'
+import { bellAt, bellRope } from '../trails/bells.js'
 import { siteAt } from '../trails/districts/play.js'
 import { crates, hollow } from '../trails/regions/lantern-hollow.js'
 import { pacing, shoving } from '../character/gait.js'
@@ -31,14 +30,16 @@ function goalOf(g, h, event) {
     case 'repair':
       return at(site(), 12, low)
     case 'chime':
-      return at(site(), 24)
+      return g.room ? ahead(21) : at(site(), 24)
     case 'turn':
     case 'unlock':
       return at(g.room.reach, g.room.place.kind ? 34 : 22)
     case 'operate':
       return ahead(20)
     case 'bell': {
-      const { x, y } = bellRope(nearest(h.x, g.trail))
+      const bell = bellAt(h.x, g.trail)
+      if (!bell) return ahead(20)
+      const { x, y } = bellRope(bell, h.x)
       return { spot: [x, y], time: 0.4 }
     }
   }

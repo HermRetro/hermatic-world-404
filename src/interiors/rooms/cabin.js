@@ -182,20 +182,20 @@ export function cabin(b, place, night) {
   d('#eaa25b', 116, -38, 4, 5)
 }
 
-function cat({ d, disk }, x, y, t, night) {
+function cat({ d, disk }, x, y, t, night, looking) {
   const breath = S(t * 2) > 0 ? 1 : 0
   disk(ink, x, y - 6, 15, 6 + breath)
   disk('#d76c46', x, y - 6, 13, 5 + breath)
   d('#f39a55', x - 5, y - 11 - breath, 11, 3)
   for (const i of [-4, 0, 4]) d('#994442', x + i, y - 11 - breath, 2, 4)
   const a = x - 10,
-    v = y - (night ? 8 : 13)
+    v = y - (looking ? 17 : night ? 8 : 13)
   for (let i of [-6, 3]) {
     d(ink, a + i, v - 8, 4, 5)
     d('#ffb265', a + i + 1, v - 7, 2, 4)
   }
   disk('#e47c48', a, v, 7, 6)
-  for (let i of [-4, 2]) d(ink, a + i, v, 3, night || S(t * 2) > 0.96 ? 1 : 3)
+  for (let i of [-4, 2]) d(ink, a + i, v - (looking ? 2 : 0), 3, !looking && (night || S(t * 2) > 0.96) ? 1 : 3)
   d(cream, a - 2, v + 3, 5, 2)
   d('#ffb960', x - 7, y - 5, 17, 4)
   d('#ffe1a0', x - 9, y - 5, 5, 4)
@@ -218,7 +218,7 @@ export function cabinLife(b, g, t) {
     for (let j = 0; j < 4; j++) star(b, 151 + 28 * j, 55 + (j % 2) * 25, 1, '#ffe095')
   }
   clockHands(b, 300, -95, zone.hour, { short: 7, long: 11 })
-  cat(b, 236, -2, t, zone.night > 0.5)
+  cat(b, 236, -2, t, zone.night > 0.5, g.hero.y === 0 && Math.abs(g.hero.x - 252) < 36)
   steam(b, 121, -43, t)
   for (let i = 0; i < 5; i++) {
     const p = (t * 0.23 + i / 5) % 1

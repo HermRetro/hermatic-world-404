@@ -9,6 +9,6 @@ const lines = prints.blackboard.replace('TOP HALF ', 'TOP HALF\n')
 
 export const lesson = [
   at(141, 16, lessonBoard({ id: 'board', sets: 'lesson', text: lines, below: prints.blackboardBelow, corner: prints.blackboardCorner, dx: 10, dy: -6 })), // prettier-ignore
-  at(136, 16, boardCord({ id: 'board-slide', dx: 19 })),
+  at(136, 16, boardCord({ id: 'board-slide', dx: 17, reach: 11 })),
   at(146, 16, boardCord({ id: 'board-swap', dx: 8, swaps: true })),
 ]

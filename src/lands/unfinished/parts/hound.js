@@ -1,11 +1,9 @@
-import { ink } from '../../../art/brush.js'
 import { boxFits } from '../../kit/boxes.js'
 import { done } from '../../kit/parts/finds/done.js'
-import { boundsOf, drawing, inkOn, pixelsOf } from '../../kit/parts/instruments/line.js'
 import { entrust, holderOf, release } from '../../kit/parts/loads/load.js'
 import { footing, leap, room, stand, walkTo } from '../../kit/steer.js'
-import { deep, hound as show, line, nose } from '../look/hound.js'
-import { inked } from './ink.js'
+import { deep, hound as show } from '../look/hound.js'
+import { dress, measure, streams } from './legs.js'
 import { potsOf } from './pot.js'
 
 // The dog in one line has a ring on its nose and no belly. Ink poured into it runs out below in four streams, and where
@@ -17,28 +15,10 @@ const size = 16
 const back = deep
 const paces = [0, 105, 150]
 const jumps = 52
-const runs = 1.2
+
 const R = Math.round
 
 const some = (it, name) => it.land.things.find((one) => one.name === name)
-
-/** How many squares below its belly a floor is: 0, 1 or 2. Null if there is none so near, or no room for a dog. */
-function measure(w, { x, y }) {
-  for (const u of [-13, 0, 13]) if (w.plane.filled(R(x + u), R(y) - 12, R(y) - 2)) return null
-  for (let n = 0; n < 3 * size - 4; n++)
-    if (footing(w, { w: 24, h: 8 }, x, R(y) + n)) return { legs: R(n / size), floor: R(y) + n }
-  return null
-}
-
-// The same drawing for both ways it may look, for the ink that runs along it.
-const sides = [1, -1].map((dir) => {
-  const lines = [line.map(([x, y]) => [x * dir, y])]
-  const from = [nose[0] * dir, nose[1]]
-  const pixels = pixelsOf(lines, from)
-  return { lines, bounds: boundsOf(lines), empty: drawing(lines, pixels), wet: inkOn(pixels) }
-})
-const nothing = () => {}
-const sideOf = (dir) => sides[dir > 0 ? 0 : 1]
 
 function tell(it, w, legs) {
   w.set(it.land, 'dog-lies', legs === 0)
@@ -55,6 +35,7 @@ const kind = {
   always: true,
   layer: 1,
   reach: 2,
+  touchedBy: { flag: true },
   start(it, w) {
     it.jaws = { kind: jaws, land: it.land, dog: it, has: null }
     it.real = false
@@ -147,16 +128,6 @@ function sink(it, w, dog) {
   it.job = null
   it.y = dog.y
   tell(it, w, null)
-}
-
-// Which drawing the outline has now, and where its ring is.
-function dress(it, lines, dog) {
-  const { lines: shape, bounds, empty, wet } = sideOf(it.dir)
-  const shown = lines.turn === 'in'
-  Object.assign(lines, { dir: it.dir, lines: shape, bounds, wet, empty: shown ? empty : nothing })
-  const low = !it.real && !shown && (it.dog && dog.mood === 'plug' ? 18 : dog.mood === 'nose' ? 14 : 0)
-  const up = it.real ? size * it.legs : 0
-  lines.ring = [nose[0] * it.dir, nose[1] + low - up]
 }
 
 function live(it, w, dt) {
@@ -296,38 +267,6 @@ function fetch(it, w, dt) {
   return true
 }
 
-// The dog is beside her wherever she goes, and its ring with it. What she carries goes to the drawing that stands
-// there, and a pot at her feet comes before both.
-function elsewhere(it, w) {
-  const h = w.hero
-  const near = ({ x, y }, far) => Math.abs(x - h.x) < far && Math.abs(y - h.y) < 56
-  if (!w.carried) return potsOf(it.land).some((pot) => !pot.gone && !holderOf(pot) && near(pot, 40))
-  return it.land.things.some(
-    (one) =>
-      one.kind.outline &&
-      one.mouth &&
-      !one.last &&
-      !one.real &&
-      near(one, 72) &&
-      w.meets(one) &&
-      (!one.seen || one.seen(one, w)),
-  )
-}
-
-// The four streams, as long as they are still ink.
-function streams(it, b, w, age) {
-  const to = measure(w, it)
-  if (!to) return
-  const u = w.reduced ? Math.floor((age / runs) * 4) / 4 : Math.min(1, age / runs)
-  const long = (to.floor - it.y) * Math.min(1, u * 1.6)
-  for (const [n, x] of [-14, -8, 7, 12].entries()) {
-    const v = Math.max(0, long - (n % 2 ? 3 : 0))
-    b.d(ink, R(it.x + x * it.dir) - 2, it.y - 2, 5, v + 2)
-    b.d('#234a83', R(it.x + x * it.dir) - 1, it.y - 2, 3, v + 1)
-    b.d('#5b92c4', R(it.x + x * it.dir) - 1, it.y - 2, 1, v)
-  }
-}
-
 // Since then the pencil cannot help leaving paws behind itself.
 function prints(it, w) {
   if (!w.kept(it) || w.ticks % 6) return
@@ -352,30 +291,3 @@ function print({ d }, x, y, age) {
 
 /** `lines` the outline on its nose, `dog` the one it was, `pencil` who draws its paws from then on. */
 export const hound = (options) => ({ kind, w: 32, h: 16, ...options })
-
-/** Its outline. The ink stays in as long as there is a floor for the legs. `of` names the hound. */
-export const unborn = ({ of, dog, ...more }) =>
-  inked({
-    lines: sides[0].lines,
-    ring: nose,
-    reach: 26,
-    last: true,
-    becomes: {
-      paint(it, b) {
-        if (!it.real) show(b, it.x, it.y, { dir: it.dir, legs: 0 })
-      },
-    },
-    gaps: [{ at: [0, 0], wide: 2, shut: (w, it) => !!measure(w, some(it, dog)) }],
-    on: of,
-    at: [0, 0],
-    // Only when both of them stand still, or she could never lay a pot down again.
-    when(w, it) {
-      const one = some(it, dog)
-      const h = w.hero
-      if (it.real || it.cup.has) return true
-      if (!w.carried && !(h.sit > 0.5 && one.mood === 'beside')) return false
-      if (elsewhere(it, w)) return false
-      return one.met && one.mood !== 'plug' && one.still > 0.5 && Math.abs(one.vx) < 10
-    },
-    ...more,
-  })

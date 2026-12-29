@@ -145,6 +145,7 @@ export function fallen({ wild: w }) {
 
 /** She goes back to her fire: whatever had her busy is over, the paper she held and what was being said as well. */
 export function interrupt(w) {
+  w.gear.tools.pocket.drop()
   w.paper = w.rewinding = w.gaze = null
   breakOff(w)
 }

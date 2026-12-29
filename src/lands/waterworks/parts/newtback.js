@@ -34,6 +34,13 @@ const kind = {
     if (!it.busy) {
       const here = land.kept.n === 3 && spot(it, h) && still(h) && !newt.errand
       it.waited = here ? it.waited + dt : 0
+      // Little bubbles on either side converge when the ripples stop.
+      // They give away the size of the back before the first lift.
+      if (here && it.waited < patience && w.ticks % 66 === 0) {
+        const spread = 8 + Math.round(saddle.half*(1-it.waited/patience))
+        for (const side of [-1,1]) w.puff({x:h.x+side*spread,y:h.y+6,count:2,wide:3,vy:-22,spread:4,life:0.8,colors:['#a5f3ee']})
+        w.noise('bubble',h.x,h.y+8,{soft:true})
+      }
       if (it.waited < patience) return
       it.busy = true
       it.waited = 0

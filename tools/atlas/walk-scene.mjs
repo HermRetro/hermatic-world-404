@@ -1,11 +1,16 @@
+import { references } from './walk-state.mjs'
 import { ascentAt } from './walk-session.mjs'
 import { layoutFor } from '../../src/scene/layout.js'
 
 // Vite also builds the camera on checkouts that predate the walking map.
-const modules = import.meta.glob('../../src/explore/{routes,walk,view,traversal}.js', { eager: true })
+const modules = import.meta.glob('../../src/explore/{routes,walk,view,traversal,inside/rooms}.js', {
+  eager: true,
+})
 export const routes = modules['../../src/explore/routes.js']
 export const walking = modules['../../src/explore/walk.js']
 export const traversal = modules['../../src/explore/traversal.js']
+for (const door of modules['../../src/explore/inside/rooms.js']?.doors ?? [])
+  references(routes).addDoor(door)
 
 export function renderer() {
   const { landscape } = modules['../../src/explore/view.js']

@@ -36,7 +36,7 @@ export default withBackdrop(
     hears: { speed: 160, wet: 480, rings: 28, deaf },
     steps: true,
     // How the points of the Round lie.
-    fresh: { points: 0, first: '', firstVisit: 0, bumped: 0 },
+    fresh: { points: 0, first: '', firstVisit: 0, bumped: 0, sawWatch:false },
     ground(land, w) {
       if (w.on(land, 'heart')) open(land, w)
     },

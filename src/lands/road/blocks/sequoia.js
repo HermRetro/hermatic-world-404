@@ -15,13 +15,13 @@ const middle = (left + right) / 2
 const [size, core] = [60, 107]
 const foot = ground(middle)
 const table = -2085
-const plate = { half: 44, y: ground(table) - 20 }
+const plate = { half: 44, y: ground(table - 54) - 15 }
 const lasts = 2.6
 /** After so much of it the slice stands where it tips over, and after so much more it lies. */
 const [rolls, tips] = [1.5, 0.75]
 const pulls = 4
 const bark = ['#4a2635', '#6d3746', '#8f4d50', '#b06a5c']
-const old = ['#8a5146', '#b97a59', '#cf9468', '#e3b080']
+const old = ['#94554c', '#b46b53', '#c88458', '#da9760']
 const fresh = ['#a4653f', '#dba06c', '#efbd84', '#ffd9a0']
 
 // ---- the wood
@@ -42,8 +42,8 @@ function rings({ d }, x, y, radius, tones, rind = 7) {
       if (Math.abs(turn - at - S(r * 0.3) * 0.05) < 0.5 / Math.max(3, r) && r > 8 + n * 6)
         return tones[0]
     if (r < 4) return tones[0]
-    const ring = wave % 5.2
-    if (ring < 1) return tones[0 + (speck(R(wave / 5.2), 2) > 0.5 ? 1 : 0)]
+    const ring = wave % 8.5
+    if (ring < 1) return tones[0]
     return u + v < -radius * 0.55 ? tones[3] : u + v > radius * 0.5 ? tones[1] : tones[2]
   }
   for (let v = -radius; v <= radius; v++) {
@@ -73,9 +73,34 @@ function trunk({ d }, x, y, radius, deep) {
   }
 }
 
+// A root under each end carries the trunk. A square can still slip
+// through the gap between them. Each column finishes at the bank.
+function bed({ d }, height, radius) {
+  for (let i = -56; i <= 56; i++) {
+    const x = middle + i
+    const y = ground(x)
+    const rim = height + Math.round(Math.sqrt(Math.max(0, radius ** 2 - i ** 2)))
+    const top = Math.max(height + 17, rim - 3)
+    const dx = Math.abs(i)
+    const lip = dx <= 12 ? y - gap - 1 : Math.min(y - 4, y - 19 + Math.round((dx - 12) * 0.63))
+    d('#301e35', x, top, 1, y - top)
+    d('#5d3540', x, top, 1, Math.max(0, y - top - 5))
+    if (dx > 47) {
+      d('#482537', x, top, 1, y - top)
+      continue
+    }
+    d(ink, x, lip, 1, y - lip)
+    if (dx < 19) continue
+    const moss = Math.round(5 + 4 * S(i * 0.21) + 2 * speck(i, 11))
+    d('#204041', x, y - moss, 1, moss)
+    d('#39614e', x, y - moss, 1, 2)
+  }
+}
+
 const room = 200
 const lying = still(room, 190, (b) => {
   b.ctx.translate(room / 2 - R(middle), 190 - foot - 6)
+  bed(b, core, size)
   trunk(b, R(middle), core, size, 22)
   // A stub of a bough, and moss where the rain stays.
   b.d(ink, middle + 22, core - size - 24, 9, 18)
@@ -93,35 +118,24 @@ const lying = still(room, 190, (b) => {
   }
   rings(b, R(middle), core, size, old)
   // What it rammed up when it came down.
-  b.rock(left + 7, ground(left) + 3, 13, 24)
-  b.rock(right - 6, ground(right) + 3, 14, 20)
-  b.rock(left - 2, ground(left) + 4, 8, 11)
-  b.rock(right + 4, ground(right) + 4, 7, 9)
-  // Something small lives under it and goes in and out.
-  for (let x = middle - 36; x < middle + 36; x++) {
-    const high = gap + 1 - R(Math.max(0, Math.abs(x - middle) - 27) ** 1.2)
-    if (high > 0) b.d('#1b1830', x, ground(x) - high, 1, high + 2)
-    if (high > 0) b.d(ink, x, ground(x) - high - 1)
-  }
+  b.rock(left + 12, ground(left) + 5, 11, 18)
+  b.rock(right - 12, ground(right) + 4, 11, 17)
 })
 
 // Without its first slice it ends behind the road.
 const away = { size: 54, y: 101 }
 const behind = still(room, 190, (b) => {
   b.ctx.translate(room / 2 - R(middle), 190 - foot - 6)
+  bed(b, away.y, away.size)
   trunk(b, R(middle), away.y, away.size, 22)
   b.d(ink, middle + 22, core - size - 20, 9, 18)
   b.d(bark[2], middle + 23, core - size - 19, 7, 16)
   rings(b, R(middle), away.y, away.size, fresh)
-  for (let x = middle - 58; x < middle + 58; x++) {
-    const h = 3 + R(speck(x >> 1, 9) * 5)
-    b.d(x % 4 ? '#1d3b46' : '#2a5b55', x, foot - 10 - h, 1, h + 8)
-  }
   for (const [x, w, h] of [
     [left + 12, 11, 17],
     [right - 12, 12, 15],
   ])
-    b.rock(x, ground(x) - 2, w, h)
+    b.rock(x, ground(x) + 2, w, h)
 })
 
 // ---- the slice, once it is loose
@@ -157,8 +171,8 @@ const legs = still(100, 60, (b) => {
   b.ctx.translate(50 - table, 60 - ground(table + 40) - 3)
   // The hill holds one side of it, and a piece of its own bark the other.
   for (const [x, w] of [
-    [table + 14, 15],
-    [table - 18, 11],
+    [table + 20, 14],
+    [table - 36, 13],
   ]) {
     const y = plate.y + 4
     d(ink, x - 1, y, w + 2, ground(x + w) - y + 2)
@@ -197,7 +211,7 @@ function sliceAt(b, w, at) {
 // ---- the saw
 
 let blade = null
-function saw({ ctx, d }, x, y, side) {
+function saw({ ctx, d }, x, y) {
   blade ??= (() => {
     const image = canvas(160, 14)
     const b = brush(image.getContext('2d'))
@@ -212,15 +226,17 @@ function saw({ ctx, d }, x, y, side) {
     }
     return image
   })()
-  // Only what sticks out on that side.
-  const long = 17
-  ctx.drawImage(blade, side < 0 ? 0 : 160 - long, 0, long, 14, side < 0 ? x - long : x, y, long, 14)
-  const grip = side < 0 ? x - long - 3 : x + long - 2
-  d(ink, grip - 1, y - 13, 7, 27)
-  d('#a45658', grip, y - 12, 5, 25)
-  d('#e98a70', grip, y - 12, 2, 25)
-  d('#ffcc87', grip, y - 12, 5)
-  d(ink, grip, y + 2, 5, 1)
+  // A single crosscut saw. A tug from either side has to move both grips.
+  ctx.drawImage(blade, x - 80, y)
+  for (const side of [-1, 1]) {
+    const grip = x + side * 78
+    d(ink, grip - 4, y - 10, 9, 30)
+    d('#963c44', grip - 3, y - 9, 7, 28)
+    d(side < 0 ? '#f79456' : '#d26251', grip - 3, y - 9, 4, 26)
+    d('#ffd18c', grip - 3, y - 9, 7, 3)
+    d(ink, grip - 2, y + 3, 5, 5)
+    d('#c8c7dc', grip - 1, y + 4, 3, 3)
+  }
 }
 
 function wedge({ d }, x, y) {
@@ -292,17 +308,14 @@ export const sequoia = block({
     if (it.since !== null) {
       behind(b.ctx, x, foot + 6)
       sliceAt(b, w, u * lasts)
-      // Its bark stays where it stood, and so does the saw.
-      saw(b, right - 4, ground(right + 12) - 12, 1)
       return
     }
     lying(b.ctx, x, foot + 6)
-    const y = ground(left) - 38 + R((it.pulled / pulls) * deepest)
+    const y = ground(left) - 45 + R((it.pulled / pulls) * deepest)
     const tremble = it.rings > 0 && !w.reduced ? R(S(w.time * 70) * 3 * it.rings) : 0
     const slides = R(S(Math.min(1, it.goes / sawing) * Math.PI) * -11)
-    saw(b, left + 3 + slides, y + tremble, -1)
-    saw(b, right - 3 + slides, y + tremble, 1)
-    if (!it.loose) wedge(b, left + 8, y - 34)
+    saw(b, x + slides, y + tremble)
+    if (!it.loose) wedge(b, left + 12, y - 10)
     // Sawdust under both ends of the cut.
     for (const side of [left - 6, right + 6]) {
       const many = 4 + it.pulled * 3
@@ -319,12 +332,14 @@ export const sequoia = block({
 
 const sawing = 0.4
 const handle = {
+  touchedBy:{bobbin:true,key:true},
   layer: 1,
   prompt: (it, w) => (blockOf(w, 'sequoia').since === null ? prompts.pull : null),
 }
 const west = {
   ...handle,
-  reach: 10,
+  reach: 7,
+  sign: { rise: 73 },
   // Up to the mouth of the way down everything answers later than the saw, as long as there is one.
   first: () => 60,
   use(it, w) {
@@ -332,8 +347,9 @@ const west = {
     if (tree.goes > 0) return
     if (!tree.loose) {
       tree.loose = true
-      w.noise('pop', it.x, it.y - 60)
-      w.puff({ x: left + 8, y: it.y - 70, count: 6, colors: ['#e3b080', '#efbd84'] })
+      it.land.state.startled = { at: w.time, dir: -1 }
+      w.noise('pop', left + 12, it.y - 50)
+      w.puff({ x: left + 12, y: it.y - 54, count: 6, colors: ['#e3b080', '#efbd84'] })
       return 'operate'
     }
     tree.goes = sawing
@@ -351,10 +367,12 @@ const east = {
   // Against the trunk she can tug the saw. One step back, the door into the pines.
   opens: true,
   reach: 5,
-  sign: { y: -16 },
+  sign: { x: 4, rise: 78 },
   // It takes two, or somebody on the other side.
   use(it, w) {
     blockOf(w, 'sequoia').rings = 0.9
+    if (w.time - (it.land.state.startled?.at ?? -99) > 7)
+      it.land.state.startled = { at: w.time, dir: 1 }
     w.noise('twang', it.x, it.y - 30)
     return 'locked'
   },

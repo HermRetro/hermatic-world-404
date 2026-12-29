@@ -2,6 +2,7 @@ import { at } from '../../kit/place.js'
 import { lamp } from '../../kit/parts/lamps/lamp.js'
 import { chain } from '../../kit/parts/rides/art.js'
 import { brass, cloth, cream, ink, iron, peach, piece, slab, wood } from './piece.js'
+import { cut } from '../look/margin.js'
 import { scatter } from './scatter.js'
 import { unseen } from './unseen.js'
 
@@ -22,7 +23,7 @@ const cushion = piece(38, 12, (b, w, h) => {
 })
 
 // Six hooks on a rail, for whoever comes by on the button. One of them is taken.
-const hooks = piece(84, 60, (b, w, h) => {
+const hooks = piece(66, 60, (b, w, h) => {
   for (const u of [3, w - 8]) {
     b.d(ink, u, 4, 5, h - 4)
     b.d(wood.face, u + 1, 5, 3, h - 6)
@@ -32,7 +33,7 @@ const hooks = piece(84, 60, (b, w, h) => {
   }
   slab(b, 0, 6, w, 9, wood)
   for (let n = 0; n < 6; n++) {
-    const x = 9 + n * 13
+    const x = 6 + n * 10
     b.d(ink, x - 1, 12, 5, 10)
     b.d(brass.light, x, 13, 3, 3)
     b.d(brass.face, x + 1, 16, 1, 3)
@@ -42,11 +43,11 @@ const hooks = piece(84, 60, (b, w, h) => {
   // A coat that has hung here so long that it has kept the shape of the hook.
   for (let v = 0; v < 32; v++) {
     const half = R(3 + Math.min(6, v * 0.7) + v * 0.08)
-    b.d(ink, 49 - half - 1, 18 + v, 2 * half + 2, 1)
-    b.d(v % 11 === 9 ? '#28345f' : '#3d4f7c', 49 - half, 18 + v, 2 * half, 1)
-    b.d('#6f86ad', 49 - half, 18 + v, 2, 1)
+    b.d(ink, 37 - half - 1, 18 + v, 2 * half + 2, 1)
+    b.d(v % 11 === 9 ? '#28345f' : '#3d4f7c', 37 - half, 18 + v, 2 * half, 1)
+    b.d('#6f86ad', 37 - half, 18 + v, 2, 1)
   }
-  for (const v of [30, 37]) b.d(peach, 48, v, 2, 2)
+  for (const v of [30, 37]) b.d(peach, 36, v, 2, 2)
 })
 
 // A ribbon that marks a place in the wall of text, and a lamp for whoever was reading there.
@@ -95,7 +96,11 @@ const reading = piece(
     }
     b.d(cream, 3, 16, 17, 2)
   },
-  { light: { x: -8, y: -34, radius: 60, color: 0xffd986, power: 0.7 } },
+  {
+    light: { x: -8, y: -34, radius: 60, color: 0xffd986, power: 0.7 },
+    // The chipped lip in the lamp's light, at the last step above it.
+    live(it, b) { cut(b, it.x - 32, it.y - 47, 3, '#5b6797', '#a9bfd6') },
+  },
 )
 
 // A stone out of a wall, a scraper for boots, and a pot with something that has been watered.
@@ -119,23 +124,15 @@ const pot = piece(26, 38, (b, w, h) => {
   }
 })
 
-// Somebody waits here with everything they own, and has gone to see where it has got to.
-const luggage = piece(92, 40, (b, w, h) => {
-  slab(b, 2, h - 18, 54, 5, wood)
-  for (const u of [6, 47]) slab(b, u, h - 14, 5, 14, wood)
-  slab(b, 60, h - 22, 30, 22, cloth)
-  for (const u of [66, 81]) b.d(ink, u, h - 22, 3, 22)
-  for (const u of [66, 81]) b.d(brass.face, u, h - 14, 3, 3)
-  slab(b, 64, h - 35, 22, 13, { face: '#4f6a94', light: '#a9bfd6', dark: '#34447a' })
-  b.d(ink, 71, h - 38, 8, 3)
-  // A hat, and a thermos with its cup.
-  b.d(ink, 13, h - 22, 19, 4)
-  b.d('#605878', 14, h - 21, 17, 2)
-  b.d(ink, 17, h - 27, 11, 6)
-  b.d('#7d7497', 18, h - 26, 9, 5)
-  b.d(cloth.face, 18, h - 22, 9, 1)
-  slab(b, 39, h - 32, 8, 14, { face: '#4f8a80', light: '#8fc09a', dark: '#2f5f6b' })
-  b.d(cream, 40, h - 33, 6, 2)
+// Two cases left under the lantern. The telescope has the rest of the ledge.
+const luggage = piece(32, 40, (b, w, h) => {
+  slab(b, 1, h - 22, 30, 22, cloth)
+  for (const u of [7, 22]) {
+    b.d(ink, u, h - 22, 3, 22)
+    b.d(brass.face, u, h - 14, 3, 3)
+  }
+  slab(b, 5, h - 35, 22, 13, { face: '#4f6a94', light: '#a9bfd6', dark: '#34447a' })
+  b.d(ink, 12, h - 38, 8, 3)
 })
 
 // A standard lamp screwed to the underside of the stairs: up is down for whoever put it there.
@@ -195,7 +192,7 @@ const scales = piece(
 export const valley = [
   // The Fall: the quiet shelf has one cushion and nothing else.
   at(88, 16, cushion),
-  at(116, 12, { ...hooks, dx: 4 }),
+  at(116, 12, { ...hooks, dx: -6 }),
 
   // The Address.
   at(44, 25, { ...pot, dx: 6 }),
@@ -203,14 +200,14 @@ export const valley = [
 
   // The Cliff.
   at(56, 50, { ...ribbon, dx: 4, dy: -20, free: true }),
-  at(52, 38, { ...reading, dx: -6 }),
+  at(52, 38, { ...reading, dx: 8 }),
 
   // The Heap: whoever lands on it stirs it up.
   scatter({ x: -1040, y: 3476, w: 640, h: 120 }),
 
   // The high ledge, under the shelf of the Window.
-  at(154, 35, luggage),
-  at(153, 33, lamp({ look: 'lantern', cord: 8 })),
+  at(155, 35, luggage),
+  at(153, 33, lamp({ look: 'lantern', dx: 6, cord: 8 })),
 
   // The tunnel with the stairs on its roof.
   at(140, 50, { ...downward, free: true, dy: 60 }),

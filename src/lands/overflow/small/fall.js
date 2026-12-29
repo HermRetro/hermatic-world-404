@@ -10,22 +10,23 @@ const pegs = [0, 1, 2, 3, 4, 5]
 // They have a note each and it takes one finger to run along them.
 const hooks = toy({
   id: 'hooks',
-  w: 40,
+  w: 20,
   h: 40,
-  dx: -20,
+  dx: -23,
+  reach: 3,
   word: prompts.touch,
   lasts: 1.6,
   does: (it) => void (it.next = 0),
   lives(it, w) {
     if (!(it.next < 5) || w.time - it.at < it.next * 0.128) return
     const n = it.next++
-    w.play(it, n, { name: 'clank', sound: 'brass', up: 46, aside: -10 + n * 13 })
+    w.play(it, n, { name: 'clank', sound: 'brass', up: 46, aside: -10 + n * 10 })
   },
   paint(b, x, y, u) {
     // A little light runs along with the finger.
     for (const n of pegs) {
       const near = out(part(u, n * 0.08, n * 0.08 + 0.4))
-      if (near > 0.1) b.d(brass[1], x - 12 + n * 13, y - 48 - R(3 * near), 3, 1 + R(3 * near))
+      if (near > 0.1) b.d(brass[1], x - 12 + n * 10, y - 48 - R(3 * near), 3, 1 + R(3 * near))
     }
   },
 })
@@ -35,7 +36,8 @@ const coat = toy({
   id: 'coat',
   w: 16,
   h: 40,
-  dx: 11,
+  dx: -2,
+  reach: 2,
   word: prompts.shake,
   lasts: 2,
   does: (it, w, h) => {
@@ -59,6 +61,7 @@ const coat = toy({
 // A strip of the wallpaper has come loose at the bottom. Behind it is the paper from before.
 const strip = toy({
   id: 'paper-strip',
+  reach: 5,
   w: 14,
   h: 30,
   word: prompts.pull,
@@ -121,6 +124,7 @@ const bulb = toy({
 // A hole in the skirting board. Knocked at, it knocks back, and then it has a look.
 const hole = toy({
   id: 'skirting',
+  reach: 5,
   w: 14,
   h: 12,
   word: prompts.knock,

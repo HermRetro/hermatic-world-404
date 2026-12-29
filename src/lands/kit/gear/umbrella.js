@@ -5,6 +5,7 @@ import { wayOf } from '../keys.js'
 import { fits, footingAt, shiftX, shiftY, stature } from '../body.js'
 import { sense } from '../sense.js'
 import { hands } from '../stance.js'
+import { equipped } from '../../../game/inventory.js'
 import { windAt } from '../parts/currents/winds.js'
 import { air, colOf, rowOf } from '../tiles.js'
 
@@ -72,7 +73,9 @@ export function umbrella(w) {
     wait = h.hold ? pause : Math.max(0, wait - dt)
     inside = Math.max(0, inside - dt)
     const fall = h.vy * s
+    const held = input.holdTool && equipped(w) === 'umbrella'
     if (!has() || busy(h)) spread = false
+    else if (held) spread = !roofed(h)
     else if (h.ground) spread = !!input.up && !roofed(h)
     else if (!input.held) spread = false
     else if (!spread && wait === 0) spread = fall > (filled || input.jump ? 0 : opening)

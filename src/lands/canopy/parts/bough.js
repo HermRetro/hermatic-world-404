@@ -93,6 +93,10 @@ const kind = {
   // nothing under it.
   always: true,
   floorAt: { kind: 'wood' },
+  hear(it,w,call) {
+    // She can invite them from the tip, but only still air lets them land.
+    if (it.nest && call.name==='whistle' && w.hero.ground===it) it.invited=w.time+7
+  },
   floor(it, x) {
     const u = along(it, x)
     return u < 0 || u > 1 ? null : it.homeY + sag(it, u)
@@ -113,14 +117,20 @@ const kind = {
       from: null,
       stood: -9,
       shared: false,
+      invited: 0,
       sway: 0,
       threw: -9,
     })
   },
   step(it, w, dt) {
     const all = guests(it, w)
-    const sum = (list) => list.reduce((m, [, weight, u]) => m + weight * lever(u), it.extra)
+    // A wet print left on the tip weighs like a passenger, but nothing
+    // is flung from the branch when the ink is lifted or dries.
+    const print=w.gear.tools.pocket.print
+    const load = print?.floor===it ? lever(along(it,print.x)) : 0
+    const sum = (list) => list.reduce((m, [, weight, u]) => m + weight * lever(u), it.extra+load)
     const m = sum(all)
+    if(it.nest) it.sitting = all.find(([body])=>body.weighs)?.[0].sits ?? 0
     const almost =
       w.awake.reduce((sum, one) => sum + (falls(it, w, one) ? one.weight : 0), 0) +
       (sinks(it, w.hero) ? w.hero.weight() : 0)
@@ -171,7 +181,17 @@ const kind = {
       const u = 0.12 + n * 0.055
       leaf(b, R(from + it.dir * it.w * u), R(hung(u)), it.sunk >= n + 0.5)
     }
-    if (it.nest) nested(b, from, it, hung, tip)
+    if (it.nest) {
+      nested(b, from, it, hung, tip)
+      // A little row of eight seeds. Each quarter-weight cracks one.
+      for(let n=0;n<8;n++) {
+        const u=0.18+n*0.048
+        const x=R(from+it.dir*it.w*u)
+        const y=R(hung(u))+5
+        b.d(ink,x-1,y-1,4,4)
+        b.d(n<it.sitting?'#fff3bb':'#8d4c47',x,y,2,2)
+      }
+    }
     if (it.crown) balls[it.crown === 'small' ? 1 : 0](b.ctx, tip - it.dir * 10 + R(it.sway), end + 40)
   },
 }

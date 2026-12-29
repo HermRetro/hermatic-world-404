@@ -2,6 +2,7 @@ import { mouse } from '../../kit/parts/creatures/index.js'
 import { square } from '../../kit/parts/squares/square.js'
 import { label } from '../../kit/parts/notes/label.js'
 import { at } from '../../kit/place.js'
+import { rehearse } from '../parts/cuckoo.js'
 import { blind } from '../parts/blind.js'
 import { parlourCat } from '../parts/parlourcat.js'
 import { small, sway } from '../parts/small.js'
@@ -56,6 +57,10 @@ const picture = small({
   },
 })
 const bellPush = small({
+  does(it,w) {
+    const bird = it.land.things.find(one=>one.name==='bird')
+    if(bird) rehearse(bird,w)
+  },
   id: 'bell-push',
   w: 14,
   h: 34,
@@ -312,7 +317,7 @@ export const wheelsAndCorridors = [
   at(3, 53, snowMouse),
   at(6, 54, icicles),
   at(36, 51, { ...mittens, dx: 4 }),
-  at(8, 93, { ...lunch, dx: 26 }),
+  at(8, 93, { ...lunch, dx: -27 }),
   at(23, 93, small({ id: 'drip-pan', w: 18, h: 6, word: 'Tap', sounds: ['drip', [0.25, 'clank', { volume: 0.4 }]], draw: pan })), // prettier-ignore
 ]
 export const roundTheBarrel = [
@@ -320,7 +325,7 @@ export const roundTheBarrel = [
   at(195, 65, square({ art: 'clockwork-2', roam: 24 })),
   at(163, 75, resin),
   at(189, 75, sparePlate),
-  at(172, 75, { ...mouse(), id: 'barrel-mouse', nest: -60 }),
+  at(172, 75, { ...mouse(), id: 'barrel-mouse', nest: -60, range: 32 }),
   at(166, 51, slippers),
   at(170, 51, bellPush),
   at(159, 51, { ...mouse(), id: 'cuckoo-mouse', nest: 40, range: 60 }),

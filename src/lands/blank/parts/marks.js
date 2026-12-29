@@ -14,13 +14,28 @@ const ends = 2.9
 const middle = 13
 const low = 45
 
+// On the stamp a chair sits over the middle. Tap the left diamond.
+const knockAt = (it) => (it.of === 'mines' ? it.x - 18 : it.x)
+
 const kind = {
   layer: -4,
   // Whatever stands before one answers first.
   first: () => -50,
+  toolPoint: (it, w) => ({ x: it.x, y: Math.min(it.y - 4, Math.max(it.y - 36, w.hero.y - 19)) }),
+  acceptsTool: (it, w) => !w.hero.old,
+  touchedBy: {
+    lens(it, w) {
+      const pane = it.land.state.panes.get(it.of)
+      if (!pane) return 'locked'
+      const familiar = w.visits(it.of) > 0
+      it.land.state.impression = { of: it.of, until: w.time + 7 }
+      if (!familiar) kind.use(it, w)
+      else w.noise(pane.view.sound, it.x, it.y - 20, { volume: 0.5 })
+    },
+  },
   start: (it) => (it.since = null),
   prompt: (it, w) =>
-    it.since === null && !w.hero.old && Math.abs(w.hero.x - it.x) < middle ? prompts.knock : null,
+    it.since === null && !w.hero.old && Math.abs(w.hero.x - knockAt(it)) < middle ? prompts.knock : null,
   use(it, w) {
     it.since = 0
     w.call('knock', it.x, it.y - 20, it, 120)
@@ -54,6 +69,7 @@ const kind = {
 export const marks = frames.map((frame) => ({
   kind,
   id: 'mark-' + frame.name,
+  of: frame.name,
   // The low ones hang over the floor, higher than her head. To the others she has to climb.
   reach: frame.row > low ? 48 : 8,
   x: across(frame.front) + wide / 2,

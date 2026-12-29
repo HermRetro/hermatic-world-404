@@ -103,9 +103,30 @@ export function loosen(land, w) {
   for (const left of [21, 176]) w.plane.put(land, { at: [left, words], map: ':::' })
 }
 
+// A struck block will come loose for a moment. The thumb-sized
+// keyholes of light under the three close up again unless she pulls
+// on a corner or catches them with a gust.
+function tip(it, w) {
+  if (it.ringing <= 0) {
+    w.noise('creak', it.x, it.y - 20, { volume: 0.36 })
+    return 'locked'
+  }
+  Object.assign(it, { since: 0, held: 0, ringing: 0 })
+}
+
 const kind = {
   always: true,
   layer: -2,
+  acceptsTool: (it, w) => it.since === null && !w.hero.old && !w.on(it.land, 'not'),
+  toolPoint: (it, w) => ({ x: Math.max(it.x - 19, Math.min(it.x + 19, w.hero.x)), y: down(words) + 6 }),
+  touchedBy: {
+    fork(it, w) {
+      it.ringing = it.held = breath * 2
+      w.noise('loosen', it.x, it.y - 24, { volume: 0.5 })
+    },
+    umbrella: tip,
+    bobbin: tip,
+  },
   start(it, w) {
     const list = it.rolls ? ['T', 'O', 'N'] : ['N', 'O', 'T']
     it.all = list.map((sign, n) => {
@@ -115,14 +136,14 @@ const kind = {
       while (it.rolls && reached(reaches) < quarters) reaches += 1 / 60
       return { sign, col, n, last: n === list.length - 1, reaches, still: 0, moved: 0 }
     })
-    Object.assign(it, { since: null, held: 0, open: false })
+    Object.assign(it, { since: null, held: 0, open: false, ringing: 0 })
   },
   // Whatever is played, they notice. Only one tune is theirs.
   hear(it, w, call) {
     if (it.since !== null || w.on(it.land, 'not') || !call.name.startsWith('tune:')) return
     const from = call.by === w.hero || !call.by?.x ? w.hero.x : call.x
     if (Math.abs(from - it.x) > listens) return
-    if (call.name === 'tune:homeward') Object.assign(it, { since: 0, held: 0 })
+    if (call.name === 'tune:homeward') Object.assign(it, { since: 0, held: 0, ringing: 0 })
     else it.held = breath
   },
   step(it, w, dt) {
@@ -152,8 +173,18 @@ const kind = {
           (at) => it.since !== null && it.since >= at && it.since < at + 0.1,
         )
         const sunk = it.held > 0 || knocks ? 1 : 0
-        const aside = one.moved > 0 ? 1 : 0
+        const aside = one.moved > 0 && !w.reduced ? 1 : 0
         still(it, one)(b.ctx, x + aside, down(planks) + sunk)
+        if (it.ringing > 0) {
+          const pad = w.reduced ? 1 : Math.round(3 + 2 * Math.sin(it.ringing * 6 - one.n))
+          b.d('#c57351', x - 7, down(words + 1) + sunk, 14, 2)
+          b.d('#fff3bb', x - 7 + pad, down(words + 1) + sunk, 14 - 2 * pad, 1)
+          const glint =
+            down(words + 1) + (w.reduced ? 7 : 4 + Math.round(((6 - it.ringing + 0.25 * one.n) % 1) * 8))
+          b.d('#683749', x - 2, glint, 5, 2)
+          b.d('#ffd780', x - 1, glint - 2, 3, 5)
+          b.d('#fff7ce', x - 2, glint, 5, 1)
+        }
         continue
       }
       const spot = place(it, one, t)
@@ -182,6 +213,7 @@ function still(it, one) {
 function idle(it, w, dt) {
   const h = w.hero
   it.held = Math.max(0, it.held - dt)
+  it.ringing = Math.max(0, it.ringing - dt)
   if (!h || w.on(it.land, 'not')) return
   for (const one of it.all) {
     one.moved = Math.max(0, one.moved - dt)

@@ -1,3 +1,4 @@
+import { linksIn } from './mechanisms.js'
 import { ladderCamera, ladderX } from '../scene/camera.js'
 import { marker, touch } from './trail.js'
 import { sanctuary, sanctuaryLife } from '../nature/sanctuary-art.js'
@@ -108,7 +109,7 @@ export function paintInterior(ctx, view, g, layout, t) {
   for (const gate of place.doors) {
     if (open(g, gate)) threshold(b, gate.x, gate.floor.y)
   }
-  for (const link of place.links) {
+  for (const link of linksIn(g.room)) {
     if (open(g, link)) staircase(b, link)
     else {
       const y = link.top.y + 16
@@ -122,6 +123,16 @@ export function paintInterior(ctx, view, g, layout, t) {
       if (place.id === 'cabin' || place.id === 'ruins')
         for (const x of [47, 58, 284, 307, 444]) b.hanging(x, y, 6 + ((x * 13) % 19))
     }
+  }
+  const cast = g.room.cast
+  if (cast && g.world.ticks - cast.tick < 35) {
+    const { x, y, tool, hit } = cast
+    const c = hit ? cream : '#9284a6'
+    const h = g.hero
+    if (tool === 'bobbin') b.line(c, h.x + h.dir * 7, h.y - 19, x, y)
+    else for (const dy of [-3, 0, 3]) b.line(c, h.x + h.dir * 7, h.y - 19, x, y + dy)
+    b.disk(ink, x, y, 4)
+    b.disk(c, x, y, 3)
   }
   const target = fixture(g)
   if (target && !g.hero.climbing) {

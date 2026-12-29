@@ -3,7 +3,6 @@ import { emit } from '../../../lighting/lights.js'
 import { at } from '../../kit/place.js'
 import * as life from '../../kit/parts/creatures/index.js'
 import { prompts } from '../../words.js'
-import { prints } from '../texts.js'
 import { answers, handshake, put, vane, vent } from './pieces.js'
 
 // The Guard's Van and Third Class, inside and on top.
@@ -43,28 +42,6 @@ const umbrella = put(21, 34, {
   },
 })
 
-const book = put(29, 28, {
-  id: 'ticket-book',
-  word: prompts.read,
-  dy: -24,
-  reach: 26,
-  w: 12,
-  h: 10,
-  lasts: 5,
-  busy: 0.2,
-  does(it, w) {
-    w.noise(it.times % 2 ? 'paper' : 'stamp', it.x, it.y)
-    w.beside = { text: prints.single, until: w.time + 5 }
-    return 'read'
-  },
-  paint({ d }, x, y, u) {
-    d(ink, x - 7, y - 6, 14, 6)
-    d(cream, x - 6, y - 5, 12, 4)
-    d('#a45658', x - 6, y - 2, 12, 1)
-    if (u && u < 0.3) d(cream, x - 2, y - 10, 7, 4)
-  },
-})
-
 // A kettle beside the stove of the van. It sings when it is asked to, and it is always the same kettle.
 const kettle = put(10, 34, {
   id: 'van-kettle',
@@ -90,11 +67,9 @@ const kettle = put(10, 34, {
 
 export const van = [
   umbrella,
-  book,
   kettle,
   at(33, 24, life.moths({ goal: 'lamp' })),
   // On the roof: a lamp for a train that comes from behind, and an owl that nobody has told him about.
-  vent(22, 20, 'snore'),
   vane(28, 20, owl),
   put(33, 22, {
     id: 'tail-lamp',
@@ -123,6 +98,8 @@ export const van = [
 // Draughts on a folding table. She moves one, and after a while somebody who is not there moves another.
 const board = put(70, 34, {
   id: 'draughts',
+  dx: 5,
+  reach: 6,
   word: prompts.push,
   w: 34,
   h: 24,
@@ -211,12 +188,10 @@ const kite = put(54, 20, {
 })
 
 export const third = [
-  handshake(49, 34, 8),
-  handshake(64, 34, 0),
+  handshake(64, 34, -9),
   board,
   cage,
   at(56, 23, life.moths({ goal: 'lamp' })),
-  vent(48, 20, 'giggle'),
   kite,
   vent(72, 20, 'pluck'),
   at(67, 19, life.pigeon({ range: 70 })),

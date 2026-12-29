@@ -43,6 +43,10 @@ const gully = {
     d('#0a1a26', x + 7, v + 1, 24, 7)
     d(it.soaked > 0.1 ? '#a5f3ee' : '#4f9c92', x + 7, v + 7, 24, 1)
     d('#cfeadb', x + 24, v + 8, 8, 1)
+    if (!w.on(it.land,'chute')) {
+      d('#c4848c', x-12,y,9,6)
+      for(const u of [-10,-6]) d('#cfeadb',x+u,y,2,6)
+    }
     if (it.since === null) return
     const run = w.reduced ? 0 : w.time * 90
     d('#2f7f97', x + 7, v + 3, 26, 5)
@@ -53,7 +57,8 @@ const gully = {
 
 /** The grating in the rim, and the pipe that begins under it. `path` as for a conduit. */
 export const gutter = ({ path, ...more }) => [
-  { kind: gully, id: 'gutter', w: 36, h: 16, free: true, ...more },
+  // The overflow opens the chute. Tugging the loose washing never does.
+  { kind: gully, id: 'gutter', sets:'chute', w: 36, h: 16, free: true, ...more },
   conduit({
     moves: 'gutter',
     path,
@@ -64,17 +69,21 @@ export const gutter = ({ path, ...more }) => [
 
 // A sleeve and a sock hang out of the chute. They stretch, and spring back.
 const stuffed = {
+  touchedBy:{ bobbin:true },
   always: true,
   layer: 1,
   reach: 20,
   first: () => 30,
   start(it, w) {
-    it.pull = it.pullV = 0
+    it.pull = it.pullV = it.squeeze = 0
     it.gone = false
     it.free = w.on(it.land, 'chute') || w.on(it.land, 'peg') ? 9 : 0
   },
   prompt: (it) => (it.free ? null : 'Pull'),
   use(it, w) {
+    // A pull draws one last drop from the supply. The same striped sleeve
+    // is still caught in the grate at the high-water line upstairs.
+    it.squeeze = w.time + 1.5
     it.pullV = 210
     w.noise('cloth', it.x, it.y - 14)
     return 'operate'
@@ -111,6 +120,11 @@ const stuffed = {
     const gulp = it.free ? R(it.free * 40) : 0
     const big = it.swells ? R(3 * Math.min(1, it.swells) + (w.reduced ? 0 : Math.sin(w.time * 17))) : 0
     const long = R(Math.max(-3, it.pull * 0.8)) - gulp
+    if(it.squeeze > w.time) {
+      const v = w.reduced ? 16 : R(24*((it.squeeze-w.time)%0.5)*2)
+      d('#a5f3ee', x-6,y-28-v,2,4)
+      d('#cfeadb', x-5,y-26-v,2,2)
+    }
     // The heap that fills the mouth.
     b.disk(ink, x, y - 14 + gulp, 13 + big, 10 + big)
     b.disk('#9fb9c4', x, y - 14 + gulp, 12 + big, 9 + big)
@@ -132,7 +146,6 @@ const stuffed = {
 export const laundry = (more = {}) => ({
   kind: stuffed,
   id: 'laundry',
-  sets: 'chute',
   w: 24,
   h: 26,
   ...more,

@@ -9,14 +9,14 @@ const things = { ...outside, ...inside }
 const drawings = new Map()
 const kind = {
   layer: -1,
-  reach: 10,
+  reach: 2,
   first: last,
   passing: true,
   start(it) {
     it.at = -99
     it.n = 0
   },
-  prompt: (it) => things[it.look].word,
+  prompt: (it, w) => (clear(w, it) ? things[it.look].word : null),
   use(it, w) {
     const { noise, puff } = things[it.look]
     if (w.time - it.at < 0.25) return null
@@ -33,7 +33,7 @@ const kind = {
       if (!drawings.has(it.look))
         drawings.set(
           it.look,
-          dotted(wide + (wide % 2), h, ({ d }) => paint(d, 1, 0)),
+          dotted(wide + (wide % 2), h, ({ d }) => paint(d, 1, 0), 4),
         )
       return drawings.get(it.look)(b.ctx, it.x, it.y, false)
     }
@@ -53,11 +53,11 @@ export const trifle = (look, more = {}) => ({
 
 const answering = {
   layer: 3,
-  reach: 12,
+  reach: 3,
   first: last,
   passing: true,
   start: (it) => (it.at = -99),
-  prompt: (it) => it.word,
+  prompt: (it, w) => (clear(w, it) ? it.word : null),
   use(it, w) {
     if (w.time - it.at < 0.25) return null
     it.at = w.time

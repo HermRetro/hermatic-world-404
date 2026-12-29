@@ -10,7 +10,7 @@ const every = 5
 // Without the console it only clicks when she touches it, and for a moment there is a light in it.
 const kind = {
   layer: -1,
-  reach: 10,
+  reach: 6,
   start: (it) => (it.felt = -9),
   prompt: (it, w) => (w.gear.has('handheld') ? null : 'Touch'),
   use(it, w) {
@@ -23,6 +23,12 @@ const kind = {
     const [x, y] = [Math.round(it.x), Math.round(it.y)]
     const near = Math.hypot(w.hero.x - x, w.hero.y - y) < 90
     const lit = w.time - it.felt < lasts || (near && (w.gear.has('handheld') || w.time % every < lasts))
+    // A short stand keeps the brass sleeve upright.
+    d(ink,x-4,y-1,8,13)
+    d(brass[1],x-3,y-1,6,11)
+    d(brass[3],x-2,y,1,9)
+    d(ink,x-7,y+9,14,3)
+    d(brass[2],x-6,y+10,12,2)
     d(ink, x - 9, y - 23, 18, 23)
     d(brass[1], x - 8, y - 22, 16, 21)
     d(brass[3], x - 8, y - 22, 16)

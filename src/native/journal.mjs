@@ -2,7 +2,9 @@ import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../art/brush.js'
 import { reading } from '../lands/kit/text/paper.js'
 import { icon, pictureOf, shelved, take } from '../lands/shelf.js'
-import { fieldWords, journalWords } from '../lands/words.js'
+import { equip, equipped, movePocket, owns, pockets } from '../game/inventory.js'
+import { toolIcon } from '../art/tools.js'
+import { fieldWords, journalWords, inventoryWords } from '../lands/words.js'
 import { chart } from '../page/chart.js'
 import { chartKey, wandered } from '../page/world-chart.js'
 import { layoutFor } from '../scene/layout.js'
@@ -44,13 +46,14 @@ export function journal() {
   let wait = 0
   let open = null
   let notes = null
+  let pocket = -1
   let now = 0
   let dirty = false
 
   const short = () => panel === 'confirm'
   const ways = () =>
     [wandered(game) && !game.away && 'map', items.length && 'shelf', 'choices'].filter(Boolean)
-  const longest = () => ({ map: glyphs.length, shelf: items.length, choices: short() ? 2 : 3 })[row]
+  const longest = () => ({ map: glyphs.length, shelf: items.length, choices: short() ? 2 : 4 })[row]
 
   function drag(press, down) {
     for (const [name, code] of Object.entries(arrows)) {
@@ -85,7 +88,11 @@ export function journal() {
   function answer() {
     if (row === 'choices') {
       if (at.choices === longest() - 1) return 'again'
-      if (short() || at.choices) return 'continue'
+      if (short() || at.choices === 2) return 'continue'
+      if (!at.choices) {
+        pocket = pockets.indexOf(equipped(game.wild))
+        return
+      }
       notes = fieldNotes(game, (item) => {
         open = take(game.wild, item)
       })
@@ -98,6 +105,11 @@ export function journal() {
 
   /** Puts away what she reads, or lets go of the map. False if there was neither. */
   function back() {
+    if (pocket >= 0) {
+      pocket = -1
+      dirty = true
+      return true
+    }
     if (notes && !open) {
       if (!notes.back()) {
         notes = null
@@ -125,7 +137,7 @@ export function journal() {
       items = short() || !g.wild ? [] : shelved(g.wild)
       pictures = items.map(pictureOf)
       row = 'choices'
-      at = { map: 0, shelf: 0, choices: short() ? 0 : 1 }
+      at = { map: 0, shelf: 0, choices: short() ? 0 : 2 }
       chart(g)
       dirty = true
     },
@@ -142,6 +154,15 @@ export function journal() {
       if (held) return pressed ? void back() : drag(press, down)
       if (!pressed && !moved) return
       dirty = true
+      if (pocket >= 0) {
+        if (pressed) {
+          equip(game.wild, pockets[pocket])
+          pocket = -1
+          return 'continue'
+        }
+        pocket = movePocket(game.wild, pocket, +!!press.right - +!!press.left, +!!press.down - +!!press.up)
+        return
+      }
       if (pressed) return answer()
       // Where there is nothing but the two choices, every arrow goes from one to the other.
       if (short()) at.choices = press.right || press.down ? 1 : 0
@@ -165,6 +186,7 @@ export function journal() {
   }
 
   function lay(ctx) {
+    if (pocket >= 0) return bag(ctx, game.wild, pocket)
     if (notes) return notes.draw(ctx)
     const d = pixels(ctx)
     const place = short() ? rows.short : items.length ? rows.full : rows.plain
@@ -182,12 +204,12 @@ export function journal() {
     text(ctx, stats.textContent, 284, place.stats, ice, true)
     const confirm = panel === 'confirm'
     const { cancel, goOn, reset, again } = journalWords
-    const options = confirm ? [cancel, reset] : [fieldWords.title, goOn, again]
+    const options = confirm ? [cancel, reset] : [inventoryWords.title, fieldWords.title, goOn, again]
     for (const [i, word] of options.entries())
       choice(
         ctx,
         word,
-        (confirm ? 234 : 184) + i * 100,
+        (confirm ? 234 : 134) + i * 100,
         place.choices,
         row === 'choices' && at.choices === i,
       )
@@ -221,6 +243,23 @@ export function journal() {
     if (from) more(d, start - 8, y + 11, -1)
     if (from + fits < items.length) more(d, start + fits * across + 4, y + 11, 1)
   }
+}
+
+function bag(ctx, w, pocket) {
+  const b = brush(ctx)
+  const { d } = b
+  sheet(d, 196, 50, 176, 220)
+  text(ctx, inventoryWords.title, 284, 64, peach, true, true)
+  for (const [i, tool] of pockets.entries()) {
+    const x = 236 + (i % 3) * 48
+    const y = 112 + Math.floor(i / 3) * 48
+    const known = owns(w, tool)
+    d(i === pocket ? peach : known ? '#515880' : '#272e50', x - 21, y - 21, 42, 42)
+    d(i === pocket ? '#382942' : '#171e3d', x - 19, y - 19, 38, 38)
+    if (known) toolIcon(b, x, y, tool)
+    if (tool === equipped(w)) d('#f57363', x - 6, y + 18, 12, 3)
+  }
+  text(ctx, inventoryWords.tools[pockets[pocket]], 284, 243, paper, true)
 }
 
 function more(d, x, y, way) {

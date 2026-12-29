@@ -7,7 +7,7 @@ import { baggage, sleeping } from './sleeping.js'
 import { third, van } from './tail.js'
 
 const blinds = [
-  blind({ from: 65, to: 70, top: 30, sill: 33, floor: 34, view: 'noon' }),
+  blind({ from: 65, to: 70, top: 30, sill: 33, floor: 34, view: 'noon', left: true }),
   blind({ from: 255, to: 259, top: 31, sill: 33, floor: 34, view: 'sea' }),
   blind({ from: 325, to: 331, top: 30, sill: 33, floor: 34, view: 'wall' }),
 ]

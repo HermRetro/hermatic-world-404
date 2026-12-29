@@ -195,8 +195,10 @@ const wheelView = still(34, 34, (b, w, h) => {
   b.d(faded[4], w / 2 - 1, 4, 1, h - 8)
 })
 const cabinWindow = toy({
-  id: 'cabin-window',
-  w: 32,
+  id:'cabin-window',
+  w: 20,
+  reach: 2,
+  touchedBy:{bobbin:true},
   h: 32,
   free: true,
   layer: -3,

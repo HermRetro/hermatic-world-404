@@ -1,3 +1,4 @@
+import { roadPreview } from '../road-preview.mjs'
 // The whole game in a page whose clock stands still until keys are pressed. session.mjs keeps one open.
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
@@ -33,6 +34,7 @@ async function pages() {
     envDir: false,
     logLevel: 'silent',
     plugins: [
+      roadPreview,
       {
         name: 'play-by-hand',
         enforce: 'pre',

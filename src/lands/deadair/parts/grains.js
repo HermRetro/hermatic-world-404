@@ -1,51 +1,61 @@
-import { speck } from '../../kit/paint/raster.js'
-import { programmes } from '../rooms/programmed.js'
-import { xOf, yOf } from '../places.js'
+import { ink } from '../../../art/brush.js'
+import { channelOf, sweep } from '../channels.js'
+import { beats, word } from './glass.js'
 
-// Over the first room every programme has some squares of a writing. When the knob is turned, those one has just seen
-// leave a pale grain in the air for three seconds: whoever turns quickly enough sees more than one programme at once.
-const stays = 3
-const cell = 4
-const [left, right, top, bottom] = [90, 119, 83, 88]
-
-// Which squares are filled on which page, asked once when the land has been laid out.
-const squares = (w, page) => {
-  const list = []
-  for (let row = top; row < bottom; row++)
-    for (let col = left; col < right; col++) {
-      const [x, y] = [xOf(col), yOf(row)]
-      if (w.plane.filled(x + 8, y + 4, y + 12, false, page)) list.push([x, y])
-    }
-  return list
-}
-
+// The set in First Snow feeds four tracks of a buried receiver. A station
+// registers when the last scan line reaches it. The whole drum then plays
+// the same intervals as the glass, once. Changing stations replays it.
 const kind = {
-  layer: 3,
+  layer: -4,
   start(it) {
+    it.heard = new Set()
     it.last = null
-    it.seen = new Map()
-    it.lists = null
+    it.began = -Infinity
+    it.next = beats.length
   },
   step(it, w) {
-    const { shown, turned } = it.land.state
-    it.lists ??= new Map(programmes.map((page) => [page, squares(w, page)]))
-    if (it.last && it.last !== shown) it.seen.set(it.last, w.time)
-    it.last = shown
-    // What shows now is part of it for as long as anything else is left.
-    if (w.time - turned < stays && it.seen.size)
-      it.seen.set(shown, Math.max(it.seen.get(shown) ?? -9, turned))
+    const { state } = it.land
+    const near = Math.abs(w.hero.x - it.x) < 136 && Math.abs(w.hero.y - it.y) < 125
+    if (w.hero.old || !near) {
+      it.next = beats.length
+      return
+    }
+    const n = channelOf(state)
+    if (w.time - state.turned >= sweep && it.last !== n) {
+      it.last = n
+      if (n <= 4) it.heard.add(n)
+      if (it.heard.size === 4) {
+        state.decoded = true
+        it.began = w.time + 0.42
+        it.next = 0
+      }
+    }
+    if (it.next < beats.length && w.time >= it.began + beats[it.next].when) {
+      w.noise('knock-back', it.x, it.y - 18, { volume: 0.48 })
+      it.next++
+    }
   },
-  paint(it, b, w) {
-    for (const [page, at] of it.seen) {
-      const left = 1 - (w.time - at) / stays
-      if (left <= 0) continue
-      for (const [x, y] of it.lists?.get(page) ?? [])
-        for (let v = 0; v < 16; v += cell)
-          for (let u = 0; u < 16; u += cell)
-            if (speck((x + u) / cell, (y + v) / cell, 3) < left * 0.9)
-              b.d(speck(u, v, x) < 0.5 ? '#fff8e0' : '#e4ebff', x + u, y + v, cell, cell)
+  paint(it, { d, disk }, w) {
+    const [x, y] = [it.x, it.y - 28]
+    d(ink, x - 5, y - 68, 10, 60)
+    for (const dx of [-3, 2]) d('#8993b7', x + dx, y - 68, 2, 60)
+    d(ink, x - 44, y - 14, 88, 35)
+    d('#605878', x - 42, y - 12, 84, 31)
+    d(ink, x - 39, y - 10, 78, 19)
+    for (let i = 0; i < 4; i++) {
+      const u = x - 26 + 15 * i
+      d(ink, u, y + 12, 8, 4)
+      if (it.heard.has(i + 1)) d('#fff3bb', u + 1, y + 13, 6, 2)
+    }
+    if (!it.land.state.decoded) return
+    for (const [n, { group, i, when }] of beats.entries()) {
+      const u = x - 26 + 26 * group + 8 * (i - (word[group] - 1) / 2)
+      const passed = w.time - it.began - when
+      const lit = it.next > n && passed < 0.33
+      disk(lit ? '#fff3bb' : '#b9c6ec', u, y - 1, 3)
+      if (!lit) disk(ink, u, y - 1, 2)
     }
   },
 }
 
-export const grains = (options) => ({ kind, w: 464, h: 80, free: true, ...options })
+export const grains = (options) => ({ kind, w: 88, h: 96, dx: 8, free: true, era: 'now', ...options })

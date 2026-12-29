@@ -49,6 +49,9 @@ const kind = {
     const [x, y] = [Math.round(it.x), Math.round(it.y)]
     wood(b.ctx, x, y)
     if (!w.kept(it)) {
+      // The three teeth of the link socket are the same as on the handheld.
+      b.d('#402539',x-13,y-high+2,26,4)
+      for(const u of [-4,0,4]) b.d('#ffcc87',x+u-1,y-high+2,2,3)
       // Warm: a little air trembles over the seat.
       for (let n = 0; n < 3; n++) {
         const u = w.reduced ? n / 3 : (t * 0.3 + n / 3) % 1

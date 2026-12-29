@@ -193,13 +193,21 @@ export function cable(w) {
         if (one.kind.ring || away(h, one) >= longest - 1) swing(h)
       }
     }
-    if (!input.use || wound() || !w.gear.has('cable') || w.carried || w.target(h)) return
+    if (input.use && !w.carried && !w.target(h)) recall(h)
+  }
+
+  function recall(h) {
+    mind()
+    if (wound() || !w.gear.has('cable') || h.ride) return
     if (w.time - tapped < patience) {
       whistle(h)
       w.call('whistle', h.x, h.y - 30)
       w.event = 'unplug'
       tapped = -1
-    } else tapped = w.time
+    } else {
+      tapped = w.time
+      w.noise('key-tick', h.x, h.y - hip)
+    }
   }
 
   return {
@@ -209,6 +217,7 @@ export function cable(w) {
     plug,
     strain,
     whistle,
+    recall,
     far: (it) => {
       mind()
       return two && (it === one ? two : it === two ? one : null)
@@ -259,7 +268,18 @@ export function cable(w) {
     },
     front(b) {
       const h = w.hero
-      if (!h || !w.gear.has('cable') || !one || two || h.hold) return
+      if (!h || !w.gear.has('cable') || h.hold) return
+      if (!wound() && w.time - tapped < patience) {
+        // A first whistle tugs the two plugs on her belt. The second brings the line home.
+        const x = Math.round(h.x) - h.dir * 14
+        const y = Math.round(h.y) - sense(h) * hip
+        for (const u of [-4, 3]) {
+          b.d(ink, x + u - 1, y - 1, 7, 7)
+          b.d(cream, x + u, y, 5, 5)
+          b.d('#dc685e', x + u + 1, y + 1, 3, 3)
+        }
+      }
+      if (!one || two) return
       const [x, y] = gripOf(h)
       // The end she holds, live or not.
       const live = one.charge && currents[one.charge]

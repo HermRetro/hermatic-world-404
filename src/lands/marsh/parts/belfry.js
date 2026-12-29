@@ -25,12 +25,17 @@ function turn(it, w, h, input, dt) {
   if (!w.footing(h) || input.jump || input.drop || it.idle > 0.25) return void (h.hold = null)
   if (!keys) return
   h.dir = it.x < h.x ? -1 : 1
+  wind(it,w,dt)
+  if (it.tip===it.top) h.hold=null
+  else h.hold.turn=(it.tip-it.top)/26
+}
+
+function wind(it,w,dt) {
   const bell = bellOf(it)
   const before = it.tip
   // Loaded it goes slowly, and the crank wants to run back.
   it.tip += it.way * (it.way > 0 ? down : bell.caught ? up : home) * dt
   if (Math.floor(before / 7) !== Math.floor(it.tip / 7)) w.noise('ratchet', it.x, it.y - 20)
-  h.hold.turn = (it.tip - it.top) / 26
   const crown = bell.y - bell.h
   const under = Math.abs(bell.x - it.hookX) < 20 && !bell.hung
   if (it.way > 0 && under && it.tip >= crown && it.tip < crown + 24) {
@@ -45,7 +50,7 @@ function turn(it, w, h, input, dt) {
   }
   if (it.tip > it.top) return
   it.tip = it.top
-  h.hold = null
+  it.wound = false
   if (bell.caught) {
     hang(bell, w, null)
     w.call('clank', it.x, it.y - 20, it, 200)
@@ -55,6 +60,15 @@ function turn(it, w, h, input, dt) {
 
 const crank = {
   layer: 1,
+  // One turn of the key buys one down-and-up stroke. It can still
+  // bring up only weeds if the bell has drifted past.
+  touchedBy:{key(it,w) {
+    it.wound=true
+    if (it.tip<=it.top) it.way=1
+    it.weed=false
+    return 'operate'
+  }},
+  acceptsTool: (it,w)=> !it.wound && !bellOf(it)?.hung && w.hero.hold?.kind!=='crank',
   both: true,
   always: true,
   start(it) {
@@ -62,10 +76,11 @@ const crank = {
     it.tip = it.top
     it.way = 1
     it.idle = 0
+    it.wound=false
     it.weed = false
     it.bell = null
   },
-  prompt: (it) => (bellOf(it)?.hung ? null : 'Turn'),
+  prompt: (it) => (it.wound || bellOf(it)?.hung ? null : 'Turn'),
   use(it, w, h) {
     it.idle = 0
     h.vx = 0
@@ -81,6 +96,7 @@ const crank = {
   step(it, w, dt) {
     const bell = bellOf(it)
     if (!bell) return
+    if (it.wound) wind(it,w,dt)
     if (bell.caught) {
       hang(bell, w, it.tip + bell.h)
       if (it.way < 0 && w.ticks % 9 === 0 && bell.y > edgeOf(it.land, 24) - 6)
@@ -97,7 +113,7 @@ const crank = {
       return
     }
     // Let go with nothing on the hook, it winds itself up again.
-    if (w.hero.hold?.kind !== 'crank' && it.tip > it.top) {
+    if (!it.wound && w.hero.hold?.kind !== 'crank' && it.tip > it.top) {
       it.way = -1
       it.tip = Math.max(it.top, it.tip - home * dt)
     }
@@ -154,6 +170,8 @@ const isClapper = (load) => load?.what === 'clapper' || load?.name === 'clapper'
 
 const pull = {
   layer: 1,
+  touchedBy: {bobbin:true, key:true},
+  acceptsTool: (it,w)=>!isClapper(w.carried),
   always: true,
   reach: 12,
   start(it) {

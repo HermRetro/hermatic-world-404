@@ -55,6 +55,9 @@ function ahead(it, w, x, way) {
     if (far > -4 && far < best) best = far
   }
   meets(w.hero, 8)
+  // An ink impression holds the line as surely as she does.
+  const print=w.gear.tools.pocket.print
+  if (print) meets(print,8)
   // What hangs on a pin or under glass is not in their way.
   for (const one of w.awake)
     if (one.weight !== undefined && one !== w.carried && !holderOf(one)) meets(one, one.w / 2)

@@ -1,3 +1,5 @@
+import { picture } from './world16.js'
+
 // What a letter has picked up on its way, on the front, before anybody has carried it: a cup, honey, a candle.
 // The sheet is 96 high and its lower right corner lies at `far`, `low`, however wide it is; only what ran in the
 // wet keeps to the left.
@@ -68,12 +70,27 @@ const marks = {
 }
 
 /** The mark on the envelope for `who`, as the drawing of a paper. The address stands below it. */
-export const front = (who) => ({
+export const front = (who, destination, joined = false) => ({
   tall: 24,
   art(pen, width) {
     // Where it came from, it does not say.
     pen.use('faint')
     for (const y of [2, 8]) pen.line(0, y, 58, y)
+    // Half of a torn postmark. The school teaches her to fit both
+    // halves together. The case downstairs has fallen on its side.
+    if (destination) {
+      pen.ruler().use('#7a5362').line(67,1,67,20).line(67,20,89,20)
+      picture({d(c,x,y,w,h) {
+        for (let j=0;j<h;j++) {
+          const upper=y+j<8
+          const off=joined ? 0 : upper ? 8 : -8
+          const u=71+x+(!joined&&upper ? 3 : 0)
+          const v=3+y+j+off
+          pen.use(c==='#fff3bb'?'#7a5362':'#3d3454').line(u,v,u+w-1,v)
+        }
+      }},destination,0,0,false)
+      pen.ruler(false)
+    }
     if (who !== 'ren') pen.from(width - 174)
     marks[who]?.(pen)
   },

@@ -72,6 +72,7 @@ const grip = ({ d }, x, y) => {
 
 const kind = {
   layer: -2,
+  touchedBy: { bobbin: true },
   reach: 8,
   start: (it) => Object.assign(it, { open: false, out: 0 }),
   prompt: (it) => (it.open ? 'Close' : 'Open'),
@@ -86,9 +87,10 @@ const kind = {
     if (it.open && Math.abs(w.hero.x - it.x) > 150) it.open = false
     it.out = Math.max(0, Math.min(1, it.out + (it.open ? dt : -dt) * 4))
   },
-  paint(it, b) {
+  paint(it, b, world) {
     const { d } = b
-    const [x, y] = [R(it.x), R(it.y)]
+    // The chest stays put. A short handle sits at the exposed end of each tier.
+    const [x, y] = [R(it.x - it.grip + Math.sign(it.grip) * it.out * 10), R(it.y)]
     const out = R(8 * it.out)
     const [w, h] = [36, 18]
     if (out) {
@@ -98,12 +100,33 @@ const kind = {
       if (it.out > 0.6) things[it.holds](b, x, y - h + 4 + out)
     }
     front(b, x - 18 - (out >> 2), y - h + out, w + (out >> 1), h - 2)
-    grip(b, x, y - 11 + out)
-    if (it.out === 1) write(b, it.text, x, y - h - 18, { align: 'center', font: 'small', color: gold })
+    if (!it.grip) grip(b, x, y - 11 + out)
+    else {
+      const u = R(it.x - it.grip * it.out * 0.2)
+      d(ink, u - 5, y - 12 + out, 10, 6)
+      d(it.grip < 0 ? gold : '#a9cdf0', u - 4, y - 11 + out, 8, 3)
+      d(cream, u - 4, y - 11 + out, 4)
+    }
+    // Only the string being inspected gets a caption. The other tray can stay out.
+    if (it.out === 1 && world.beside?.text === it.text && world.beside.until > world.time) {
+      const high = it.grip < 0 ? 44 : 62
+      write(b, it.text, x, y - high, {
+        align: 'center',
+        font: 'small',
+        color: it.grip > 0 ? '#a9cdf0' : gold,
+      })
+    }
   },
 }
 /** `holds` 0 to 3 what is in it, `text` how it is called. */
-export const drawer = (options) => ({ kind, w: 30, h: 18, ...options })
+export const drawer = ({ grip = 0, ...options }) => ({
+  kind,
+  w: grip ? 10 : 30,
+  h: 18,
+  grip,
+  ...(grip && { dx: grip, reach: 6 }),
+  ...options,
+})
 
 const wide = 112
 const corners = [

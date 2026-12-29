@@ -1,3 +1,5 @@
+import { badge } from '../../../../art/found.js'
+import { calHat } from '../../../../art/keepsakes.js'
 import { cream, ink, peach } from '../../../../art/brush.js'
 import { sewn, sleeveOf } from './clothes.js'
 import { dyes, head, pattern, skins } from './figure.js'
@@ -7,18 +9,7 @@ import { folk } from './folk.js'
 // cap was; `wears: 'cap'` puts it back.
 const cloth = ['#555073', '#a285be', dyes.N, dyes.G, '#e17c50']
 const grey = { H: '#d8c3b4', h: '#857d96' }
-const peaked = pattern(-10, -7, [
-  '.....KKKKKKKKKKKKKK.',
-  '...KKVVgggggggggggVK',
-  '.KKVVVVVVPPPPPPPPPPK',
-  'KVVPPPPPPPPPYYPPPNNK',
-  'KPPPPPPPPPYCwwCYNNK.',
-  '.KPPNNNNNNNNGGNNNNK.',
-  '..KNNNNNNNNNNNNNNK..',
-  '..KGYYYYYYYYYYYYGKKK',
-  '..KBBBBBBNNNNNNNNNNK',
-  '...KKKKKKKKKKKKKKKK.',
-])
+const peaked = pattern(-10, -7, calHat)
 const face = head({
   skin: skins.tan,
   hair: grey,
@@ -68,6 +59,7 @@ export const cal = folk({
       b.d(ink, -6, -28, 13, 4)
       b.d('#cf554a', -5, -27, 11, 2)
       b.d(peach, -5, -27, 11, 1)
+      badge(b, 3, -20)
       b.d(ink, -6, -25, 5, 12)
       for (let y = 0; y < 10; y++) b.d(y % 4 < 2 ? '#4a9392' : '#cf554a', -5, -25 + y, 3)
     },

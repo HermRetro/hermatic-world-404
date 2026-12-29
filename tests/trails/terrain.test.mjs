@@ -43,12 +43,12 @@ test('Voyage markers have level landings across their full footprints', () => {
 
 test('The swing reaches the boarding point and clears both banks', () => {
   const zone = routes.find((r) => r.ride === 'rope')
-  const { anchorX, anchorY, length } = anchor
+  const { anchorX, anchorY, length, grip } = anchor
   const board = markers(zone).find((site) => site.kind === 'board')
   assert.equal(board.x, anchorX)
-  assert.equal(zone.ground(board.x), anchorY + length)
+  assert.equal(zone.ground(board.x), anchorY + length + grip)
   for (let dx = -length; dx <= length; dx++) {
-    const y = anchorY + Math.sqrt(length ** 2 - dx ** 2)
+    const y = anchorY + grip + Math.sqrt(length ** 2 - dx ** 2)
     assert.ok(y <= zone.ground(anchorX + dx), `Swing hits the bank at ${anchorX + dx}`)
   }
 })

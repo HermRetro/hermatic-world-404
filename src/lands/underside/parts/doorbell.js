@@ -12,6 +12,7 @@ const kind = {
   layer: 5,
   reach: 17,
   sign: { x: 0, y: 10 },
+  touchedBy: { bobbin: true, key: true, fork: true },
   start: (it) => (it.rung = -9),
   prompt: () => 'Ring',
   use(it, w) {
@@ -25,7 +26,7 @@ const kind = {
     const x = R(it.x)
     const top = R(it.y - it.h)
     const age = w.time - it.rung
-    const lean = age < swings ? R(3 * Math.cos(age * 17) * (1 - age / swings)) : 0
+    const lean = !w.reduced && age < swings ? R(3 * Math.cos(age * 17) * (1 - age / swings)) : 0
     b.d(ink, x - 5, top, 10, 3)
     b.d(copper, x - 4, top, 8, 2)
     b.d(ink, x - 2, top + 2, 4, 21)

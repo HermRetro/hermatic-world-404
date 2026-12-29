@@ -9,6 +9,7 @@ const patience = 60
 const kind = {
   always: true,
   start(it) {
+    it.land.state.scale=it
     it.got = 0
     it.since = -99
     it.claps = -1

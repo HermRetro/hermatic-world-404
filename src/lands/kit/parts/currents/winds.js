@@ -21,7 +21,7 @@ function inside(it, x, y) {
 
 /** How hard the air blows at a place, in pixels a second; the sign is its direction. */
 export function windAt(w, x, y) {
-  let sum = 0
+  let sum = w.gear?.tools.pocket.wind(x, y) ?? 0
   for (const it of w.awake) sum += it.kind.wind?.(it, x, y) ?? 0
   return sum
 }

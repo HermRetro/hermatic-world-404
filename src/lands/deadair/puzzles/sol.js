@@ -35,6 +35,7 @@ export const sol = [
     15,
     person({
       id: 'sol',
+      dx: -12,
       look: 'sol',
       face: -1,
       wears: { nightcap: 'given-nightcap' },

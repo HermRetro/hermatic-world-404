@@ -40,6 +40,7 @@ const spyglass = toy({
 // Scales for people. The hand goes round twice, thinks better of it and points up.
 const scales = toy({
   id: 'scales',
+  reach: 5,
   w: 20,
   h: 42,
   word: prompts.press,
@@ -62,6 +63,7 @@ const scales = toy({
 // A fan. It turns the pages of whatever lies in front of it, and here that is an alphabet.
 const fan = toy({
   id: 'fan',
+  reach: 5,
   w: 18,
   h: 26,
   word: prompts.press,
@@ -104,4 +106,4 @@ const fan = toy({
   },
 })
 
-export const highLedge = [at(152, 35, spyglass), at(160, 35, scales), at(158, 35, fan)]
+export const highLedge = [at(152, 35, spyglass), at(160, 35, scales), at(157, 35, fan)]

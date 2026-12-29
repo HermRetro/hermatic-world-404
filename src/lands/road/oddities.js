@@ -53,45 +53,6 @@ const heap = scene('heap', 4850, 70, {
   },
 })
 
-// Once every evening the shadows of a market go along the ruined wall. There has been none for a long time.
-const market = scene('market', 3421, 118, {
-  start: (it) => (it.gone = 0),
-  step(it, w, dt) {
-    const open = within(w.hour(), 18.4, 19.4)
-    if (!open) it.gone = 0
-    else if (Math.abs(w.hero.x - it.x) < 340) it.gone += dt
-  },
-  atop(it, { d, ctx }, w) {
-    if (!it.gone || it.gone > 26) return
-    // Along the ledge over the arch.
-    const y = it.y - 66
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(3363, y - 44, 112, 44)
-    ctx.clip()
-    ctx.globalAlpha = 0.42 * Math.min(1, it.gone / 2, (26 - it.gone) / 2)
-    const gone = w.reduced ? 8 : it.gone
-    for (let n = 0; n < 9; n++) {
-      const way = n % 3 ? 1 : -1
-      const x = R(it.x + way * (gone * (6 + (n % 4)) - 90 - n * 5))
-      const tall = 17 + ((n * 7) % 9)
-      const step = Math.floor(gone * 3 + n) % 2
-      d(ink, x - 3, y - tall, 6, tall - 4)
-      d(ink, x - 2, y - tall - 5, 4, 5)
-      d(ink, x - 3 + step, y - 4, 2, 4)
-      d(ink, x + 1 - step, y - 4, 2, 4)
-      // A basket on a head, a hat, a goose under an arm.
-      if (n % 4 === 0) d(ink, x - 6, y - tall - 9, 12, 4)
-      if (n % 4 === 1) d(ink, x - 5, y - tall - 5, 10, 1)
-      if (n % 4 === 2) {
-        d(ink, x + 3, y - tall + 6, 7, 4)
-        d(ink, x + 8, y - tall + 1, 2, 6)
-      }
-    }
-    ctx.restore()
-  },
-})
-
 // Behind the bars there has been no line for years. The 22:40 stops there all the same, for as long as it takes to
 // read one page.
 const barred = scene('late-train', 2585, 60, {
@@ -200,4 +161,4 @@ const fair = sign({
   ...at(-2615),
 })
 
-export const oddities = [heap, market, barred, smoke, molehills, silk, beyond, fair]
+export const oddities = [heap, barred, smoke, molehills, silk, beyond, fair]

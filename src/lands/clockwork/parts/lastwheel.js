@@ -84,7 +84,10 @@ function carry(it, w, one, dt) {
     return
   }
   const before = one.x
-  if (one.x < goal - 40) one.x += stream.pace * dt
+  // Beneath the slats a following wind carries the ice a little
+  // faster. A headwind can hold it still under a bell.
+  const breeze=w.gear.tools.pocket.wind(one.x,one.y-16)
+  if (one.x < goal - 40) one.x += Math.max(0,stream.pace + breeze/2)*dt
   bells.forEach((x, n) => {
     if (before < x && one.x >= x) {
       it.rings[n] = 1
@@ -193,6 +196,7 @@ function ringing(it, b, w) {
     const left = it.rings[n]
     const lean = left && !w.reduced ? R(Math.sin(left * 26) * 3 * left) : 0
     const y = it.y + 8
+    if (!it.third && n<3) b.d('#a9d3d8',x-6,y-6,12,2)
     b.d('#17101c', x, y - 3, 1, 4)
     b.d('#17101c', x - 4 + lean, y, 9, 7)
     b.d(left ? '#fff3bb' : '#a8624a', x - 3 + lean, y + 1, 7, 5)

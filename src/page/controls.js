@@ -9,6 +9,7 @@ const bindings = new Map([
   ['ArrowUp', 'up'],
   ['KeyW', 'up'],
   ['KeyE', 'use'],
+  ['KeyF', 'tool'],
   ['KeyS', 'drop'],
   ['ArrowDown', 'drop'],
 ])
@@ -17,9 +18,10 @@ const bindings = new Map([
 const joins = {
   drop: new Set(['left', 'right', 'jump']),
   use: new Set(['jump']),
+  tool: new Set(['jump']),
 }
 
-export function controls(restart, pause, map) {
+export function controls(restart, pause, map, inventory) {
   const held = new Map()
   const taps = new Set()
   let direction = null,
@@ -80,6 +82,7 @@ export function controls(restart, pause, map) {
     if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return
     if (!e.repeat && e.code === 'KeyR') restart()
     if (!e.repeat && e.code === 'KeyM') map()
+    if (!e.repeat && e.code === 'KeyI') inventory?.()
     if (e.code === 'Escape') {
       e.preventDefault()
       if (!e.repeat) pause()
@@ -123,6 +126,8 @@ export function controls(restart, pause, map) {
         upTap: taps.has('up'),
         use: taps.has('use'),
         holdUse: active('use'),
+        tool: taps.has('tool'),
+        holdTool: active('tool'),
         jump: taps.has('jump'),
         held: active('jump'),
         drop: taps.has('drop'),

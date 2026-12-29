@@ -1,4 +1,5 @@
 import { brush, ink, cream, peach } from '../art/brush.js'
+import { pot, whistle } from './art/rigging.js'
 import { constellation } from './puzzles/details.js'
 
 // Crossings have their own constellations. The lamps and markers stay in
@@ -72,7 +73,7 @@ export function createTrials(saved) {
     masks[id] = Number.isInteger(v) && v >= 0 && v < 2 ** trial.points.length ? v : 0
   }
   const solved = (id) => !!trials[id] && masks[id] === 2 ** trials[id].points.length - 1
-  function target(a, manual) {
+  function target(a, manual, reach = 0) {
     const id = a.zone.id
     const trial = trials[id]
     if (!a.ride || !trial || manual !== !!trial.label) return -1
@@ -80,15 +81,20 @@ export function createTrials(saved) {
     return trial.points.findIndex(
       ([u, v], i) =>
         !(masks[id] & (1 << i)) &&
-        Math.abs(x - u) < (manual ? 46 : 22) &&
-        (manual || Math.abs(y - v) < 23),
+        // The long cast has to face the buoy. The hand-held net
+        // and the signal whistle still work in either direction.
+        (!reach || (u - x) * a.hero.dir >= -12) &&
+        Math.abs(x - u) < (reach || (manual ? 46 : 22)) &&
+        (manual || Math.abs(y - v) < (reach || 23)),
     )
   }
-  function collect(a, manual) {
-    const i = target(a, manual)
+  function collect(a, manual, reach = 0) {
+    const i = target(a, manual, reach)
     if (i < 0) return
     const id = a.zone.id
     masks[id] |= 1 << i
+    const [x, y] = trials[id].points[i]
+    a.caught = { x, y, index: i, age: 0 }
     if (solved(id)) return 'Constellation found'
     const count = trials[id].points.filter((_, j) => masks[id] & (1 << j)).length
     return (
@@ -102,8 +108,7 @@ export function createTrials(saved) {
   function paint(ctx, f) {
     const trial = trials[f.id]
     if (!trial) return
-    const b = brush(ctx),
-      { d, disk } = b
+    const b = brush(ctx)
     if (solved(f.id)) {
       const [x, y] = trial.sky ?? [720, 62]
       constellation(b, x - f.ox, y, trial.stars, f.t)
@@ -112,33 +117,16 @@ export function createTrials(saved) {
       const x = u - f.ox,
         lit = masks[f.id] & (1 << i)
       if (x < -20 || x > f.W + 20) return
-      let y = v
-      if (f.id === 'coast') {
-        y += Math.round(1.4 * Math.sin(f.t * 2 + i))
-        d(ink, x - 2, y - 17, 5, 19)
-        d(peach, x - 1, y - 15, 2, 12)
-        disk(ink, x, y, 8, 4)
-        disk('#bc4d4d', x, y - 1, 6, 2)
-        d('#85c5cb', x - 10, y + 3, 20)
-        y -= 16
-      } else if (f.id === 'rail') {
-        d(ink, x - 2, y, 5, 52)
-        d('#9a5e5a', x - 1, y, 1, 48)
-        d(ink, x - 8, y - 9, 17, 19)
-        d(peach, x - 9, y - 10, 19, 2)
-      } else {
-        if (!lit) firefly(b, x, y - 21, f.t + i)
-        return
-      }
-      disk(lit ? '#77ffd52e' : '#ffd16649', x, y, 10)
-      disk(lit ? '#7dfccd' : cream, x, y, 3)
-      d('#fff', x - 1, y - 1, 2, 2)
+      if (f.id === 'coast') pot(b, f, x, v, i, lit)
+      else if (f.id === 'rail') whistle(b, f, x, v, lit)
+      else if (!lit) firefly(b, x, v - 21, f.t + i)
     })
   }
   return {
     save: () => ({ ...masks }),
     label: (a) => (target(a, true) >= 0 ? trials[a.zone.id].label : null),
     collect,
+    lights: (id) => trials[id]?.points.map((_, i) => !!(masks[id] & (1 << i))) ?? [],
     paint,
     solved,
   }

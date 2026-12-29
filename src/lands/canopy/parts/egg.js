@@ -104,6 +104,7 @@ const spell = 0.34
 const kind = {
   layer: -1,
   reach: 26,
+  touchedBy:{ bobbin:true, key:true },
   always: true,
   start(it) {
     it.clock = 0

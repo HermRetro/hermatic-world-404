@@ -46,6 +46,7 @@ const bites = decor({
     for (const [x, y] of [[9, 38], [13, 37], [16, 38], [33, 38], [38, 37], [36, 38]]) {
       b.d(ink, x - 1, y - 1, 4, 3)
       b.d('#6d3945', x, y - 1, 2, 1)
+      b.d('#ffcc87', x + 1, y - 3, 2, 2)
     }
   },
 }) // prettier-ignore
@@ -54,6 +55,7 @@ const tree = 103 - 111
 export const hillPuzzle = [
   at(100, 11, { kind: cloth, w: 56, h: 26, dy: 2, era: 'now' }),
   at(100, 11, loaf({ id: 'loaf', era: 'now' })),
+  at(103, 8, { kind: bites, w: 50, h: 40, dy: 2, era: 'now' }),
   at(103, 5, { kind: bites, w: 50, h: 40, dy: 2, era: 'now' }),
   at(
     111,

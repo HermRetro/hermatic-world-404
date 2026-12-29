@@ -27,6 +27,7 @@ const knobOf = ({ x, y, lean }) => {
 }
 
 const leverKind = {
+  touchedBy: { bobbin: true, key: true },
   start(it, w) {
     it.on = !!w.on(it.land, it.sets)
     it.lean = it.on ? 1 : -1

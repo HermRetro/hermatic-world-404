@@ -2,6 +2,7 @@ import { ink } from '../../../art/brush.js'
 import { plot } from '../../kit/parts/loads/pictures.js'
 import { load } from '../../kit/parts/loads/load.js'
 import { still } from '../../kit/paint/decor.js'
+import { darn } from './darn.js'
 import { picture } from '../../kit/parts/switches/pictures.js'
 
 const R = Math.round
@@ -158,9 +159,25 @@ export const fishpipe = (more = {}) => ({
   h: 22,
   kind: {
     layer: 1,
-    paint(it, b) {
+    paint(it, b,w) {
+      const x=R(it.x),y=R(it.y)
+      // A battered collar, with the plate riveted to it.
+      b.d(ink,x-17,y-25,10,24)
+      b.d(dull,x-16,y-24,7,22)
+      b.d(green,x-15,y-24,2,21)
       pipe(b.ctx, it.x + 1, it.y + 2)
       plate(b.ctx, it.x - 14, it.y - 26)
+      const shelf=y+14
+      // Water leaves a pale salt rim along the banks at its old height.
+      for (const [dx,len] of [[-45,18],[65,32]]) {
+        const at=y+66
+        for(let k=0;k<len;k++) {
+          const px=x+dx+k
+          if(w.plane.filled(px,at,at+1))continue
+          b.d(k%9===0?'#5d8089':'#3b5669',px,at,1,1+(k%7===0?2:0))
+        }
+      }
+      if(!w.on(it.land,'home:burrows-2'))darn(b,x+72,shelf+3,1)
     },
   },
   ...more,

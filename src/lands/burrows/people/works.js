@@ -25,7 +25,7 @@ const says = [
 ]
 
 export const worksPeople = [
-  at(135, 35, person({ id: 'foreman', look: 'foreman', dy: -5, dx: -5, free: true, says })),
+  at(135, 35, person({ id: 'foreman', reach: 6, look: 'foreman', dy: -5, dx: -5, free: true, says })),
   at(142, 27, diggers({ says: murmurs.diggers })),
   // In the hall.
   at(90, 55, plank({ id: 'plank', from: -23, to: 6, says: talks.plank })),

@@ -28,6 +28,13 @@ const kind = {
     // Each hole has its own beat, so that no two of them breathe together.
     it.wait = speck(it.homeX, 3, 1) * often
   },
+  // A gust peels the next bubble off its lip early. It still
+  // has to pass underneath the bell to be caught.
+  touchedBy: { umbrella(it) {
+    it.wait = 0
+    return 'operate'
+  }},
+  acceptsTool:(it,w)=>w.levelAt(it.x,it.y-4)!==null && !it.up.some(one=>one.age<0.3),
   step(it, w, dt) {
     const level = w.levelAt(it.x, it.y - 4)
     it.wait -= dt

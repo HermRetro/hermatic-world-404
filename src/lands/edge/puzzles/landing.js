@@ -1,5 +1,4 @@
 import { at } from '../../kit/place.js'
-import { cup } from '../../kit/parts/finds/cup.js'
 import { lensRing } from '../../kit/parts/instruments/index.js'
 import { glider } from '../parts/glider.js'
 import { strip } from '../parts/strip.js'
@@ -16,7 +15,6 @@ export const landing = [
     lensRing({ id: 'lens', aim: [124.5, -7.4], light: 'sky', long: 134, sets: 'strip', keep: true }),
   ),
   at(209, 25, strip({ when: 'strip' })),
-  at(206, 25, cup({ id: 'landing-cup' })),
   at(
     118,
     49,

@@ -2,7 +2,7 @@ import { cream, ink } from '../../../art/brush.js'
 import { shiftX, shiftY } from '../../kit/body.js'
 import { size } from '../../kit/tiles.js'
 import { leadTo, limits, lineAt, pins } from './line.js'
-import { turtleAt } from './stool.js'
+import { hitch, turtleAt } from './stool.js'
 
 // The brass pull of the zip. It hangs on the line at the height of her hand, on whatever storey she is, as long
 // as there is a floor there. While she holds it the line goes with her: her one half is in the library, the other
@@ -30,12 +30,7 @@ function lead(it, w, h, input, dt) {
   const again = input.use && w.ticks > it.since + 1
   const turtle = turtleAt(w, land, h.y)
   it.offer = turtle ? 'Tie on' : 'Let go'
-  if (again && turtle) {
-    turtle.tied = true
-    turtle.wait = 0
-    w.noise('thread', turtle.x, turtle.y)
-    w.call('snap', turtle.x, turtle.y, it, 120)
-  }
+  if (again && turtle) hitch(turtle, w)
   if (input.jump || again || input.drop) return void (h.hold = null)
   const way = Number(!!input.right) - Number(!!input.left)
   if (way !== it.snagged) it.snagged = 0

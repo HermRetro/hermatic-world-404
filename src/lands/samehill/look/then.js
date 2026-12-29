@@ -109,4 +109,26 @@ export function former(b, { x, y, w, h, land, world, t }) {
     d(ink, u - 4, horizon - 14, 10, 1)
     for (let i = 0; i < 118; i += 2) d(ink, u + i, horizon - 13 + R(S((i / 118) * Math.PI) * 5))
   }
+
+  // Here the coach ticket can go straight across the fold. By the
+  // office it blows under the old sign and through the wall of today.
+  if (world.found.has('odd:samehill')) return
+  const col = along / 16
+  const fold = col > 91 && col < 110
+  if (!fold && (col < 6 || col > 24)) return
+  const origin = left + (land.shifted ?? 0)
+  const u = world.reduced ? 0.5 : mod(t / 6, 1)
+  const to = R(origin + (fold ? 108 : 21) * 16 - 224 * u)
+  const low = top + (fold ? 28 : 33) * 16
+  const lift = R(13 + 9 * S(11 * u) ** 2 + 6 * S(32 * u))
+  const v = low - lift
+  if (to < x - 8 || to > x + w + 8) return
+  for (let i = 0; i < 9; i++) {
+    const a = v + R((i - 4) * 0.55 * S(29 * u))
+    d(ink, to + i, a, 1, 6)
+    if (i > 0 && i < 8 && i !== 6) d(light, to + i, a + 1, 1, 4)
+    if (i >= 2 && i < 5) d(dark, to + i, a + 2)
+  }
+  d(light, to + 11, v + 2, 4)
+  d(light, to + 17, v + 4, 2)
 }

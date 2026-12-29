@@ -104,6 +104,7 @@ const kind = {
     free(it, w) ? null : { left: it.x - 17, right: it.x + 17, top: it.y - it.h, bottom: it.y },
   mark: (it) => (it.settled ? null : 'left'),
   reach: 42,
+  touchedBy:{bobbin:true},
   // His paws are on her side of him when she comes from there, and he has never got used to that.
   first: () => 30,
   prompt: (it, w) => (!free(it, w) && !it.tickled && w.hero.x < it.x ? 'Tickle' : null),

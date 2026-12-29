@@ -67,6 +67,10 @@ const made = load({
 
 const kind = {
   ...made.kind,
+  // Hook the actual string, even while it is rising. A balloon lashed to a
+  // deck is part of the counterweight and must be untied by hand.
+  touchedBy: { bobbin: true },
+  acceptsTool: (it,w) => !w.carried && (!holderOf(it) || onCleat(it)),
   reach: 14,
   layer: 1,
   start(it, w) {
@@ -112,6 +116,15 @@ const kind = {
   },
   paint(it, b, w, t) {
     const [x, foot] = [R(it.x + it.slipX), R(it.y + it.slipY)]
+    if (w.carried===it) {
+      // The load rides just above the crown. Her hand holds the loose
+      // length below it, clear of her headphones.
+      const {hero}=w
+      const u=R(hero.x)+12*hero.dir
+      const v=R(hero.y)-(hero.low?12:23)
+      b.line('#452b3e',x,foot-1,u,v,3)
+      b.line('#ffcc87',x,foot-1,u,v,1)
+    }
     const lean = w.carried === it ? -Math.max(-9, Math.min(9, w.hero.vx * 0.05)) : 0
     const sway = (w.reduced ? 0 : Math.sin(t * 1.7 + it.homeX) * 2) + lean
     const top = foot - R(it.line)

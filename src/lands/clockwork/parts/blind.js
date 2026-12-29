@@ -18,7 +18,9 @@ const cloth = still(wide, tall, ({ d }) => {
 const kind = {
   // Over the window, and that hangs on the wall.
   layer: -2,
-  reach: 14,
+  reach: 8,
+  touchedBy:{bobbin:(it,w)=>kind.use(it,w), key:true},
+  acceptsTool: (it,w) => !w.carried && it.pulls<asked,
   both: true,
   // The free chair stands beside it. Whoever stands before the chair gets that, whoever stands before the blind this.
   first: () => 3,
@@ -27,7 +29,7 @@ const kind = {
     it.at = -99
     it.up = w.kept(it) ? 1 : 0
   },
-  prompt: (it) => (it.pulls < asked ? 'Pull' : null),
+  prompt: (it,w) => (it.pulls < asked && w.hero.x>=it.x-6 ? 'Pull' : null),
   use(it, w) {
     it.pulls++
     it.at = w.time

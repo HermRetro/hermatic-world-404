@@ -12,6 +12,7 @@ const pencil = '#fff3bb'
 const pane = { x: 52, y: -34, r: 17 }
 
 const kind = {
+  touchedBy:{ink:true,lens:true},
   layer: -2,
   reach: 12,
   start(it, w) {

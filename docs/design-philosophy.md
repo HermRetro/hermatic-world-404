@@ -14,6 +14,12 @@ Before drawing or placing objects, answer three questions.
 
 Block out the approach, natural stopping points and exits in simple silhouettes. Walk in from each permitted direction. Check where the camera actually settles, including after a jump, drop or ride. If the composition works only at one exact camera position, change the layout before adding detail.
 
+## Keep the geography legible
+
+Sketch a cross-section before connecting routes. A player who descends through a road expects to find its foundations or the rock that holds it up. Continue materials through the opening and let each light have a source. A pier can look out through the mouth of a cave. Farther in, a second sunset makes it hard to tell how deep the player has travelled. If a corrupted space breaks this rule, give the player a clear way to recognise the anomaly.
+
+Walk each boundary in both directions. Check the far skyline, the silhouettes between it and the road, and the feet of the nearest structures separately. Carry them across the join in world coordinates. Watch a few seconds before and after crossing so a moving object cannot disappear at an invisible edge. Avoid covering a seam with a mound or dissolving between complete landscapes.
+
 ## Give depth a purpose
 
 | Part of the view       | Job                                                               | How to check it                                                                     |
@@ -33,8 +39,10 @@ These roles can share a drawing layer. Inspect the full picture. Buildings, deca
 
 ## Shape the route
 
+- Trace the path of someone who lives here. Decide where they work, where they pause and what they carry home. A visitor should be able to follow a delivery, spot a shortcut from an upstairs window or recognise a den by the tracks leading to it. Check that a conversation on one floor cannot take over a door, ride or interaction on another.
 - Alternate stretches of observation, action and rest. A quiet passage can simply let the player enjoy being there. At a junction, let a shared landmark organise several directions.
 - Give a first visitor a safe view of a behaviour that will matter later. Reveal extra connections through movement, discovery or a visible change. Leave a recognisable feature to find on return.
+- Let the terrain explain a climb. A broken wall can expose footholds and a trunk can carry branches. A ladder, vine or chain alongside those steps invites the player to skip them. Keep such climbs for a separate passage. Look down from the top as well as up from the bottom, check the next landing is visible and try missing it.
 - Stage one meaningful relationship at a time. A control, what it moves and the space between them often belong in the same picture. When an unrelated destination competes with that action, try another height, a recess or a turn.
 - Keep reachable hazards and usable contacts visible. Never leave an active trigger hidden behind scenery. Aiming or facing may choose a different target when the player can see why. Keep ordinary stopping and turning safe from accidental travel.
 - Connect spaces through recognisable material, light, sound or a continuous structure. A shortcut should help the player recognise where they have emerged and what distance they saved.
@@ -59,7 +67,7 @@ These roles can share a drawing layer. Inspect the full picture. Buildings, deca
 Use the checks relevant to the change. Record evidence in the work summary or pull request.
 
 1. **First glance.** Show an unfamiliar player the ordinary approach for about three seconds. Ask where they could stand, what they would try and what they remember in the distance. At a rest or junction, continuing or naming the choices is a valid answer. Leave the solution a mystery. This is a local design exercise. Label a self-review as such.
-2. **Movement.** Compare before and after at the same approach, scale and state, with the real controls visible on desktop and phone. Try keyboard and touch for input changes. Watch the frames on either side of each decision. Stop, turn, jump, use the object and check where the prompt, hit area and visible contact fall.
+2. **Movement.** Compare before and after at the same approach, scale and state, with the real controls visible on desktop. Try keyboard input. Verify that phones stay on the ordinary missing page in both orientations. Watch the frames on either side of each decision. Stop, turn, jump, use the object and check where the prompt, hit area and visible contact fall.
 3. **Recovery.** Try the tempting wrong action, retry, solve, leave and return. Test the other entrance, relevant tools, partial progress and save reload where supported. Confirm the next step is reachable and the return still makes sense.
 4. **Perception.** Check relevant lighting extremes, reduced motion and sound off. Provide essential information through persistent shapes or states as well as colour, movement or sound. Check the picture when the player or a held item passes in front.
 5. **Evidence.** Share comparable views for visual changes and the actual steps and results for behaviour changes. Use automated tests for repeatable failures. Identify anything staged, skipped or uncertain. Passing collision tests cannot establish that a new player understands the scene.

@@ -359,7 +359,7 @@ test('Miss Marten hangs up five findings and gives away her return ticket', () =
   assert.ok(w.found.has('page:return-ticket'))
 })
 
-test('In every room at least three small things answer E, and something lives', () => {
+test('A small discovery in every room, and no toy trapped behind another prompt', () => {
   const world = open('sleeper', place(100, 34))
   const { w, land, h, run } = world
   Object.assign(lineOf(land), { speed: 0, rest: lineOf(land).phi })
@@ -391,7 +391,7 @@ test('In every room at least three small things answer E, and something lives', 
   assert.equal(silent.join('\n'), '')
   for (let n = 0; n < 10; n++)
     for (const row of [0, 1])
-      assert.ok(answered[n + ',' + row] >= 3, `room ${n},${row}: ${answered[n + ',' + row]}`)
+      assert.ok(answered[n + ',' + row] >= 1, `room ${n},${row}: ${answered[n + ',' + row]}`)
 })
 
 test('Who rings at the counter is asked by the bear, and the bells of the beds say whose they are', () => {

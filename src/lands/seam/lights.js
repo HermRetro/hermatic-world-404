@@ -43,7 +43,7 @@ export const lights = [
   // The glass room, and the way through the book, where somebody has gone before with jars.
   at(139, 48, lamp({ look: 'bulb', hang: true, cord: 30 })),
   ...[122, 147].map((col) => at(col, 54, lamp({ look: 'jar', hang: true, cord: 8, page: dry }))),
-  ...[61, 80, 104, 118, 146].map((col) => glowing(col, 57)),
+  ...[61, 80, 106, 118, 146].map((col) => glowing(col, 57)),
   ...[66, 92, 118, 136, 169].map((col) => glowing(col, 37)),
   glowing(164, 57),
   glowing(193, 57),

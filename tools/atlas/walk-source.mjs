@@ -4,12 +4,13 @@ import { parseAst } from 'vite'
 // can move station names and profiles several lines past the call itself.
 function* definitions(code) {
   for (const statement of parseAst(code).body) {
-    const call = statement.expression
+    const expr = statement.expression ?? statement.declarations?.[0]?.init
+    const call = expr?.callee?.name === 'gallerySteps' ? expr.arguments[0] : expr
     const name = call?.callee?.name
     if (name === 'road') {
       for (const district of call.arguments.slice(2))
         if (district.callee?.name === 'district') yield district
-    } else if (name === 'walk' || name === 'ascent') yield call
+    } else if (name === 'walk' || name === 'quay' || name === 'ascent') yield call
   }
 }
 
@@ -18,7 +19,7 @@ export function origins(code, source) {
   let line = 1,
     next = code.indexOf('\n')
   for (const call of definitions(code)) {
-    const kind = call.callee.name
+    const kind = call.callee.name === 'quay' ? 'walk' : call.callee.name
     const [first, second] = call.arguments
     const names = kind === 'walk' ? [first, second] : [kind === 'ascent' ? second : first]
     if (names.some((n) => n?.type !== 'Literal' || typeof n.value !== 'string')) continue

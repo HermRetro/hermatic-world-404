@@ -51,23 +51,10 @@ const nave = [
 ] // prettier-ignore
 
 // Quiet in here. Only what is soft.
-const cubby = [at(162, 43, wheeze()), at(160, 43, shell())]
+const cubby = [at(162, 43, {...wheeze(),w:16,reach:6}), at(160, 43, shell({w:16,reach:6}))]
 
 const pumpHouse = [
-  at(178, 55, oilcan()),
-  at(
-    181,
-    55,
-    answered({
-      w: 40,
-      h: 50,
-      word: prompts.press,
-      noises: [
-        ['duck', 0],
-        ['duck', 0.4],
-      ],
-    }),
-  ),
+  at(178, 55, oilcan({reach:6,w:14})),
   // Over the door, where neither the gauges nor the planks of the chain hide it.
   at(
     180,
@@ -99,12 +86,12 @@ const lost = [
   at(50, 66, sign({ id: 'counter-sign', text: signs.counter, look: 'panel', up: 0, ...wall })),
   at(52, 71, label({ text: signs.service, look: 'card', width: 56, up: 38, ...wall })),
   at(70, 73, wireless()),
-  at(72, 70, cuckoo()),
+  at(72, 70, cuckoo({w:16,reach:7,dx:-9})),
 ]
 
 const crypt = [
-  at(90, 72, loose({ tones: ['#1c4550', '#2f6f70', '#13303d'] })),
-  at(100, 73, ringing({ long: 96, up: 58, count: 5 })),
+  at(86, 72, loose({ tones: ['#1c4550', '#2f6f70', '#13303d'] })),
+  at(100, 73, ringing({ long: 96, up: 58, w:36,reach:8 })),
   at(
     113,
     73,

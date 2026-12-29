@@ -40,10 +40,19 @@ const back = still(34, 38, (b) => {
 })
 
 const bucketKind = {
+  // The brass brake holds the drum for six seconds. Wind it before
+  // putting the stone in, then use the empty corridor to change page.
+  winds:true,
+  touchedBy:{key(it,w){
+    it.brake=w.time+6
+    w.noise('key-ratchet',it.x,it.y-30)
+  }},
+  acceptsTool:(it,w)=>!it.has && !it.part && w.time>=it.brake,
   always: true,
   layer: 0,
   reach: 16,
   start(it) {
+    it.brake=0
     it.has = null
     it.part = it.speed = it.jolt = 0
   },
@@ -64,7 +73,7 @@ const bucketKind = {
       const one = w.awake.find((load) => falls(it, w, load))
       if (one) take(it, w, one)
     }
-    const goal = (it.has?.weight ?? 0) >= heavy ? 1 : 0
+    const goal = (it.has?.weight ?? 0) >= heavy && w.time>=it.brake ? 1 : 0
     // With a jerk, and then evenly: there is a brake on the drum.
     it.speed = toward(it.speed, goal === it.part ? 0 : goal ? 1 / up : -1 / down, dt * 1.2)
     const was = it.part
@@ -85,6 +94,10 @@ const bucketKind = {
     const shake = it.jolt > 0 && !w.reduced ? R(Math.sin(it.jolt * 60)) : 0
     chain(b, x, it.homeY - 48, it.y - 34, it.y)
     back(b.ctx, x + shake, R(it.y))
+    b.d(ink,x-6,it.homeY-48,13,8)
+    b.d('#ad7651',x-5,it.homeY-47,11,6)
+    const teeth=Math.max(0,Math.ceil(it.brake-w.time))
+    for(let n=0;n<6;n++) b.d(n<teeth?'#fff3bb':'#563240',x-5+2*n,it.homeY-46,1,4)
   },
   near(it, b, w) {
     const shake = it.jolt > 0 && !w.reduced ? R(Math.sin(it.jolt * 60)) : 0

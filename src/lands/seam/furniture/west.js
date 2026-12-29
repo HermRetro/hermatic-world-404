@@ -204,10 +204,10 @@ const parcels = onDry(52, 30, ({ d }, w, h) => {
 })
 
 export const west = [
-  shelf(prints.returns.slice(0, 4))(23, 11),
-  shelf(prints.returns.slice(4))(30, 12),
+  shelf(prints.returns.slice(0, 2))(21, 12),
+  shelf(prints.returns.slice(4, 7))(30, 12),
   umbrellas(26, 17),
-  coats(33, 17, { dx: 4 }),
+  coats(33, 17, { dx: -6 }),
   parcels(38, 17),
   washing(19, 36),
   reel(30, 56),

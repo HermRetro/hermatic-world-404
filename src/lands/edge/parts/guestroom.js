@@ -7,7 +7,17 @@ const R = Math.round
 const [ink, light, pale] = ['#2b2b48', '#a67a78', '#ead0b4']
 const pace = 92
 
+// A print rubbed through the slot lands where the chalk would. It still
+// weighs one and dries just as it would under her own boots.
+function rub(it, w, h) {
+  const floor = it.land.things.find((one) => one.name === 'guest')
+  if (floor.mode !== 'home') return 'locked'
+  w.call('scrape', it.x, it.y, it, 160)
+  return w.gear.tools.pocket.printOn(h, floor, floor.x, floor.y - floor.h)
+}
+
 const sillKind = {
+  touchedBy: { ink: rub },
   layer: -1,
   // Whatever comes to lie in it slides down the board and into the room.
   step(it, w) {
@@ -35,6 +45,9 @@ const sillKind = {
     line(light, x - 8, y + 1, x - 26, y + 16, 3)
     line(pale, x - 8, y, x - 26, y + 15)
     d(ink, x - 12, y + 6, 3, 6)
+    // Travelling down the same board, the heel and toe of a little print.
+    d('#52699d', x - 19, y + 6, 3, 2)
+    d('#94a6d0', x - 16, y + 3, 3, 3)
   },
 }
 /** A slot one square high whose floor slopes to the left. A load in it slides through, `reaches` px far. */

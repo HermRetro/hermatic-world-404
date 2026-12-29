@@ -65,6 +65,7 @@ export function catalogue({ cards, ...more }) {
 const long = 3
 const drawer = {
   layer: 1,
+  touchedBy:{bobbin:true},
   reach: 8,
   start(it) {
     it.pulled = 0
@@ -74,7 +75,7 @@ const drawer = {
     if (!it.busy) it.pulled = Math.max(0, it.pulled - dt * 1.5)
   },
   prompt: () => 'Pull',
-  use(it, w, h) {
+  use(it, w, h, tool) {
     it.busy = true
     h.vx = 0
     h.hold = {
@@ -84,10 +85,11 @@ const drawer = {
       step(her, input, dt) {
         // Somebody who only tries it finds a drawer that sticks. It is just very long.
         const before = it.pulled
-        it.pulled = Math.min(1, it.pulled + (input.holdUse ? dt / long : 0))
+        const pull = tool ? input.holdTool : input.holdUse
+        it.pulled = Math.min(1, it.pulled + (pull ? dt / long : 0))
         if (R(before * 12) !== R(it.pulled * 12)) w.noise('scrape', it.x, it.y - 20)
         const there = it.pulled === 1
-        if (!there && input.holdUse) return
+        if (!there && pull) return
         her.hold = null
         it.busy = false
         if (!there) return
@@ -99,7 +101,11 @@ const drawer = {
   },
   paint(it, b) {
     const out = R(it.pulled * 34)
-    const [x, y] = [R(it.x) - 8, R(it.y) - 20]
+    const [x, y] = [R(it.x) - 16, R(it.y) - 20]
+    // A length of brass is already showing when the rest sticks.
+    b.d(ink,x+4,y+2,11,5)
+    b.d(wood.gold,x+4,y+3,10,2)
+    b.d(paper.light,x+12,y+1,2,6)
     if (out) {
       b.d(ink, x, y - 1, out + 4, 9)
       b.d(wood.shade, x, y, out + 2, 7)

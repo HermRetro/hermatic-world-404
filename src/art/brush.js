@@ -24,6 +24,7 @@ export function brush(ctx, seed = 12354) {
     for (let i = 0; i <= l; i++) d(c, x + ((X - x) * i) / l, y + ((Y - y) * i) / l, w, w)
   }
   function disk(c, x, y, r, h = r) {
+    if (h === 0) return
     for (let i = -R(h); i <= R(h); i++) {
       let w = R(r * Math.sqrt(Math.max(0, 1 - (i * i) / (h * h))))
       d(c, x - w, y + i, w * 2 + 1)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { equip } from '../../src/game/inventory.js'
 import { colOf, hopTo, place, rowOf, stand } from '../helpers/marsh.mjs'
 
 // ---- puzzle 3, the other boards
@@ -276,6 +277,17 @@ test('Whoever never looks round brings the light to the lamp at the far end', ()
 test('Whoever only runs past the light on the way down does not have it behind her', () => {
   const world = stand(160, 28, { hour: 22 })
   assert.equal(lead(world, { stops: false }).shy.mood, 'home')
+})
+
+test('A whistle reassures the shy light long enough to look back once', () => {
+  const world = stand(160, 28, {hour:22,found:['item:flag']})
+  const light=lead(world, {turnAt:124})
+  assert.equal(light.shy.mood, 'follow')
+  assert.ok(equip(world.w,'flag'))
+  world.run('tool')
+  world.run('right',35)
+  assert.ok(light.answered>world.w.time)
+  assert.equal(light.shy.mood,'follow')
 })
 
 test('Whoever looks round is alone, and the light is back before the mouth', () => {

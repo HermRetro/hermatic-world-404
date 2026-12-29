@@ -34,6 +34,7 @@ const laid = still(76, 40, ({ d, disk }, w, h) => {
 const chains = [-half + 2, half - 2]
 
 const kind = {
+  touchedBy:{bobbin:true, fork:true},
   layer: 1,
   always: true,
   reach: 16,

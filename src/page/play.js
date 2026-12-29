@@ -15,6 +15,7 @@ import { regions } from '../trails/atlas.js'
 import { landNamed } from '../lands/places.js'
 import { journalWords } from '../lands/words.js'
 import { controls } from './controls.js'
+import { inventory } from './inventory.js'
 import { paint, resize, crossing, layers } from '../scene/render.js'
 import { chart } from './chart.js'
 import { journal } from './journal.js'
@@ -48,7 +49,8 @@ const held = {
   failed: 'Could not load. Retry?',
   reload: 'Reload the last save?',
 }
-const input = controls(reset, pause, map)
+const bag = inventory(toggleBag)
+const input = controls(reset, pause, map, toggleBag)
 const storage = preview?.storage
 const clock = fixedClock(1 / step, 250)
 let deferredResize = false
@@ -107,8 +109,19 @@ function show(mode) {
   $('#resume').focus({ preventScroll: true })
   update()
 }
+function toggleBag() {
+  if (panel === 'inventory') return close()
+  if (!open || panel || scene.dataset.stream || !game.wild) return
+  sound.stop()
+  input.clear()
+  clock.reset()
+  panel = 'inventory'
+  bag.open(game.wild)
+  update()
+}
 function close() {
-  inside.close()
+  if (panel === 'inventory') bag.close()
+  else inside.close()
   panel = ''
   dialog.close()
   if (game.started) sound.resume()
@@ -178,6 +191,7 @@ function update() {
     button.textContent = word
     button.setAttribute('aria-disabled', String(!use))
   }
+  bag.update(game, !!panel || !!waiting || !!game.wild?.paper)
   $('.climb').hidden = !up
   $('[data-key="up"]').classList.toggle('ready', !!pack('lands')?.canLearnToWait(game))
   if (!panel && game.wild && pack('lands')) voice.tell(game.wild, pack('lands').spoken)

@@ -24,8 +24,8 @@ const worn = decor({
 export const move = [
   at(148, 35, stone({ id: 'street-stone', solid: false, seat: 14 })),
   // One line hangs in the lee, one in the draught, and only the bough above it changes that.
-  at(152, 35, washing({ w: 74, up: 54, first: 1 })),
-  at(121, 35, washing({ w: 76, up: 54, first: 0 })),
+  at(153, 35, washing({ dx: -3, w: 40, up: 54, first: 1 })),
+  at(125, 35, washing({ w: 52, up: 54, first: 0 })),
   at(130, 35, hive({ id: 'old-hive', dx: -22 })),
   at(130, 35, queen({ id: 'queen', dx: 2 })),
   at(130, 33, swarm({ id: 'move', sets: 'bees', deep: 40 })),

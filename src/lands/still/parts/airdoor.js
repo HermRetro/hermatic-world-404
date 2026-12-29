@@ -54,6 +54,7 @@ const frame = still(52, 70, ({ d }) => {
 const kind = {
   layer: -1,
   reach: 16,
+  touchedBy: { bobbin: true },
   prompt: (it) => (it.land.kept.t > from ? 'Knock' : null),
   // Nobody comes. Somebody inside could: the lamp in the crack goes on for a moment.
   use(it, w) {
@@ -73,7 +74,18 @@ const kind = {
     b.ctx.clip()
     frame(b.ctx, x, y + 16)
     b.ctx.restore()
-    if (w.time - it.real < 1.6 && w.time - it.real > 0.5) b.d(rim, x - 2, y - 42, 14, 41)
+    const age = w.time - it.real
+    if (age > 0.1 && age < 1.6) {
+      b.d('#f6cd86', x + 1, y - 42, 11, 41)
+      // For a moment the threshold casts a shadow of the planks
+      // that used to meet it, on the other side of the glass.
+      for (let i = 0; i < 7; i++) {
+        const u = x - 37 - 15 * i
+        if (!w.reduced && age < 0.1 + i * 0.045) continue
+        b.d('#96747a', u, y + 1, 14, 2)
+        b.d(rim, u, y, 5, 1)
+      }
+    }
   },
 }
 

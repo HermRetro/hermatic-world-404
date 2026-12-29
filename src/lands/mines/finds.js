@@ -47,7 +47,7 @@ const bedEmpty = (w) => {
 const underTheSun = [
   at(55, 39, noLadder({ id: 'no-ladder', tall: 13, when: 'home:mines-2' })),
   at(50, 27, note({ id: 'page:nell-10', lies: 'leaning' })),
-  at(53, 27, chord({ id: 'chord', from: { x: 5040 + 104 * 16, y: 1284 + 36 * 16 } })),
+  at(53, 27, chord({ id: 'chord', reach: 5, w: 18, dx:-8, from: { x: 5040 + 104 * 16, y: 1284 + 36 * 16 } })),
 ]
 
 export const finds = [

@@ -22,6 +22,14 @@ const own = (it) => it.trusts || it.mode === 'home' || it.mode === 'away'
 
 /** The next step of its run: over a stone, up a bank or down one. */
 function stride(it, w) {
+  // Spring clear of the tea. A stride along the top used to hide the
+  // cup and could leave the square stuck over the lip of the pipe.
+  const c = (it.x - it.land.left) / size
+  if (c >= 142 && c < 143.6) {
+    const to = it.land.left + 135.5 * size
+    const floor = groundAt(w, it, to, it.y, 56, 60)
+    if (floor !== null) return hop(it, to, floor, (it.x - to) / speed, 48, way)
+  }
   const x = it.x + way * size
   const y = groundAt(w, it, x, it.y, 56, 60)
   if (y === null) return

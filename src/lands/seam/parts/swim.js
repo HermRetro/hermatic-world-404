@@ -1,12 +1,22 @@
 import { boxFits, shove } from '../../kit/boxes.js'
 import { colOf, leftOf, rowOf, size, topOf } from '../../kit/tiles.js'
-import { wet } from './line.js'
+import { left, top } from '../place.js'
+import { sideAt, wet } from './line.js'
 
 // How the things of the library get about once they are fish. They never leave the sea by themselves: at the
 // line and under the skin of the water they stop, and only the line can take them out of it.
 const R = Math.round
 
-export const sideAtPoint = (w, x, y) => w.plane.pageAt(R(x), R(y))
+// Collision pages are chosen at the middle of a tile row. In the Hem the
+// boundary moves vertically, so an eight-pixel fish must use the actual low
+// edge of the water or it turns to paper halfway through every row.
+export function sideAtPoint(w, x, y) {
+  if (x >= left && x < left + 38 * size && y >= top && y < top + 60 * size) {
+    const land = w.lands.get('seam')
+    if (land) return sideAt(R(x), R(y), w, land)
+  }
+  return w.plane.pageAt(R(x), R(y))
+}
 export const middleOf = (it) => it.y - it.h / 2
 export const inSea = (w, x, y) => sideAtPoint(w, x, y) === wet && w.levelAt(R(x), R(y)) !== null
 

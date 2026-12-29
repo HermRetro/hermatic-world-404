@@ -1,48 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { at, columnOf, place, rowOf, stand, visit } from '../helpers/edge.mjs'
 import { open } from '../helpers/land.mjs'
 
 // Puzzles 1 to 6 of the edge, played with keys: first as somebody does who has understood, then as somebody
 // who has not.
-const [left, top] = [9680, -1180]
-const place = (col, row) => ({ x: left + col * 16 + 8, y: top + row * 16 })
-const columnOf = ({ x }) => (x - left) / 16
-const rowOf = ({ y }) => Math.round((y - top) / 16)
-const at = (it) => `${columnOf(it).toFixed(1)},${rowOf(it)}`
-
-/** She stands on a floor of the land; `hay` is the goat out of the way. */
-function stand(col, row, { found = [], ...more } = {}) {
-  const world = open('edge', { ...place(col, row), found: ['on:edge/hay', ...found], ...more })
-  const { h, run, w } = world
-  run('', 5)
-  Object.assign(h, place(col, row), { vx: 0, vy: 0 })
-  run('', 5)
-  const to = (col, keys = '') => {
-    const { x } = place(col - 0.5, 0)
-    const way = x > h.x ? 1 : -1
-    return run((way > 0 ? 'right' : 'left') + keys, 600, () => (h.x - x) * way >= 0)
-  }
-  /** The same over whatever stands in her way. */
-  const over = (col) => {
-    for (let n = 0; n < 12 && Math.abs(columnOf(h) - col) > 0.4; n++) {
-      run((columnOf(h) < col ? 'right' : 'left') + '+jump', 90, () => Math.abs(columnOf(h) - col) < 0.3)
-      run('', 40)
-    }
-  }
-  /** Jumps from board to board in a chimney. */
-  const hop = (col) => {
-    to(col, '+jump')
-    run('jump', 20)
-    run('', 60)
-  }
-  const wait = (it, ...modes) =>
-    assert.ok(
-      run('', 1800, () => modes.includes(it.mode)),
-      `${it.name} ${it.mode}`,
-    )
-  return { ...world, to, over, hop, wait, holds: (it) => w.carried === it }
-}
-
 // ---- 1 and 2: the Doormat
 
 test('Whoever runs over the doormat never knows, and whoever stops there is set down in the cave', () => {
@@ -210,37 +172,6 @@ test('With one key missing nothing is played to its end, and she gets off the lo
 })
 
 // ---- 5: the floor of the guest room
-
-/** Up the chimney from the road, with or without something on her head. */
-function climb({ to, hop, run, h }) {
-  to(70)
-  run('', 10)
-  for (const col of [73, 70.6, 73, 70.6, 73, 70.6]) hop(col)
-  assert.equal(rowOf(h), 22, 'she is at ' + at(h))
-}
-
-/** The whole way of the guest room, up to where she stands in it. */
-function visit(world, stone) {
-  const { h, w, run, to, wait, thing, holds } = world
-  const slab = thing('guest')
-  to(columnOf(stone) - 0.6)
-  run('use', 1)
-  assert.ok(holds(stone), `she is at ${at(h)}, the stone at ${at(stone)}`)
-  climb(world)
-  to(70)
-  run('left', 2)
-  run('', 10)
-  run('use', 1)
-  wait(slab, 'lies')
-  assert.ok(w.rests(stone.under, slab), 'the stone came down on it: ' + at(stone))
-  // Down the chimney again, the stone off the slab, the bell, and up onto it.
-  for (let n = 0; n < 12 && rowOf(h) < 34; n++) {
-    run('down', 3)
-    run('', 50)
-    if (n % 2) to(rowOf(h) % 4 ? 70.5 : 72.5)
-  }
-  return slab
-}
 
 test('A stone through the slot brings the floor of the guest room down, and the bell takes her up on it', () => {
   const world = stand(60, 34)

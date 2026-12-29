@@ -27,7 +27,9 @@ const plate = {
     b.d(dark, x, y + it.h - 2, wide, 2)
     b.d(ink, x + 2, y + 2, wide - 4, it.h - 4)
     for (const u of [1, wide - 2]) for (const v of [1, it.h - 2]) b.d(rim, x + u, y + v, 1, 1)
-    const now = roman(w.sky.clock())
+    const hour = w.sky.clock()
+    const now = roman(hour)
+    const next = roman(Math.floor(hour)+1)
     it.lines.forEach((line, r) =>
       line.forEach((word, n) => {
         const [u, v] = [x + 2 + R((n + 0.5) * cell[0]), y + 4 + r * cell[1]]
@@ -38,6 +40,14 @@ const plate = {
           b.d('#2a1720', u - 9, v - 1, 18, 10)
         }
         numeral(b.d, word, u, v, on ? '#fff3bb' : '#8a5a45', 7)
+        // A short underline creeps along under the next arrival. The
+        // current hour is framed, so either remains readable at a glance.
+        if (word===next) {
+          const ready = it.land.state.rehearsal > w.time
+          if (ready) b.d(ink, u-10,v-2,20,12)
+          if (ready) numeral(b.d,word,u,v,rim,7)
+          b.d(ready?'#fff3bb':rim,u-8,v+8,ready?16:1+Math.floor((hour%1)*16),1)
+        }
         if (on) emit(b.ctx, u, v + 3, 34, 0xffc27a, 1)
       }),
     )
@@ -72,7 +82,22 @@ const wing = still(14, 16, ({ d }) => {
   }
 })
 
+// A knock on the wooden bird makes it rehearse the next hour.
+// The matching exits light up, even on the other side of the floor.
+export function rehearse(it,w) {
+  if (it.out) return 'locked'
+  const next = Math.floor(w.sky.clock())+1
+  it.land.state.rehearsal=w.time+3.2
+  it.out=3.2
+  it.said=0
+  it.silent=next%12===4
+  w.noise('flap',it.x,it.y-20)
+  return 'operate'
+}
+
 const bird = {
+  touchedBy: { bobbin: rehearse, fork: rehearse },
+  acceptsTool: it=>!it.out,
   layer: -1,
   start(it, w) {
     it.out = 0
@@ -82,6 +107,7 @@ const bird = {
   step(it, w, dt) {
     const hour = Math.floor(w.sky.clock())
     if (hour !== it.hour) {
+      it.land.state.rehearsal = 0
       it.hour = hour
       it.out = 3.2
       it.silent = hour % 12 === 4
@@ -103,6 +129,12 @@ const bird = {
     const beat = w.reduced ? 0 : 1
     const up = out ? 5 + beat * R(Math.abs(Math.sin(it.out * 2.6)) * 3) : 0
     const y = y0 - up
+    if (it.land.state.rehearsal > w.time) {
+      b.d(ink,x-15,y-57,31,15)
+      b.d(rim,x-14,y-56,29,13)
+      b.d(dark,x-13,y-55,27,11)
+      numeral(b.d,roman(Math.floor(w.sky.clock())+1),x,y-53,'#fff3bb',7)
+    }
     // On a pair of iron legs that come out of the hub.
     for (const u of [-3, 2]) {
       b.d(ink, x + u - 1, y - 3, 3, up + 6)

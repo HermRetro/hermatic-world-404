@@ -147,27 +147,6 @@ export const plumb = ({ long }) => ({
   },
 })
 
-/** Where people wait. Somebody has left a hat box string, a glove and half a sandwich. */
-export const bench = () => ({
-  w: 46,
-  h: 32,
-  kind: decor({
-    w: 46,
-    h: 32,
-    paint(b) {
-      const { d } = b
-      for (const u of [4, 38]) block(b, u, 8, 4, 24, dark, wood, wood)
-      for (const v of [4, 10]) block(b, 2, v, 42, 4, wood, face, light)
-      block(b, 1, 19, 44, 4, wood, face, light)
-      d(ink, 26, 15, 11, 4)
-      d(linen, 27, 16, 9, 3)
-      d('#c57351', 27, 17, 9, 1)
-      d('#5e5470', 10, 17, 8, 2)
-      d('#7f6474', 16, 15, 3, 2)
-    },
-  }),
-})
-
 /** What travellers put down for a moment. */
 export const luggage = ({ small = false } = {}) => ({
   w: small ? 30 : 52,

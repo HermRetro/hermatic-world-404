@@ -146,7 +146,11 @@ export const wandering = () =>
           48.4 + 2.6 * cos(t * 1.55) * (0.5 + 0.5 * sin(u * 9 + 1)) + sin(u * 5),
         ]
       }, 1400)
-      pen.line([80, 53.2], [122, 53.2], { dots: [18, 7] })
+      // The crayon page is pinned to a height chart. Its ticks are
+      // one square apart, including the step down into the hollow.
+      pen.box([83.7, 51.6], [85.3, 55])
+      for (let n=0;n<4;n++) pen.line([85.3,55-n],[86,55-n])
+      pen.line([86, 53], [122, 53], { dots: [13, 10] })
     }),
   )
 

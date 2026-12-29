@@ -229,7 +229,7 @@ function finish(it, w, x, y) {
 const kind = {
   always: true,
   layer: 2,
-  reach: 18,
+  reach: 12,
   start(it, w) {
     Object.assign(it, { mode: 'waits', stone: null, at: [0, 0], from: 1, spent: 0, bow: 0, gait: 0 })
     Object.assign(it, { walks: 0, lifts: 0, waits: 0, sits: 0, met: 0, greets: 0 })
@@ -290,6 +290,14 @@ export const stranger = (options) => ({
 
 const mark = {
   layer: -3,
+  toolPoint: (it) => ({ x: it.x - 28, y: it.y - 18 }),
+  acceptsTool: (it, w) => !w.kept(it) && !w.on(it.land,'bridge') && w.on(it.land,'hat') && it.land.kept.hung.length > 0,
+  touchedBy: { ink(it, w) {
+    done(w, it)
+    w.noise('pencil', it.x, it.y)
+    const [x,y,wide] = hung(w, it.land)[0]
+    w.glance(xOf(it, x + wide/2), it.land.top + y * 16, 1.8)
+  } },
   paint(it, b, w) {
     const { d, line } = b
     const [x0, y0] = [R(it.x - it.w / 2), R(it.y - it.h)]
@@ -305,6 +313,8 @@ const mark = {
       const [u, v] = n < 10 ? at(n + 1) : [x0 + 108, y0 + 22]
       line('#a998ab', x, y - 4, u, v - 4)
       const hangs = n >= places.length - many
+      if (!hangs && mark.acceptsTool(it,w) && n >= places.length - many - 3)
+        d('#94a6d0', x-2, y+1, 5, 4)
       if (!hangs) {
         d('#7c7290', x - 3, y, 7, 1)
         d('#7c7290', x - 3, y + 5, 7, 1)
@@ -312,7 +322,7 @@ const mark = {
         d('#7c7290', x + 3, y, 1, 6)
         continue
       }
-      d('#ead9d3', x - 3, y, 7, 6)
+      d(w.kept(it) && n >= places.length - 6 && n < places.length - 3 ? '#94a6d0' : '#ead9d3', x - 3, y, 7, 6)
       d('#fff6ea', x - 3, y, 6, 1)
     }
   },

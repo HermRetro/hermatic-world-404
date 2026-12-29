@@ -15,7 +15,7 @@ export const houses = [
     1.9,
   ),
   front(160.4, 6, 26, 25.6, [
-    [0.8, 27.4],
+    [0.8, 27.4, 'lamp'],
     [3.6, 27.4],
     [0.8, 30.6],
     [3.6, 30.6],
@@ -27,8 +27,8 @@ export const houses = [
     24.6,
     [
       [1.8, 27],
-      [0.6, 30.4],
-      [3, 30.4],
+      [0.6, 30.4, 'somebody'],
+      [3, 30.4, 'table'],
     ],
     2.8,
   ),
@@ -38,7 +38,7 @@ export const houses = [
     27,
     26.4,
     [
-      [0.8, 28.6],
+      [0.8, 28.6, 'chair'],
       [2.8, 28.6],
       [4.8, 28.6],
     ],
@@ -54,4 +54,6 @@ export const houses = [
 /** @type {[number, number]} */
 export const pane = [1.3, 1.8]
 /** Column and row of the upper left corner of each. */
-export const windows = houses.flatMap(({ c, windows: own }) => own.map(([u, v]) => [c + u, v]))
+export const windows = houses.flatMap(({ c, windows: own }) =>
+  own.map(([u, v, forRing]) => ({ x: c + u, y: v, forRing })),
+)

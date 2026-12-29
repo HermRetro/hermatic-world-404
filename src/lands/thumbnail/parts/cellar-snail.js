@@ -105,6 +105,7 @@ const doorway = ([left, right], y) => {
   return blocks
 }
 
+const R = Math.round
 const kind = {
   always: true,
   layer: 2,
@@ -118,6 +119,21 @@ const kind = {
     it.felt = false
     it.moved = 0
     it.listens = 0
+  },
+  touchedBy: {
+    flag(it, w, h) {
+      // Come out of the shell and turn towards the caller, even
+      // if she is already across the door.
+      if (!it.open && !it.felt) it.dir = Math.sign(h.x - it.x) || it.dir
+      it.still = it.felt ? it.still : 0
+      it.shut = 0
+      it.listens = w.time + 0.2
+      w.noise('snail', it.x, it.y - 12)
+    },
+    fork(it, w) {
+      it.listens = w.time + 3.5
+      w.noise('glass-note', it.x, it.y - 15)
+    },
   },
   // It likes to hear what it cleans.
   hear(it, w, { name, x, y }) {
@@ -168,11 +184,16 @@ const kind = {
     const y = floorAt(it, it.x)
     it.y += Math.max(-30 * dt, Math.min(30 * dt, y - it.y))
   },
-  paint(it, b, w) {
+  paint(it, b, w, t) {
     const resting = it.shut > 0
     const feels = (it.still > 0 && it.felt && !it.open) || w.time < it.listens
     const long = !w.reduced && !it.still && Math.floor(it.moved / 5) % 2
     const pose = resting ? 'tucked' : feels ? 'feels' : long ? 'long' : 'out'
+    if (w.time < it.listens) {
+      const height = w.reduced ? 11 : 7 + R(4 * Math.sin(t * 4))
+      for (let i = 0; i < 3; i++)
+        b.d('#b5e1df', R(it.x) + it.dir * (13 + i * 4), R(it.y) - 22 - height - i * 2, 2, 2)
+    }
     poses[pose](b, it.x, it.y + 1, it.dir)
   },
 }

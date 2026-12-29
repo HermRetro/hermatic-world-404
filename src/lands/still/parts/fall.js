@@ -3,6 +3,7 @@ import { fits } from '../../kit/body.js'
 import { isLoad } from '../../kit/world/aboard.js'
 import { over, spanOf } from '../../kit/world/outlines.js'
 import { end, beginning, before } from '../tower/times.js'
+import { ringing } from './restnote.js'
 import { there } from './timed.js'
 
 // The one clock of the land. T is a number of seconds, kept in the save, and everything that falls is where T
@@ -27,6 +28,8 @@ export function startFall(land, w) {
   state.first ??= beginning
   // Which way T goes just now, and what holds it: `{ it, by, x, y }`.
   state.goes = 0
+  state.sustain = null
+  state.wheel = null
   state.stuck = null
   // Whoever turns the clock by hand writes here how fast, in seconds of T a second, and writes it every step.
   state.hand = 0
@@ -70,10 +73,17 @@ function comeAside({ stuck }, w) {
 function paceOf(land, w) {
   const h = w.hero
   if (w.stopped || w.landOf(h.x, h.y - 8) !== land) return 0
+  if (land.state.hand || h.sit > settled) {
+    land.state.sustain = null
+    land.state.wheel = null
+  }
   if (land.state.hand) return land.state.hand
   if (land.state.alone) return 0
   if (h.ride) return h.ride.walks ?? 0
   if (h.sit > settled) return -windingBack(land, w, h)
+  if (ringing(land, w)) return 0
+  const { wheel } = land.state
+  if (wheel && w.time < wheel.until) return wheel.way
   return Math.min(1, Math.hypot(h.vx, h.vy) / running)
 }
 

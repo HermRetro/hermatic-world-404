@@ -78,6 +78,14 @@ const pace = 26
 const kind = {
   always: true,
   layer: 1,
+  acceptsTool: (it) => it.real,
+  touchedBy: {
+    flag(it, w, h) {
+      it.dir = it.way = Math.sign(h.x - it.x) || -it.dir
+      it.wait = 0
+      w.noise('duck', it.x, it.y)
+    },
+  },
   start(it) {
     it.x = it.homeX
     it.y = it.homeY

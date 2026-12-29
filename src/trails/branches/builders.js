@@ -33,10 +33,10 @@ function trunk({ d, line, floor, rnd, left, right }, x) {
       root = floorAt(u),
       edge = Math.abs(j) - r
     const top = edge > 0 ? Math.max(floor(u), root - R((15 - edge) ** 1.45)) : floor(u)
-    d(edge >= 0 || j > r / 2 ? ink : j < -r + 3 ? '#915153' : '#4c2b40', u, top, 1, root - top)
+    d(edge >= 0 || j > r / 2 ? ink : j < -r + 3 ? '#4d3849' : '#30233b', u, top, 1, root - top)
     if (edge < 0) {
       for (let v = top + R(rnd() * 41); v < root - 24; v += 53 + R(rnd() * 64))
-        d(j < 0 ? '#713948' : '#372237', u, v, 1, 8 + R(14 * rnd()))
+        d(j < 0 ? '#432c43' : '#292038', u, v, 1, 8 + R(14 * rnd()))
     }
   }
   for (const side of [-1, 1]) {

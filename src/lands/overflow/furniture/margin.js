@@ -76,12 +76,12 @@ const rug = piece(
 
 // Whoever ruled the line down the page left what they did it with: a pencil as long as a boat, and its rubber.
 const pencil = piece(
-  34,
-  104,
+  18,
+  96,
   (b, w, h) => {
-    // It leans on the wall of the cabinet, its point in the floor.
-    for (let v = 0; v < h - 1; v++) {
-      const x = 25 - R(v * 0.17)
+    // The eraser leans into the cabinet. The point rests just left of the rug.
+    for (let v = 0; v < h; v++) {
+      const x = 6 + R(v * 0.075)
       const point = Math.max(0, v - (h - 20))
       const half = 5 - R(point * 0.24)
       const tones =
@@ -99,18 +99,16 @@ const pencil = piece(
       b.d(tones[1], x - half, v, 3, 1)
       if (v > 15 && !point) b.d('#8a5a45', x + half - 3, v, 2, 1)
     }
-    b.d(ink, 19, 0, 13, 1)
+    b.d(ink, 0, 0, 13, 1)
   },
   { layer: -4 },
 )
 
-// A ledge in the shaft for whoever has to rest on the way: a cushion, a mug, a light in a jar.
+// A ledge in the shaft for whoever has to rest on the way: a light in a jar below the speaking tube.
 const rest = piece(
   46,
   26,
   (b, w, h) => {
-    slab(b, 2, h - 6, 24, 6, cloth)
-    b.d(cloth.light, 5, h - 7, 18, 1)
     b.d(ink, 31, h - 15, 12, 15)
     b.d('#4f6a94', 32, h - 13, 10, 12)
     b.d(peach, 34, h - 10, 6, 8)
@@ -125,8 +123,8 @@ const rest = piece(
 export const margin = [
   at(5, 35, { ...bed, dx: 6 }),
   at(4, 33, { ...above, free: true, dx: 8, dy: 6 }),
-  at(30, 35, rug),
-  at(28, 35, { ...pencil, dx: 4 }),
-  at(33, 46, rest),
+  at(30, 35, { ...rug, dx: 10 }),
+  at(27, 35, { ...pencil, dx: 8 }),
+  at(32, 46, { ...rest, dx: -1 }),
   sunken({ id: 'below', at: [17, 50] }),
 ]

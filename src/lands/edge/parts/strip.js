@@ -6,6 +6,7 @@ import { still } from '../../kit/paint/decor.js'
 // that comes from the right side.
 const R = Math.round
 const ink = '#2b2b48'
+// Two beacons, with four little lights stitched along the edge of the mat.
 const many = 6
 
 const lamp = (lit) =>
@@ -20,16 +21,8 @@ const lamp = (lit) =>
   })
 const [dark, bright] = [lamp(false), lamp(true)]
 
-const mat = still(52, 7, ({ d }) => {
-  d(ink, 0, 1, 52, 6)
-  d('#c57351', 1, 2, 50, 4)
-  d('#e2915f', 1, 2, 50, 1)
-  for (let x = 6; x < 48; x += 8) d('#ffcc87', x, 3, 4, 2)
-  for (let x = 0; x < 52; x += 3) d(ink, x, 0, 1, 1)
-})
-
 const kind = {
-  layer: -2,
+  layer: 0,
   always: true,
   start: (it, w) => (it.lit = w.meets(it) ? many : 0),
   step(it, w, dt) {
@@ -38,13 +31,16 @@ const kind = {
     if (Math.floor(it.lit) > was) w.noise('switch', it.x, it.y)
   },
   paint(it, b) {
-    const x0 = R(it.x - it.w / 2)
+    const x0 = R(it.x)
     const y = R(it.y)
-    mat(b.ctx, R(it.x), y + 3)
     for (let n = 0; n < many; n++) {
-      const x = x0 + 4 + R((n * (it.w - 12)) / (many - 1))
       const on = it.lit > n + 0.5
-      ;(on ? bright : dark)(b.ctx, x, y + 1)
+      if (n > 0 && n < many - 1) {
+        b.d(on ? '#fff3bb' : '#7c5a68', x0 - 26 + 10 * n, y - 2, 3, 2)
+        continue
+      }
+      const x = x0 + (n === 0 ? -66 : 61)
+      ;(on ? bright : dark)(b.ctx, x, y)
       if (on) emit(b.ctx, x, y - 14, 46, 0xffcc87, 0.9)
     }
   },

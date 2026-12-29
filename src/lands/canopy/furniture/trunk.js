@@ -5,7 +5,7 @@ import { toy } from '../../kit/parts/toy.js'
 import { prompts } from '../../words.js'
 import { emit } from '../../../lighting/lights.js'
 import { ribbon, whirl } from '../parts/flutter.js'
-import { block, blue, brass, cup, dark, green, pale, piece, red, steel, wood } from './wood.js'
+import { block, blue, brass, cup, green, pale, piece, red, wood } from './wood.js'
 
 // Old Hollow from its roots to the Eye, and the heaps of needles on both sides of it. What is lost up there arrives
 // here some time.
@@ -207,19 +207,6 @@ const drying = piece(48, 34, (b, w, h) => {
     b.d(tones[0], u + 3, h - 27, 1, 7)
   }
 })
-const stuck = piece(52, 26, (b, w, h) => {
-  // What came down and went in head first: an umbrella stand, a trumpet, half a picture of a hill.
-  block(b, 3, h - 14, 9, 14, steel)
-  b.line('#ffe08a', 20, h - 3, 26, h - 18, 2)
-  b.disk(ink, 27, h - 20, 5)
-  b.disk('#d99a52', 27, h - 20, 4)
-  b.disk('#573046', 27, h - 20, 2)
-  block(b, 35, h - 15, 14, 15, dark)
-  b.d('#ffcc87', 37, h - 13, 10, 8)
-  b.disk('#4d7a56', 42, h - 5, 5, 4)
-  for (let n = 0; n < 20; n++) b.line(n % 3 ? '#a5643c' : '#d99a52', n * 2.6, h, n * 2.6 + 3 - (n % 5), h - 3 - (n % 3), 1)
-}) // prettier-ignore
-
 /** Moss that glimmers where the shaft goes down, one drop at a time. */
 const damp = piece(60, 40, () => {}, {
   live(b, x, y, t) {
@@ -248,6 +235,5 @@ export const atTrunk = [
   at(21, 77, { ...sorted, dx: 14 }),
   at(27, 77, { ...chairs, dx: -10 }),
   at(30, 69, { ...piano, dx: 8, dy: 9 }),
-  at(39, 70, { ...stuck, dx: 4 }),
   at(68, 71, { ...drying, dx: 4 }),
 ].flat()

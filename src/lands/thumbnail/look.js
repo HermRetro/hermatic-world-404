@@ -60,6 +60,7 @@ function screen({ land, w }) {
 }
 
 export const look = {
+  beyond: { left: 460, right: 540 },
   materials: { 1: turf, 2: glass, 3: brick, 4: stone, 5: blue, 6: board },
   ...everywhere(tiled(walls)),
   passes: [

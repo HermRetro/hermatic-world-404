@@ -159,6 +159,16 @@ const moths = {
       b.d(bright, x, y + v, 1, long)
     b.ctx.restore()
     emit(b.ctx, x + 1, y - 24, 22, 0xffb07a, 0.5 * glow)
+    // The warm star she saw under glass is set in the wall. A pair
+    // of cat's eyes looks into the car as its floor comes level.
+    if (it.land.state.afterimage && !w.found.has(nobodys)) {
+      star(b, x, y - 29, w.reduced ? 0 : t, 0.92)
+      const height = (it.land.state.hoist ?? 0) * 29
+      if (Math.abs(height - 6) < 3) {
+        for (const u of [3, 8]) b.d('#fff3bb', x + u, y - 9, 2, 2)
+        b.d(light, x - 4, y - 1, 12, 1)
+      }
+    }
     if (w.reduced) return moth(b, x - 3, y - 26, 0)
     const u = t % 11
     // It circles, makes up its mind, flies into the wall, and is gone for a while.

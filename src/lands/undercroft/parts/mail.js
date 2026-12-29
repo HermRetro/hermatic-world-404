@@ -60,13 +60,13 @@ function b2(d, x, y) {
 
 // ---- The table, and what she has in her hand
 
-const table = still(58, 40, ({ d }) => {
-  d(ink, 1, 13, 56, 6)
-  d(wood[2], 2, 14, 54, 4)
-  d(wood[4], 2, 14, 54)
+const table = still(44, 40, ({ d }) => {
+  d(ink, 1, 13, 42, 6)
+  d(wood[2], 2, 14, 40, 4)
+  d(wood[4], 2, 14, 40)
   for (const [x, h] of [
     [5, 21],
-    [48, 18],
+    [34, 18],
   ]) {
     // prettier-ignore
     d(ink, x - 1, 18, 7, h)
@@ -74,8 +74,8 @@ const table = still(58, 40, ({ d }) => {
     d(wood[2], x, 18, 2, h)
   }
   // One leg is short, and something folded lies under it.
-  d(ink, 45, 36, 12, 4)
-  d('#f0e2cf', 46, 37, 10, 2)
+  d(ink, 31, 36, 12, 4)
+  d('#f0e2cf', 32, 37, 10, 2)
   // Stamps, a pad and a ball of string.
   d(ink, 7, 6, 7, 8)
   d(wood[3], 8, 7, 5, 3)
@@ -86,7 +86,7 @@ const table = still(58, 40, ({ d }) => {
 
 const desk = {
   layer: 0,
-  reach: 16,
+  reach: 6,
   start(it) {
     it.held = null
     it.first = 0
@@ -116,7 +116,7 @@ const desk = {
         {
           title: it.misses[it.held] ? returned : undefined,
           text: addresses[it.held],
-          ...front(it.held),
+          ...front(it.held, homes[it.held], w.on(it.land,'lesson')),
         },
       ],
     })
@@ -133,10 +133,10 @@ const desk = {
     it.aim = it.held ? w.target(h)?.it : null
   },
   paint(it, b, w) {
-    table(b.ctx, it.x, it.y)
+    table(b.ctx, it.x-6, it.y)
     // As many as there are, on a pile.
     const list = desk.list(it, w).filter((who) => who !== it.held)
-    for (const [n, who] of list.entries()) letter(b, it.x + 9 + (n % 2), it.y - 29 - n * 3, who, { back: !!it.misses[who] }) // prettier-ignore
+    for (const [n, who] of list.entries()) letter(b, it.x + 5 + (n % 2), it.y - 29 - n * 3, who, { back: !!it.misses[who] }) // prettier-ignore
   },
   near(it, b, w) {
     const h = w.hero
@@ -146,7 +146,7 @@ const desk = {
     if (!back || back.t < wanders) return
     const u = Math.min(1, (back.t - wanders) / flies)
     const [x, y] = [back.kettle.x - 8, back.kettle.y - 34]
-    const [X, Y] = [it.x + 10, it.y - 32]
+    const [X, Y] = [it.x + 5, it.y - 32]
     letter(b, x + (X - x) * u, y + (Y - y) * u - 46 * S(u * Math.PI), back.who, { turn: w.reduced ? 0 : Math.floor(u * 9) % 4, back: true }) // prettier-ignore
   },
 }
@@ -177,7 +177,7 @@ function wander(it, w, dt) {
   it.back = null
 }
 
-export const mailTable = (options) => ({ kind: desk, w: 56, h: 32, free: true, ...options })
+export const mailTable = (options) => ({ kind: desk, w: 26, h: 32, free: true, ...options })
 
 // ---- The case
 

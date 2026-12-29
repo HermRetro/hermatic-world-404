@@ -94,14 +94,17 @@ test('Room views and thresholds at native pixel resolution', async (t) => {
         for (const [i, view] of views.entries())
           if (difference(view, draw(i, 6))) throw Error('Motion in ' + distant[i])
         g.wild.found.add('marsh/lower-ebb')
+        g.wild.on = (_, name) => name === 'harbour/whale'
         return [
           difference(views[0], views[1]),
           difference(views[1], views[2]),
           difference(views[0], draw(0, 0)),
+          difference(views[1], draw(1, 0)),
         ]
       })
       assert.ok(changed[0] > 5000 && changed[1] > 5000)
       assert.ok(changed[2] > 50 && changed[2] < 400)
+      assert.ok(changed[3] > 0 && changed[3] <= 24, 'The whale opens its eye')
     },
   )
 

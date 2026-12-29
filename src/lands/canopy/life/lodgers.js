@@ -72,6 +72,7 @@ export const weatherHouse = toy({
 // A tin finch with a key in its back. It does what finches do, only that one can hear why.
 export const tin = toy({
   id: 'tin-finch',
+  touchedBy:{ key: true },
   w: 24,
   h: 20,
   word: prompts.wind,

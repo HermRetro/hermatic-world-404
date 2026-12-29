@@ -29,6 +29,7 @@ function set(it, w, rubbed) {
 /** Rubs it out. False if it was gone already or cannot go. */
 export function rub(it, w) {
   if (gone(it, w) || held(it)) return false
+  if (it.spring > w.time) it.spring = w.time + 8
   set(it, w, true)
   return true
 }
@@ -57,9 +58,21 @@ function pixelsOf(art) {
 
 const kind = {
   pencil: true,
+  // Wind a little spring on the pencil mark. When the eraser rubs
+  // through it the spring keeps a narrow gap until it winds down.
+  touchedBy: {
+    key(it, w) {
+      it.spring = w.time + (gone(it, w) ? 8 : 18)
+      w.noise('key-ratchet', it.x, it.y)
+    },
+  },
+  winds: true,
+  acceptsTool: (it, w) => !!it.sets && !held(it),
+  toolPoint: (it) => ({ x: it.x, y: it.y - 14 }),
   layer: 1,
   start(it) {
     it.rubbed = false
+    it.spring = 0
     it.at = -9
     it.n = 0
   },
@@ -74,6 +87,10 @@ const kind = {
       else if (n % 9 === 0) b.d(crumb, it.x + u + (n % 3) - 1, it.y + v)
     }
     if (!rubbed) it.more?.(it, b, w, lead)
+    if (it.sets && it.spring > w.time && !held(it)) {
+      for (let n = 0; n < Math.min(8, Math.ceil(it.spring - w.time)); n++)
+        b.d(rubbed ? '#8ff2ef' : '#ffcc87', it.x - 2 + (n % 2) * 2, it.y - 4 - 3 * n, 4, 2)
+    }
   },
 }
 

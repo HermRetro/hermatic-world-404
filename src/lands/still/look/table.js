@@ -17,7 +17,7 @@ const [ink, dark, wood, face, light, rim] = [
 const cloth = ['#f1e6c8', '#d5c3a4', '#a8937f']
 // From the middle of the sixth place, in pixels: the table from its left to its right end, and how high it is.
 export const left = -34
-export const right = 40
+export const right = 27
 export const high = 21
 
 const board = still(right - left + 8, high + 2, (b, w) => {
@@ -54,7 +54,7 @@ export const seats = [
   { u: -44, dir: 1, end: true },
   { u: -23, dir: 1 },
   { u: -10, dir: -1 },
-  { u: 22, dir: -1 },
+  { u: 12, dir: -1 },
 ]
 
 /** The chairs behind the table. */
@@ -73,7 +73,7 @@ export function laid(b, x, y, t, reduced) {
   board(b.ctx, (left + right) / 2 + x, y)
   // At six before, the spoons begin.
   const shaking = t > -6 && t < 0 && !reduced
-  for (const [n, u] of [-30, -18, -5, 12, 24, 34].entries()) {
+  for (const [n, u] of [-29, -18, -6, 6].entries()) {
     const up = leap(t, n)
     const shiver = shaking ? Math.floor(t * 14 + n) % 2 : 0
     b.d(ink, x + u - 5, top - 2 - up, 11, 3)
@@ -84,11 +84,12 @@ export function laid(b, x, y, t, reduced) {
     if (soup > up) b.d(light, x + u + 1, top - 5 - soup, 2, 1)
     b.d(light, x + u + 6 + shiver, top - 1 - up, 1, 2)
   }
-  // The bread, and two candles in one stick.
+  // Leave the last setting bare except for the sliding cup.
   b.d(ink, x + 1, top - 6 - leap(t, 2), 9, 6)
   b.d('#d99a5f', x + 2, top - 5 - leap(t, 2), 7, 4)
   b.d(light, x + 2, top - 5 - leap(t, 2), 6, 1)
-  for (const u of [-12, 18]) {
+  {
+    const u = -12
     const up = leap(t, 1)
     b.d(ink, x + u - 1, top - 13 - up, 4, 13)
     b.d(cloth[0], x + u, top - 12 - up, 2, 8)
@@ -98,8 +99,8 @@ export function laid(b, x, y, t, reduced) {
     b.d(rim, x + u, top - 15 - up, 2, 3)
     emit(b.ctx, x + u + 1, top - 15 - up, 46, warm, 0.7)
   }
-  // A card at every place.
-  for (const u of [-24, -11, 6, 29]) {
+  // The place cards.
+  for (const u of [-24, -6]) {
     b.d(ink, x + u - 1, top - 4, 5, 4)
     b.d(rim, x + u, top - 3, 3, 2)
   }

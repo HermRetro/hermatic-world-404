@@ -1,6 +1,7 @@
 import { hare, moths, snail } from '../../kit/parts/creatures/index.js'
 import { cup } from '../../kit/parts/finds/cup.js'
 import { at } from '../../kit/place.js'
+import { soundings } from '../look/shoal.js'
 import { chalk, ink, silk, wood } from '../look/tones.js'
 import { perched } from '../parts/perched.js'
 import { seat } from '../parts/seat.js'
@@ -85,7 +86,11 @@ const grate = toy({
   w: 30,
   h: 14,
   asks: 'Listen',
-  does: (it, w) => w.noise('great-breath', it.x, it.y),
+  touchedBy: { fork: true },
+  does(it, w) {
+    soundings(it, w)
+    w.noise('great-breath', it.x, it.y)
+  },
   lives(it, w) {
     const age = w.time - it.at
     if (!it.turns || age > 5 || w.ticks % 10) return
@@ -102,7 +107,7 @@ const grate = toy({
     })
   },
   draw({ d }) {
-    d(ink, -15, -3, 30, 4)
+    d(ink, -15, -4, 30, 4)
     d(chalk[4], -14, -2, 28, 2)
     for (let u = -12; u < 13; u += 5) d(ink, u, -2, 3, 2)
   },
@@ -113,7 +118,9 @@ const kerb = toy({
   w: 34,
   h: 12,
   asks: 'Splash',
+  touchedBy: { lens: true },
   does(it, w) {
+    soundings(it, w)
     w.noise('splash', it.x, it.y)
     w.puff({
       x: it.x,
@@ -129,7 +136,7 @@ const kerb = toy({
   draw({ d }, now) {
     // It has five small lights in it, and there are none above it.
     const wave = R(3 * pulse(now, 1.2))
-    d(chalk[4], -17, -2, 34, 3)
+    d(chalk[4], -17, -3, 34, 3)
     d('#d2abb8', -16, -2, 32, 2)
     d('#fff6ea', -12 + wave, -2, 9, 1)
     for (let n = 0; n < 5; n++) d('#fff3bb', -10 + n * 5 + (n % 2 ? wave : -wave), -1, 1, 1)
@@ -137,6 +144,13 @@ const kerb = toy({
 })
 
 // ---- the needle with the mat
+
+// Ori stows the loose things before landing. Both cups are out on his
+// next departure.
+const roomForTea = (w, it) => {
+  const flyer = it.land.things.find((other) => other.name === 'glider')
+  return !flyer || flyer.at !== 'landing' && flyer.to !== 'landing'
+}
 
 const mat = toy({
   id: 'landing-mat',
@@ -153,7 +167,7 @@ const mat = toy({
     const low = R(2 * pulse(now, 0.4))
     d(ink, -22, -4 + low, 44, 4 - low)
     d(silk[2], -21, -3 + low, 42, 2)
-    for (let u = -20; u < 20; u += 8) d(chalk[0], u, -3 + low, 4, 1)
+    d(chalk[0], -19, -4 + low, 38, 1)
   },
 })
 
@@ -187,6 +201,7 @@ const landingKettle = toy({
 
 const flag = toy({
   id: 'landing-flag',
+  touchedBy: { flag: true, umbrella: true },
   w: 18,
   h: 44,
   layer: -2,
@@ -308,20 +323,21 @@ const echo = toy({
 export const far = [
   // The rock with the hay.
   at(114, 71, bowl),
-  at(122, 71, thistle),
+  at(116, 71, { ...thistle, dx: -8 }),
   // The needle of the Fold has its chair, and nothing else.
   at(134, 60, seat()),
   // The island.
   at(157, 42, stump),
-  at(162, 42, { ...kerb, dx: -5 }),
-  at(164, 42, { ...grate, dx: 5 }),
+  at(162, 42, { ...kerb, reach: 2, dx: -5 }),
+  at(164, 42, { ...grate, reach: 2, dx: 4 }),
   at(170, 44, hare({ id: 'island-hare', den: 24, dye: { h: chalk[2], H: chalk[4], q: chalk[0] } })),
   at(184, 60, moths({ id: 'light-moths', count: 10, keen: 420 })),
   // The Landing.
-  at(210, 25, mat),
-  at(207, 25, { ...landingKettle, dx: 4 }),
-  at(212, 25, flag),
-  at(208, 25, cup({ id: 'landing-cup-2', when: (w) => w.found.has('edge/glider') })),
+  at(209, 25, { ...mat, reach: 2 }),
+  at(207, 25, { ...landingKettle, reach: 3, dx: -4, only: roomForTea }),
+  at(212, 25, { ...flag, dx: 4, reach: 4 }),
+  at(206,25, cup({ id: 'landing-cup', dx:-7, only:roomForTea })),
+  at(211, 25, cup({ id: 'landing-cup-2', only: [roomForTea, (w) => w.found.has('edge/glider')] })),
   at(213, 25, perched({ id: 'landing-birds', seats: [[-1.2, 44]], shy: 80, w: 40 })),
   // The Eye, and the last step.
   at(209, 48, echo),

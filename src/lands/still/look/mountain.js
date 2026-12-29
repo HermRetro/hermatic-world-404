@@ -23,6 +23,18 @@ export function block(it, b, w) {
   b.d(ink, x + 64, y, 16, 16)
   b.d('#2f5f7f', x + 65, y + 15, 15, 1)
   b.d('#2f5f7f', x + 64, y + 2, 1, 14)
+  // Snow collects along the cut when the two pieces fit. Farther
+  // down, the snow goes back into the picture with the tree.
+  const { kept } = it.land
+  if (kept.t <= 5 && w.hero.ground === it) {
+    const many = Math.min(9, Math.ceil((5 - kept.t) * 4))
+    for (let n = 0; n < many; n++) {
+      const u = x + 5 + n * 7
+      const v = y + 5 + R((n * 3 + Math.max(0, kept.t) * 8) % 19)
+      b.d('#d8eef0', u, v, 2, 2)
+      if (kept.t <= 3) b.d('#fff3bb', u, y + 2, 7, 2)
+    }
+  }
   emit(b.ctx, x + 40, y + 40, 90, cool, 0.5)
 }
 

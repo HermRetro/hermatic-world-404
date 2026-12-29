@@ -27,6 +27,16 @@ function loose(it, w) {
     if (!(holder && (holder.kind.axle || one.pin === holder)) && one !== w.carried && !afloat) continue
     list.push({ ...middleOf(one), r: radius, thing: one, firm: !!holder })
   }
+  const print = w.gear.tools.pocket.print
+  if (print?.stamp?.what === 'ink-cog') {
+    const {y, stamp} = print
+    const x = print.x + stamp.dx
+    const v = y - stamp.up
+    stamp.x = x
+    stamp.y = v + radius
+    if (list.every(one => Math.hypot(one.x-x, one.y-v)>=one.r+radius-nearly))
+      list.push({x,y:v,r:radius,thing:stamp,firm:false})
+  }
   state.cogs = { tick: w.ticks, list }
   return list
 }
@@ -174,6 +184,19 @@ const kind = {
           turned: R(one.turnedBy),
           lean: one.now,
         })
+    if (it.stuck && it.running) {
+      // An odd loop punches the two faces against one another. Show the
+      // two opposed teeth on the *actual* locked wheel even at rest.
+      for(const one of it.others) if (one.ribbon) {
+        const x=R(one.x)
+        const y=R(one.y)-16
+        for(const side of [-1,1]) {
+          b.line('#17101c',x+side*21,y-5,x+side*15,y,4)
+          b.line('#ffbb74',x+side*21,y-5,x+side*15,y,2)
+          b.line('#ffbb74',x+side*21,y+5,x+side*15,y,2)
+        }
+      }
+    }
     if (it.plate) drawArrow(b, it.x + it.plate[0], it.y - it.plate[1], lastLean(it), it.plate[2])
     it.adorn?.(it, b, w)
   },

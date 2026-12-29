@@ -25,7 +25,8 @@ const order = ['duck', 'house', 'cat', 'boat', 'flower']
 
 const kind = {
   always: true,
-  reach: 20,
+  reach: 5,
+  touchedBy: { fork: true },
   layer: 1,
   start(it) {
     Object.assign(it, { form: null, age: 0, next: 0, dir: 1, calls: true })
@@ -68,16 +69,22 @@ const kind = {
   },
   paint(it, b, w, t) {
     const [x, y] = [Math.round(it.x), Math.round(it.y)]
+    const floor = (u) => groundAt(w, x + u, y, 20) ?? y
     if (!it.form) {
       const high = 3 + (w.reduced ? 0 : Math.round(Math.sin(t * 5)))
       for (let u = -9; u <= 9; u++)
-        b.d('#11172f', x + u, y - Math.round(high * Math.cos((u / 9) * 1.57)), 1, 3)
+        b.d('#11172f', x + u, floor(u) - Math.round(high * Math.cos((u / 9) * 1.57)), 1, 3)
       return
     }
     const up = Math.min(1, it.age / rises, Math.max(0, (rises + stands + falls - it.age) / falls))
     const tall = w.reduced ? 1 : up * (1.15 - 0.15 * Math.min(1, it.age))
     const points = forms[it.form]
-    const at = ([u, v]) => [x + u, y + Math.round(v * tall)]
+    // The ends join the rolling ground. Near the shoulders the
+    // drawing keeps its own shape, even on the side of a hill.
+    const at = ([u, v]) => [
+      x + u,
+      y + Math.round(v * tall + (floor(u) - y) * Math.max(0, 1 + (v * tall) / 11)),
+    ]
     for (let n = 1; n < points.length; n++) b.line('#11172f', ...at(points[n - 1]), ...at(points[n]), 2)
     // Ears of a machine to listen with, and nothing else.
     if (it.form === 'she' && tall > 0.9)

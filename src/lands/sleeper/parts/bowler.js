@@ -35,6 +35,19 @@ const free = (it, w) => it.rides && w.carried !== it && !holderOf(it)
 
 const kind = {
   ...base,
+  // The brim travels at the speed of the track. A hook can catch it
+  // from the gap, but an ordinary shove would be erased by the belt.
+  acceptsTool(it,w,tool) {
+    return w.meets(it) && !it.away && (free(it,w)
+      ? tool==='bobbin' && !w.carried
+      : base.acceptsTool(it,w,tool))
+  },
+  touchedBy: {
+    ...base.touchedBy,
+    bobbin(it,w,h,tool) {
+      return free(it,w) ? w.gear.tools.carry.lift(it) : base.touchedBy.bobbin(it,w,h,tool)
+    },
+  },
   always: true,
   start(it, w) {
     base.start(it, w)

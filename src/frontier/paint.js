@@ -11,6 +11,10 @@ import { wildlife, transport } from './art/actors.js'
 import { edge, lamp, waymark, bench } from './art/ground.js'
 import { ferry, platform } from './landing.js'
 import { anchor, berth } from './travel.js'
+import { curtain } from './art/polar.js'
+import { horizon } from './art/horizon.js'
+import { responses } from './art/responses.js'
+import { seine, armed } from './art/rigging.js'
 import { boarding, wake } from './art/actors/boarding.js'
 import { paintLeft } from '../lands/road/keepsakes.js'
 
@@ -42,7 +46,9 @@ function landscape(ctx, zone, f, paint) {
     pages.restored = f.restored
   }
   panoramas.set(key, pages)
+  curtain(brush(ctx), f)
   ctx.drawImage(pages.far, -Math.round(f.ox / 4), 0)
+  horizon(brush(ctx), f)
   if (f.home && f.id !== 'root' && f.id !== 'drowned') {
     const { t, W, ox } = f
     const { disk, d } = brush(ctx)
@@ -67,8 +73,8 @@ function stations(ctx, g, f, state, boat) {
   if (zone.ride === 'rope') {
     const x = ride ? hero.x : anchor.anchorX,
       y = ride ? hero.y : ground(x)
-    line(ink, anchor.anchorX - ox, anchor.anchorY, x - ox, y - 32, 3)
-    line(peach, anchor.anchorX - ox, anchor.anchorY, x - ox, y - 32)
+    line(ink, anchor.anchorX - ox, anchor.anchorY, x - ox, y - anchor.grip, 3)
+    line(peach, anchor.anchorX - ox, anchor.anchorY, x - ox, y - anchor.grip)
     disk(ink, anchor.anchorX - ox, anchor.anchorY, 6)
     disk(peach, anchor.anchorX - ox, anchor.anchorY, 3)
   }
@@ -156,25 +162,28 @@ function stations(ctx, g, f, state, boat) {
   if (boat) {
     transport(ctx, 'boat', boat.boatX - ox, boat.boatY, boat.dir, t)
     wake(b, ox, boat)
+    seine(b, f, boat)
   } else if (ride) {
     const start = berth(zone, hero.dir > 0 ? 0 : width)
     const distance = f.reduced ? 0 : (hero.x - start) * hero.dir
     transport(ctx, ride, hero.x - ox, hero.y, hero.dir, t, distance)
+    if (ride === 'train' && g.away.ready) armed(b, hero.x - ox, hero.y, hero.dir, t)
   }
   wildlife(ctx, f, hero)
   g.journey.puzzles.paint(ctx, f)
+  responses(b, f)
 }
 
 // Leave the bell score, gauges and clock hands legible at every setting,
 // including the highest possible stack of ice.
 const clearance = {
-  shore: 119,
+  shore: 124,
   drowned: 130,
-  amber: 99,
-  frost: 106,
+  amber: 113,
+  frost: 119,
   glass: 111,
-  root: 110,
-  silent: 98,
+  root: 116,
+  silent: 112,
   basin: 130,
 }
 
@@ -212,6 +221,9 @@ export function paintFrontier(ctx, g, layout, t, reduced, paint) {
     season: sky.season,
     restored: state.restored,
     home: g.journey.tales.home(),
+    away: g.away,
+    partner: g.journey.tales.state(zone.shortcut).restored,
+    lights: zone.ride ? g.journey.trials.lights(id) : g.journey.puzzles.lights(id),
   }
   ctx.save()
   if (pad) {

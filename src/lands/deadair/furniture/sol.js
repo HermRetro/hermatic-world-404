@@ -3,13 +3,12 @@ import { at } from '../../kit/place.js'
 import { still } from '../../kit/paint/decor.js'
 import { speck } from '../../kit/paint/raster.js'
 import { lamp } from '../../kit/parts/lamps/lamp.js'
-import { toy } from '../../kit/parts/toy.js'
-import { prompts } from '../../words.js'
 import { murmurs } from '../texts.js'
+import { harbour } from './harbour.js'
 import { flowers } from './pot.js'
 import { box, cloth, dial, ink, iron, paper, piece, R, wood } from './tones.js'
 
-// Where somebody listens: a bed among receivers, papers full of stars, and a telescope that points at the kettle.
+// Where somebody listens: the receivers up on the wall, a live picture of the harbour above.
 
 // ---- five receivers on a long board
 
@@ -23,7 +22,11 @@ const cases = [
   [58, 14, 22, 16],
 ]
 const shelves = still(wide, tall, ({ d, disk, line }) => {
-  for (const x of [3, 95]) box(d, x, 10, 5, 60, wood)
+  for (const x of [3, 95]) {
+    box(d, x, 10, 5, 60, wood)
+    d(iron[2], x + 1, 12, 2, 2)
+  }
+  box(d, 0, 68, wide, 2, wood)
   box(d, 0, 54, wide, 5, wood)
   box(d, 0, 30, 84, 4, wood)
   // The aerial of all five goes up the wall and out.
@@ -113,69 +116,6 @@ const receivers = {
   },
 }
 
-// ---- the telescope, and the kettle it points at
-
-const telescope = toy({
-  w: 40,
-  h: 48,
-  layer: -2,
-  word: prompts.look,
-  lasts: 2.4,
-  does: (it, w) => void w.noise('lens-click', it.x, it.y - 30),
-  paint({ d, line, ctx }, x, y, u) {
-    for (const u of [-11, 0, 10])
-      (line(ink, x + u, y, x, y - 26, 3), line(wood[3], x + u, y, x, y - 26, 1))
-    for (let n = 0; n < 32; n++) {
-      const [p, q] = [x - 14 + n, y - 38 + (n >> 1)]
-      d(ink, p, q - 1, 2, 9)
-      d(n < 6 || (n > 17 && n < 21) ? wood[4] : dial[1], p, q, 2, 6)
-      d(dial[3], p, q, 2, 1)
-    }
-    d(ink, x + 17, y - 23, 4, 4)
-    if (!u) return
-    // What one sees in it is a very large spout.
-    const [p, q] = [x - 4, y - 78]
-    for (let v = -15; v <= 15; v++) {
-      const half = R(Math.sqrt(230 - v * v))
-      d(ink, p - half - 1, q + v, half * 2 + 2, 1)
-      d('#24387a', p - half, q + v, half * 2, 1)
-    }
-    line('#5fb3a5', p - 9, q + 10, p + 3, q - 4, 6)
-    line('#99e3ca', p - 9, q + 10, p + 3, q - 4, 2)
-    d('#5fb3a5', p + 1, q - 7, 9, 4)
-    if (u > 0.4) for (let n = 0; n < 3; n++) d('#fff8e0', p + 6 + n * 2, q - 10 - n * 2, 2, 2)
-    emit(ctx, p, q, 30, '#93beff', 0.4)
-  },
-})
-
-const kettle = piece(
-  30,
-  34,
-  ({ d, disk }) => {
-    for (const x of [3, 23]) box(d, x, 19, 4, 15, wood)
-    box(d, 0, 15, 30, 5, wood)
-    d(ink, 8, 12, 14, 4)
-    disk(ink, 15, 7, 8, 6)
-    disk('#c57351', 15, 7, 7, 5)
-    d('#ffcc87', 11, 3, 6, 1)
-    d(ink, 21, 5, 6, 3)
-    d(ink, 11, 0, 9, 2)
-  },
-  {
-    layer: -2,
-    live(it, { d }, w, t) {
-      const [x, y] = [R(it.x), R(it.y) - 21]
-      d('#5f8fd0', x - 4 + (w.reduced ? 0 : Math.floor(t * 2.5) & 1), y, 3, 2)
-      d('#8fb4f0', x + 2, y, 2, 2)
-      if (w.reduced || t % 14 > 5) return
-      for (let n = 0; n < 3; n++) {
-        const u = (t * 0.6 + n / 3) % 1
-        d('#c9c3da', x + 12 + R(u * 5), y - 9 - R(u * 14), 2, 1)
-      }
-    },
-  },
-)
-
 // ---- the bed, and the wall over it
 
 const bed = piece(
@@ -200,61 +140,18 @@ const bed = piece(
   { layer: -4 },
 )
 
-/** Sheets with stars on them, pinned over each other, all crossed out, and a string from one to the next. */
-const charts = piece(
-  132,
-  58,
-  ({ d, line }) => {
-    const sheets = [
-      [2, 20, 30, 24],
-      [28, 6, 34, 28],
-      [60, 22, 26, 30],
-      [84, 4, 30, 24],
-      [104, 26, 26, 22],
-    ]
-    for (const [n, [x, y, w, h]] of sheets.entries()) {
-      d(ink, x, y, w, h)
-      d(n % 2 ? '#3d3f66' : '#2f3357', x + 1, y + 1, w - 2, h - 2)
-      d('#605878', x + 1, y + 1, w - 2, 1)
-      for (let k = 0; k < 8; k++) {
-        const [u, v] = [x + 4 + R(speck(n, k, 3) * (w - 9)), y + 4 + R(speck(n, k, 4) * (h - 9))]
-        d('#fff3bb', u, v, 1, 1)
-        if (k % 3) line('#9f514b', u - 1, v + 1, u + 1, v - 1)
-      }
-      d('#ed965b', x + (w >> 1), y - 1, 3, 3)
-    }
-    for (const [a, b] of [
-      [0, 1],
-      [1, 2],
-      [2, 3],
-      [3, 4],
-    ]) {
-      const [p, q] = [sheets[a], sheets[b]]
-      line('#c57351', p[0] + (p[2] >> 1) + 1, p[1], q[0] + (q[2] >> 1) + 1, q[1])
-    }
-  },
-  { layer: -5 },
-)
-
-/** Shoes, neatly, and a coat over a hook. */
-const shoes = piece(
-  16,
-  6,
-  ({ d }) => {
-    for (const x of [0, 8]) {
-      d(ink, x, 1, 7, 5)
-      d('#9f514b', x + 1, 2, 5, 2)
-    }
-  },
-  { layer: -1 },
-)
-
 export const solsRoom = [
-  at(150, 15, { kind: receivers, id: 'receivers', w: wide, h: tall, dx: 26, era: 'now' }),
-  at(149, 11, charts({ dx: 30, dy: -18, free: true, era: 'now' })),
-  at(156, 15, bed({ dx: -6, era: 'now' }), shoes({ dx: -30, era: 'now' })),
-  at(148, 15, kettle()),
-  at(145, 15, telescope),
-  at(151, 3, lamp({ look: 'paper', cord: 18, radius: 84 })),
+  at(150, 15, {
+    kind: receivers,
+    id: 'receivers',
+    w: wide,
+    h: tall,
+    dx: 8,
+    dy: -48,
+    free: true,
+    era: 'now',
+  }),
+  at(156, 15, bed({ dx: -13, era: 'now' })),
+  at(151, 7, harbour({ free: true, era: 'now' })),
   at(156, 5, lamp({ look: 'bulb', cord: 12, radius: 54 })),
 ]

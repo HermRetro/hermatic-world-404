@@ -193,8 +193,11 @@ test('Fires get their names when she rests, those of old saves at once', () => {
   const names = [...w.found].filter((name) => name.startsWith('fire:road-'))
   assert.ok(names.includes('fire:road-5') && !names.includes('fire:road-7'), names.join())
   assert.equal(fires.filter((one) => one.land === 'road').length, 14)
-  for (const [i, camp] of camps.entries())
-    assert.ok(Math.abs(fires.find((one) => one.name === 'fire:road-' + (i + 1)).x - camp.fire.x) < 24)
+  for (const [i, camp] of camps.entries()) {
+    const fire = fires.find((one) => one.name === 'fire:road-' + (i + 1))
+    assert.equal(fire.x, camp.fire.x, fire.name)
+    assert.equal(fire.y, camp.fire.y, fire.name)
+  }
 })
 
 test('Every fire of the table stands in its land', () => {

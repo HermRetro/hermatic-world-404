@@ -171,7 +171,14 @@ const kind = {
     }
   },
   hear(it, w, call) {
-    if (call.name === 'bell' && it.at && it.at !== 'house' && w.meets(it)) comesBack(it, w)
+    if (!it.at || !w.meets(it)) return
+    if (call.name === 'bell' && it.at !== 'house' && Math.hypot(it.x-call.x,it.y-it.h/2-call.y) <= call.range)
+      comesBack(it, w)
+    if (call.name !== 'whistle' || it.at !== 'house') return
+    // Call him from the lit strip, or fly out with him from home.
+    const [x, y] = placeOf(it, 'landing')
+    if (Math.hypot(call.x - x, call.y - y) < 80 && w.on(it.land, 'strip'))
+      takeOff(it, w, 'landing', [...round, ...outTo.landing])
   },
   prompt(it, w) {
     if (!it.at) return null
@@ -244,6 +251,7 @@ function comesBack(it, w) {
 export const glider = (options) => ({
   kind,
   id: 'glider',
+  keen: 2400,
   era: 'now',
   free: true,
   w: 90,

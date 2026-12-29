@@ -32,6 +32,20 @@ export function wharf(b) {
   disk(rose, x, y - 34, 15)
   disk(tar, x, y - 34, 12)
   const u = x + 52
+  // From the fast way out the trail of drops carries on under the net.
+  // Draw after the deck. The wet edges stay there in still water as well.
+  for (const board of [1220,1155,u]) {
+    const level = floor(board)
+    live(board,level,22,({d},t)=>{
+      for(let i=-9;i<=9;i++){
+        const v=floor(board+i)
+        d('#467d90',board+i,v+1,1,3)
+        if(i<4) d('#9ae2d2',board+i,v+1)
+      }
+      const drip = (t*14+board)%13
+      d('#83d6cf',board-5,level+6+drip,2,3)
+    })
+  }
   live(x + 40, y - 4, 125, ({ d, line, disk }, t, elapsed) => {
     const lift = Math.min(1, elapsed / 0.85)
     const v = water - 10 - R(lift * (water - y + 48))

@@ -48,9 +48,18 @@ export function heavyBob({ id, ...options }) {
   const { kind } = it
   const riding = {
     ...kind,
+    // A gust buys one push. Blowing against the swing takes it away
+    // again. The last crossing still has to be made in silence.
+    touchedBy:{ umbrella(one,w,h) {
+      one.blow=h.dir
+      one.blowUntil=w.time+0.85
+      return 'operate'
+    }},
+    toolPoint:one=>({x:one.x,y:one.y-one.h-4}),
+    acceptsTool:(one,w)=>!one.free && !one.braked && w.rests(w.hero.ground,one),
     start(one, w) {
       kind.start(one, w)
-      one.leaned = 0
+      one.leaned = one.blowUntil = 0
       one.free = !!w.on(one.land, 'sundial')
       if (one.free) one.width = one.most * degree
     },
@@ -58,6 +67,10 @@ export function heavyBob({ id, ...options }) {
       kind.push(one, w, h, input, dt)
       if (one.free) one.help = 0
       const on = w.rests(h.ground, one)
+      if(on && w.time<one.blowUntil && !one.free) {
+        if(!one.width) one.turn=one.blow>0?0:Math.PI
+        one.help=one.blow*Math.sign(Math.cos(one.turn))*4
+      }
       one.leaned = on ? one.leaned + (one.help ? dt : 0) : 0
       const out = h.x - one.x
       if (on && Math.abs(out) > 14 && out * h.vx > 0) h.vx = 0
@@ -235,6 +248,7 @@ const brake = {
   layer: -1,
   reach: 10,
   start: (it) => (it.down = 0),
+  touchedBy:{bobbin:true,key:true},
   prompt: (it, w) => (it.bob && swung(it.bob) > 1 && !w.on(it.land, 'sundial') ? 'Pull' : null),
   use(it, w) {
     it.bob.braked = true

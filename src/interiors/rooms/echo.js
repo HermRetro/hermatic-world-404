@@ -187,7 +187,16 @@ export function lakeLife(b, g, t) {
     const y = g.room.place.floors[row].y
     for (let j = 0; j < groups[row].length; j++) {
       const x = groups[row][j]
-      const near = Math.hypot(g.hero.x - x, g.hero.y - y) < 83
+      const struck = j === 0 && (g.room.mechanism?.notes & (1 << row))
+      const near = struck || Math.hypot(g.hero.x - x, g.hero.y - y) < 83
+      if(j === 0 && !g.room.mechanism?.open) {
+        const c = struck ? cream : '#9be6e8'
+        for (const s of [-1,1]) {
+          b.line(ink,x+s*12,y-12,x,y-4,4)
+          b.line(c,x+s*12,y-12,x,y-4,2)
+        }
+        if(g.room.mechanism?.notes) star(b,x,y-78,6,cream)
+      }
       if (near) {
         glowing[j % 3](b, x - 59, y - 106)
         emit(b.ctx, x, y - 45, 91, cool)

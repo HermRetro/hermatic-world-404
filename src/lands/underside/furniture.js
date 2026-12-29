@@ -47,7 +47,7 @@ export const furniture = [
   at(53, 33, lamp({ look: 'street' })),
 
   // The bath house has everything twice.
-  twice({ id: 'basins', land, col: 124.5, floor: 15, face: 4, ...basin }),
+  twice({ id: 'basins', land, col: 124.125, floor: 15, face: 4, ...basin }),
   twice({ id: 'cabins', land, col: 137.5, floor: 15, face: 4, ...cabins(2, 1) }),
   twice({ id: 'clocks', land, col: 145.5, floor: 15, face: 5, ...clock }),
   at(131, 12, sign({ id: 'management', dx: 8, ...notice })),

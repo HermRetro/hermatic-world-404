@@ -13,7 +13,7 @@ const S = Math.sin
 
 // ---- on the firm ground before it
 
-const [bench, half, tins] = [18, 40, [-29, -10, 9]]
+const [bench, half, tins] = [18, 36, [-19, 0, 7]]
 const workbench = {
   layer: -2,
   paint(it, { d, line }) {
@@ -28,7 +28,7 @@ const workbench = {
     // A rib he has planed three times too short already, and what has come off it.
     line(ink, x - 24, y - bench - 2, x + 14, y - bench - 1, 4)
     line(wood[1], x - 24, y - bench - 2, x + 14, y - bench - 1, 2)
-    for (let n = 0; n < 9; n++) d(wood[n % 2], x - half + ((n * 23) % 79), y - 1 - (n % 2), 3, 1)
+    for (let n = 0; n < 9; n++) d(wood[n % 2], x - half + ((n * 23) % (half * 2 - 2)), y - 1 - (n % 2), 3, 1)
   },
 }
 // Bolts, other bolts, and one with a day in it.
@@ -190,10 +190,10 @@ const sail = {
 
 export const terrace = [
   at(87, 49, { kind: workbench, era: 'now', w: 2 * half, h: bench }),
-  at(87, 49, [0, 1, 2].map(tin)),
+  at(87, 49, [0, 2].map(tin)),
   at(94, 49, paint),
   at(82, 49, roller({ id: 'terrace-roller', range: 30 })),
-  at(87, 49, perched({ id: 'bench-birds', seats: [1.6, 2.1].map((col) => [col, bench]), shy: 90 })),
+  at(87, 49, perched({ id: 'bench-birds', seats: [1.6, 2].map((col) => [col, bench]), shy: 90 })),
   at(
     107,
     49,

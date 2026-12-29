@@ -37,9 +37,12 @@ export function reachProfiles(code) {
   return result
 }
 
+// Some roads go directly from literal terrain into a town.
+const assembled = (site) => site.reach || site.hall || site.town?.extra
+
 export function surveyParts({ files }, code, sites, cache = new Map()) {
   const sources = new Map()
-  if (![...sites.values()].some((s) => s.reach || s.hall)) return () => undefined
+  if (![...sites.values()].some(assembled)) return () => undefined
   const main = profiles(code)
   // Reparse just the changed file. Keep the IDs and digest. Release the AST.
   for (const { source, code: text, revision, table } of files) {
@@ -52,7 +55,7 @@ export function surveyParts({ files }, code, sites, cache = new Map()) {
     }
   }
   return (site) => {
-    if (!site.reach && !site.hall) return
+    if (!assembled(site)) return
     const base = main.get(site.id)?.elements.length
     if (!base) return { base: 0, end: 0 }
     if (

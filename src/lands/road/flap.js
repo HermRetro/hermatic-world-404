@@ -61,6 +61,18 @@ const boards = {
   ...piece,
   kind: {
     ...piece.kind,
+    // A bobbin drags the loose board towards her. Coming out of the
+    // cabin she can draw it home, or chase it back from the stump.
+    touchedBy:{
+      bobbin(it,w,h){
+        if(it.mode!=='wait') return 'locked'
+        it.way=Math.sign(h.x-it.x)||1
+        it.steps=4
+        it.bounced=false
+        w.noise('knock',it.x,it.y)
+        enter(it,'flee')
+      },
+    },
     start(it, w) {
       Object.assign(it, { steps: 0, bounced: false })
       piece.kind.start(it, w)

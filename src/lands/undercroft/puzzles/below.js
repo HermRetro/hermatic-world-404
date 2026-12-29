@@ -1,3 +1,4 @@
+import { chalkFish } from '../parts/chalk.js'
 import { at } from '../../kit/place.js'
 import { piece, today } from '../furniture/piece.js'
 import { slot } from '../parts/slot.js'
@@ -8,6 +9,7 @@ import { fishes, wornRing } from '../parts/well.js'
 // looks at the day before. 4, the well: that one was full then, and carries her up to the street.
 
 const bath = [
+  at(29,49,chalkFish({id:'diver',run:126})),
   piece(28, 31, 59, 14, sealedHatch, { ...today, light: { y: -12, radius: 34, color: 0x8fb4dc, hot: false, power: 0.7 } }), // prettier-ignore
   at(35, 45, slot()),
   // The cellar under the lit pane. Nobody has ever left with one.
@@ -24,6 +26,7 @@ const bath = [
 ]
 
 const well = [
+  at(83,55,chalkFish({id:'swimmer',dx: -4, up:true,run:268})),
   piece(82, 85, 56, 112, fishes, today),
   piece(82, 85, 57, 14, wornRing, today),
   at(86, 55, slot({ dx: 6 })),

@@ -11,7 +11,7 @@ export const fields = [
   at(173, 37, field({ id: 'first-field', long: 12 })),
   at(165, 35, box()),
   at(181, 35, box({ dx: 8 })),
-  at(188, 37, field({ id: 'second-field', long: 10 })),
+  at(188, 37, field({ id: 'second-field', long: 10, trail: true })),
   // Whoever has got up there once need not spell it again.
   at(194, 30, cord({ id: 'ledge-cord', long: 21, own: true })),
 ]
@@ -27,10 +27,11 @@ export const wordsAbout = [
       id: 'word-snail',
       text: words.marginFrame,
       on: 'picture',
-      dx: 8,
+      dx: 17,
       dy: -46,
       free: true,
-      reach: 34,
+      w: 26,
+      reach: 14,
     }),
   ),
   at(
@@ -40,9 +41,11 @@ export const wordsAbout = [
       id: 'word-nowhere',
       text: words.standingSeaSignpost,
       on: 'post',
+      dx: -7,
       dy: -42,
       free: true,
-      reach: 34,
+      w: 20,
+      reach: 14,
     }),
   ),
 ]

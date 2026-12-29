@@ -280,8 +280,7 @@ export function woodland(b, { ground, night, restored, season }) {
     [170, 96],
     [293, 195],
     [463, 143],
-    [833, 136],
-    [895, 161],
+    [864, 149],
     [1044, 192],
     [1193, 132],
     [1312, 188],
@@ -293,7 +292,7 @@ export function woodland(b, { ground, night, restored, season }) {
     [25, 211, 1],
     [213, 151, -1],
     [397, 217, 1],
-    [849, 145, -1],
+    [896, 127, 1],
     [958, 213, 1],
     [1245, 156, 1],
     [1419, 202, -1],
@@ -302,10 +301,7 @@ export function woodland(b, { ground, night, restored, season }) {
   }
   oak(b, ground, wood, leaves)
   const shrubs = [ink, '#331d37', leaves[1], leaves[2]]
-  for (const x of [
-    8, 68, 137, 166, 217, 361, 409, 476, 541, 594, 844, 878, 919, 974, 1034, 1236, 1261, 1322, 1390,
-    1427,
-  ])
+  for (const x of [8, 68, 137, 217, 361, 409, 541, 878, 919, 974, 1236, 1390, 1427])
     foliage(b, x, ground(x) + 1, 14 + R(b.rnd() * 16), shrubs)
   const y = ground(1120)
   cabin(b, y, restored, snow)
@@ -335,9 +331,9 @@ export function hearth({ ctx, d, disk }, { t, ox, W, restored, ground, season })
     const x = bend(j) + j * S(i * 7) - ox
     if (x >= -14 && x < W + 6) d('#daac9d87', x + 6 * S(i + t), 188 + j, 4 + 4 * S(t + i * 3))
   }
-  for (let j = 0; j < 60; j++) {
+  for (let j = 0; j < 41; j++) {
     const u = ((j * 113) % 1440) - ox
-    if (u < -32 || u > W + 14) continue
+    if (u < -32 || u > W + 14 || Math.abs(u + ox - 720) < 148) continue
     const age = (j * 0.618 + t * (0.093 + 0.025 * S(j))) % 1
     const x = u + 22 * age + 10 * S(t + j * 3),
       y = 42 + age * 163 + S(j) * 18

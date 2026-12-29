@@ -96,7 +96,7 @@ const between = house({ id: 'house', corner: [124, 32] })
 const gallery = [
   Array.from({ length: 7 }, (_, n) => at(165 + 3 * n, 30, biscuit({ id: 'biscuit-' + (n + 1) }))),
   at(174, 30, strollers({ id: 'strollers' })),
-  at(160, 30, note({ id: 'page:kit-3' })),
+  at(160, 30, note({ id: 'page:kit-3', dx: -4, dy: -11, free: true })),
 ]
 
 // 7. Everything but. There is no flag for cargo.
@@ -120,7 +120,7 @@ const balloons = [
   at(158, 21, cleat({ mast: 'bram', fills: false })),
   at(183, 39, cleat({ mast: 'hall', fills: false })),
   at(209, 11, cleat({ mast: 'crown', fills: false })),
-  at(223, 33, cleat({ mast: 'field', fills: false })),
+  at(223, 33, cleat({ mast: 'field', fills: false, dx: -10 })),
   at(231, 51, cleat({ mast: 'dock', fills: false })),
 ]
 

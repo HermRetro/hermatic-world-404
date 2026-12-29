@@ -3,6 +3,7 @@ import { hands } from '../../kit/stance.js'
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { hillAt, slats, side } from '../country/slats.js'
+import { copy, tag } from './postcard.js'
 import { allMeet, meet } from '../fits.js'
 import { lineOf, printed } from '../line.js'
 
@@ -90,6 +91,17 @@ export function hangAll(it, w, order = printed) {
 const kind = {
   layer: -1,
   reach: 2,
+  toolPoint: it => it.hook===null?null:{x:hookX(it,it.hook),y:slatY(it)+side/2},
+  acceptsTool: it => it.hook!==null,
+  touchedBy: {
+    ink(it,w) {
+      return copy(it,w,it.held?.letter ?? orderOf(it.land)[it.hook])
+    },
+    lens(it,w) {
+      it.trace=w.time+12
+      w.noise('lens-click', hookX(it,it.hook),slatY(it))
+    },
+  },
   start(it) {
     Object.assign(it, { held: null, due: null, drop: null, shone: null, hook: null })
     it.flights = new Map()
@@ -156,6 +168,12 @@ const kind = {
       b.d(ink, Math.round(x), railY(it), 1, Math.round(y) - railY(it))
       if (order[hook] !== 'x' || w.kept(it)) slats[order[hook]].flat(b.ctx, x - side / 2, y)
     }
+    if (it.hook!==null && w.time<it.trace) {
+      const projected = it.held ? swapped(order,it.held.hook,it.hook) : order
+      trace(b,it,projected)
+    }
+    if (w.time-it.pressed<2 && it.land.state.card)
+      tag(b, it.x - long/2 + 3, slatY(it)+side, it.land.state.card,true)
     shine(b, it, w, order)
   },
   near(it, b, w) {
@@ -228,6 +246,25 @@ function join({ d }, it, w, order, hook, x) {
   d('#a03c46', x - 1, y - 2, 3, 3)
   d('#d0564e', x - 2, y + 2, 1, 3)
   d('#d0564e', x + 2, y + 2, 1, 4)
+}
+
+// Light leaks under the rail where the two cut edges would meet. Read
+// through the gap and back round to the first hook. The ribbons above
+// still wait for an actual journey through the country.
+function trace({d}, it, order) {
+  const hooks=Array.from(order, (letter,n)=>letter==='x'?null:n).filter(n=>n!==null)
+  const y=railY(it)-1
+  for(const [n,hook] of hooks.entries()) {
+    const next=hooks[(n+1)%hooks.length]
+    const right=hookX(it,hook)+side/2
+    const left=hookX(it,next)-side/2
+    if(meet(order[hook],order[next])) {
+      for(const x of [right-6,left]) d('#9ef4d0',x,y,6,2)
+    } else {
+      d(peach,right-4,y-1,2,2)
+      d(peach,left+2,y+1,2,2)
+    }
+  }
 }
 
 // All of it is one line again, and a light runs along it.

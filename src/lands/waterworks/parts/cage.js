@@ -47,6 +47,13 @@ const kind = {
   },
   light: (it) => ({ x: it.x, y: it.y + at, radius }),
   paint(it, b, w) {
+    // Let a dark wall plate carry the cage, even over a stretch of open arch.
+    const x= Math.round(it.x), y=Math.round(it.y)-tall
+    b.d(ink,x-6,y-7,12,9)
+    b.d('#533741',x-5,y-6,10,7)
+    for (const side of [-1,1]) b.d('#c27852',x+side*3-1,y-5,2,2)
+    b.d(ink,x-2,y-4,5,8)
+    b.d('#a85c50',x-1,y-3,3,7)
     drawing(b.ctx, it.x, it.y)
     const left = glows(it, w)
     if (left < 0.97) {

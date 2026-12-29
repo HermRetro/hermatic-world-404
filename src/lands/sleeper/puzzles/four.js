@@ -10,6 +10,11 @@ const mine = (one) => one.what === 'case' && loose(one.land) === 'n'
 
 const shelf = rest({ id: 'rack', takes: mine, sets: 'racked', keep: true, back: true, look: 'shelf' })
 
+function open(it) {
+  const room=it.compartment??=it.land.things.find(one=>one.name==='compartment')
+  return room.aside>=1
+}
+
 export const compartment = [
   at(
     269,
@@ -29,6 +34,12 @@ export const compartment = [
     ...shelf,
     dy: -48,
     dx: -4,
-    kind: { ...shelf.kind, paint: (it, b) => rack(b, Math.round(it.x), Math.round(it.y)) },
+    era:'now',
+    kind: { ...shelf.kind, layer:1,
+      prompt: it=>open(it)?shelf.kind.prompt(it):null,
+      wants: (it,w,one)=>open(it)?shelf.kind.wants(it,w,one):null,
+      paint(it,b) {
+        if (open(it)) rack(b,Math.round(it.x),Math.round(it.y))
+      } },
   }),
 ]

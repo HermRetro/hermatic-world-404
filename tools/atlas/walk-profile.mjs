@@ -1,10 +1,15 @@
 // The index and Studio use the same one-based numbers for interior
 // control points. The renderer takes the original district arguments.
+function literalEnd(site) {
+  return site.reach?.left ?? (site.town?.start || site.journey?.start || undefined)
+}
+
 export function districtProfile(site, reach = false) {
   if (reach) return site.reach?.profile
   // Reaches and hall foundations are appended by the district constructor.
   // Send back only the literal road, including its fixed eastern endpoint.
-  if (site.reach) return site.profile.filter(([x]) => x <= site.reach.left)
+  const end = literalEnd(site)
+  if (end !== undefined) return site.profile.filter(([x]) => x <= end)
   return site.profile ?? site.heights?.slice(1, -1)
 }
 
@@ -40,7 +45,8 @@ export function terrainProfile(site) {
 export function heightAt(site, x, y) {
   const points = controlPoints(site)
   if (!points || points.length < 3) return
-  if (site.reach && x >= site.left + site.reach.left) return
+  const east = literalEnd(site)
+  if (east !== undefined && x >= site.left + east) return
   const end = site.profile ? districtProfile(site).length : points.length - 1
   if (end < 2) return
   return nearestHeight(site, points, 1, end, x, y)

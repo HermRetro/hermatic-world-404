@@ -1,5 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../../art/brush.js'
+import { cut } from './margin.js'
 
 // An old printer's cabinet. A child has painted its back with hills, and its crooked shelves are the valley
 // outside, an eighth as large: whoever cut them went by what stands there.
@@ -102,6 +103,7 @@ export function drawn(w, at, ways) {
   hills(b)
   seen(b, 57, 25)
   shelves(b, w)
+  cut(b, 23, 32, 1, wood.dark, wood.rim)
   for (const [[u0, v0], [u1, v1]] of ways) {
     const many = Math.max(1, Math.round(Math.hypot(u1 - u0, v1 - v0) / 7))
     for (let n = 0; n <= many; n++) {

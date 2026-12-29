@@ -9,6 +9,7 @@ import { done } from '../../kit/parts/finds/done.js'
 import { size } from '../../kit/tiles.js'
 import { across, corner, down, pane, sheet } from '../look/places.js'
 import { flame } from '../look/post.js'
+import { call, wake } from './windows/dust.js'
 import { everywhere } from './everywhere.js'
 
 const windows = 18
@@ -44,6 +45,7 @@ function passes(it, w, h) {
 function lose(it, w) {
   const { cloak } = it.land.state
   cloak.steady = false
+  it.spark = null
   w.noise('fizzle', w.hero.x, w.hero.y - 20, { volume: 0.6 })
   if (it.last && (it.seen.size || !it.ember)) {
     const names = [...it.seen, ...(it.ember?.names ?? [])]
@@ -52,12 +54,18 @@ function lose(it, w) {
   it.seen = new Set()
 }
 
+function catchLight(it, w) {
+  for (const name of it.ember.names) it.seen.add(name)
+  it.ember = it.spark = null
+  it.land.state.cloak.steady = true
+  w.noise('flare', w.hero.x, w.hero.y - 20)
+}
+
 function tend(it, w, h) {
   const { cloak } = it.land.state
   const { ember } = it
   if (ember && Math.abs(h.x - ember.x) < 12 && Math.abs(h.y - ember.y) < 14) {
-    for (const name of ember.names) it.seen.add(name)
-    it.ember = null
+    return catchLight(it, w)
   } else if (!atHooks(h)) return
   if (!cloak.steady) w.noise('flare', h.x, h.y - 20)
   cloak.steady = true
@@ -66,6 +74,12 @@ function tend(it, w, h) {
 const kind = {
   always: true,
   layer: 2,
+  toolPoint(it, w, tool) {
+    if (!it.land.state.cloak?.on || w.hero.old || w.hero.x < across(30)) return null
+    if (tool === 'fork') return { x: w.hero.x, y: w.hero.y - 20 }
+    return it.ember && holds(it.land, w.hero) ? { x: it.ember.x, y: it.ember.y - 6 } : null
+  },
+  touchedBy: { fork: call, bobbin: catchLight },
   start(it) {
     Object.assign(it, { seen: new Set(), ember: null, last: null, off: 0, taken: null })
     it.land.state.round = it
@@ -75,11 +89,20 @@ const kind = {
     const { cloak } = it.land.state
     if (!h || !cloak) return
     if (!cloak.on) {
-      if (it.taken !== null) Object.assign(it, { seen: new Set(), ember: null, taken: null })
+      if (it.taken !== null)
+        Object.assign(it, { seen: new Set(), ember: null, taken: null, spark: null, asked: false })
       return
     }
     if (it.taken !== cloak.donned) {
-      Object.assign(it, { taken: cloak.donned, seen: new Set(), ember: null, last: null, off: 0 })
+      Object.assign(it, {
+        taken: cloak.donned,
+        seen: new Set(),
+        ember: null,
+        last: null,
+        off: 0,
+        spark: null,
+        asked: false,
+      })
     }
     const col = colOf(h.x)
     if (holds(it.land, h)) {
@@ -89,6 +112,7 @@ const kind = {
       it.off += dt
       if (it.off > forgives) lose(it, w)
     }
+    wake(it, w, h)
     if (!cloak.steady) return
     passes(it, w, h)
     if (it.seen.size < windows || col >= arrived - 4 || !h.ground) return

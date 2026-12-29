@@ -19,8 +19,12 @@ const own = 3
 export const needed = places.length - first
 
 /** How many he has got since: his own, and those she has laid down for him, a letter each in `land.kept.hung`. */
-export const helped = (w, land) =>
-  Math.min(needed, Math.max(0, Math.min(own, w.visits(land.id) - 1)) + land.kept.hung.length)
+export const helped = (w, land) => {
+  // He can bring one home each visit. A blueprint lets him cast the
+  // three together, if he has a real stone to take the impression from.
+  const his = w.found.has('edge/plan') ? own : Math.max(0, Math.min(own, w.visits(land.id) - 1))
+  return Math.min(needed, his + land.kept.hung.length)
+}
 
 /** The stones that hang, and all of them once `bridge` is on. What he still has in his hands does not. */
 export function hung(w, land) {

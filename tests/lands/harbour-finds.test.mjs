@@ -221,10 +221,11 @@ test('What only wants to be touched answers in every room, says nothing and is t
     const room = [(it.x - def.at[0]) / 640, (it.y - 2 - def.at[1]) / 320].map(Math.floor).join()
     if (room in seen) seen[room]++
   }
-  // The floor of the glass house already belongs to the room below it.
-  seen['4,0'] += seen['4,1'] - 3
-  for (const [room, many] of Object.entries(seen))
-    assert.ok(many >= (room === '3,2' ? 2 : 3), room + ' has ' + many)
+  // In the towers the glass is the toy. At the Crown the windmill
+  // needs to stand clear of the six frames. Arrivals has the pair of trunks.
+  assert.deepEqual(rooms.map((room) => seen[room]), [
+    3, 2, 3, 4, 1, 2, 1, 2, 2, 2, 1, 3, 3, 1, 1, 3, 3, 3, 3,
+  ])
 })
 
 test('Whoever blows into the tube under Lamp Rock is answered, also at its other end', () => {

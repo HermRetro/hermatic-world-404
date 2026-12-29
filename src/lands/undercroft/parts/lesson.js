@@ -85,6 +85,15 @@ const board = {
       half(ctx, d, image, left + (wide - inner) / 2, y + pass, 1)
       half(ctx, d, image, left + (wide - inner) / 2 + it.slid * notch, y + slat - pass, 0)
     }
+    // A split brass stud in the rail travels with the upper halves.
+    // The point faces down only when the top is back on top.
+    const peg=R(it.x + it.slid*notch)
+    const seat=top+border+tall
+    for (let i=-most;i<=most;i++) d(ink,it.x+i*notch-1,seat,2,2)
+    d(brass[4],it.x-1,seat+1,2,2)
+    d(brass[4],peg-1,seat-3,2,3)
+    const v=it.right ? 1 : -1
+    for(let i=0;i<3;i++) d(brass[3],left+4+i,top+21+i*v,5-2*i,1)
     // Below, one line is left as it was, so that both can be compared.
     const low = top + border + tall + 4
     d(ink, left + border - 1, low - 1, wide - 2 * border + 2, 23)
@@ -119,6 +128,7 @@ export const lessonBoard = ({ text, ...more }) => ({
 
 const pull = {
   layer: 1,
+  touchedBy: { bobbin:true, key:true },
   reach: 10,
   start: (it) => (it.drawn = 0),
   prompt: (it, w) => (it.board && w.kept(it.board) ? null : 'Pull'),
@@ -147,6 +157,12 @@ const pull = {
     const { d } = b
     // Over a wheel at the corner of the board.
     const top = it.y - it.long
+    const side=it.swaps?1:-1
+    if (it.board) {
+      const u = R(it.board.x) + side * (wide/2-3)
+      b.line(ink, x,top,u,top,4)
+      b.line(iron[3], x,top,u,top,2)
+    }
     rope(b, x, top, y, R(7 * it.drawn))
     d(ink, x - 5, top - 5, 11, 9)
     d(iron[2], x - 4, top - 4, 9, 7)

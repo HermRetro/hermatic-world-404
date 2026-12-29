@@ -89,6 +89,22 @@ export const prompts = {
   raiseSignal: 'Raise signal',
 }
 
+export const inventoryWords = {
+  title: 'Inventory',
+  close: 'Put away',
+  tools: {
+    bobbin: 'Red bobbin',
+    handheld: 'Handheld',
+    cable: 'Link cable',
+    umbrella: 'Star umbrella',
+    fork: 'Tuning fork',
+    key: 'Wind-up key',
+    lens: 'Pocket lens',
+    ink: 'Ink bottle',
+    flag: "Ada’s flag",
+  },
+}
+
 /** What is told to whoever does not see it. */
 export const described = {
   side: (n, many) => 'Side ' + n + ' of ' + many + '.',

@@ -114,7 +114,16 @@ const seat = (it, h) => {
   h.y = R(it.y) - deck
 }
 
+function drift(it,w,h,tool) {
+  const sign = Math.sign(h.x-it.x) || -h.dir
+  it.v=sign*(tool==='bobbin'?fastest*1.5:-fastest)
+  w.noise('lap',it.x,it.y)
+  return 'operate'
+}
+
 const kind = {
+  acceptsTool: (it,w)=>!it.dry && !it.over && !it.high && w.hero.hold?.of!==it,
+  touchedBy:{bobbin:drift,umbrella:drift},
   returns: true,
   reach: 26,
   layer: 1,

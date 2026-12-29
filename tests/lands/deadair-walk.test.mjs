@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { field } from '../helpers/field.mjs'
+import { tune } from '../../src/lands/deadair/channels.js'
 import { open } from '../helpers/land.mjs'
 import def from '../../src/lands/deadair/index.js'
 
@@ -10,8 +12,7 @@ const X = (col) => def.at[0] + 16 * col
 const rowOf = (y) => Math.round((y - def.at[1]) / 16)
 
 /** Somebody who goes from square to square: `to(columns, floor)` runs and leaps there and says if she arrived. */
-function walker(from, floor) {
-  const world = open('deadair', { x: X(from) + 8, y: def.at[1] + 16 * floor - 2 })
+function walker(world) {
   const { h, run } = world
   const place = () => ((h.x - def.at[0]) / 16).toFixed(1) + ',' + rowOf(h.y)
   function to([c0, c1], row) {
@@ -37,12 +38,34 @@ function walker(from, floor) {
     assert.ok(there(), `to ${c0}-${c1},${row}: she is at ${place()}`)
     run('', 20)
   }
-  return { ...world, to, place }
+  const all = (way) => way.forEach(([c0, c1, row]) => to([c0, c1], row))
+  return { ...world, to, all, place }
 }
 
+const chimney = [
+  [90, 91, 66],
+  [88, 89, 64],
+  [86, 87, 62],
+  [83, 84, 60],
+  [70, 71, 58],
+  [72, 73, 56],
+  [70, 71, 54],
+  [72, 73, 52],
+  // Over the roofs and out through the chimney.
+  [75, 76, 50],
+  [78, 79, 48],
+  [82, 83, 46],
+  [80, 81, 44],
+  [82, 83, 42],
+  [80, 81, 40],
+  [82, 83, 38],
+  [80, 81, 36],
+  [86, 87, 36],
+]
+
 test('She walks once round the land with nothing but her feet', () => {
-  const { h, land, run, to, place, thing } = walker(130, 96)
-  const all = (way) => way.forEach(([c0, c1, row]) => to([c0, c1], row))
+  const world = open('deadair', { x: X(130) + 8, y: def.at[1] + 16 * 96 - 2 })
+  const { h, land, run, to, all, place, thing } = walker(world)
   const crawl = (col) =>
     assert.ok(
       run('right+down', 1500, () => h.x > X(col)),
@@ -72,32 +95,7 @@ test('She walks once round the land with nothing but her feet', () => {
     [78, 80, 76],
   ])
   // The stairs to the kitchen, to the attic and through the skylight.
-  all([
-    [64, 65, 74],
-    [66, 67, 72],
-    [68, 69, 70],
-    [73, 75, 68],
-    [90, 91, 66],
-    [88, 89, 64],
-    [86, 87, 62],
-    [83, 84, 60],
-    [70, 71, 58],
-    [72, 73, 56],
-    [70, 71, 54],
-    [72, 73, 52],
-  ])
-  // Over the roofs and out through the chimney.
-  all([
-    [75, 76, 50],
-    [78, 79, 48],
-    [82, 83, 46],
-    [80, 81, 44],
-    [82, 83, 42],
-    [80, 81, 40],
-    [82, 83, 38],
-    [80, 81, 36],
-    [86, 87, 36],
-  ])
+  all([[64, 65, 74], [66, 67, 72], [68, 69, 70], [73, 75, 68], ...chimney])
   crawl(99)
   // The black room, both halves of the Aerials, and down the shelves to the fire.
   all([[113, 114, 36]])
@@ -124,4 +122,75 @@ test('She walks once round the land with nothing but her feet', () => {
   assert.ok(thing('shaft').open, 'shaft still shut at ' + place())
   to([150, 152], 96)
   to([130, 131], 96)
+})
+
+function toDeck(scene, withTools) {
+  const { all } = walker(scene)
+  const { w, run, thing, walk, cast, land, to, has } = scene
+  const valve = w.carried
+  assert.ok(valve)
+  if (withTools) {
+    walk('right+jump:24 :72 right+jump:26')
+    assert.ok(cast('flag').hit)
+    run('', 110)
+  } else {
+    all([
+      [146, 147, 34],
+      [150, 151, 32],
+    ])
+    walk('right+jump:37 :70')
+  }
+  assert.equal(land.state.shown, 'now')
+  all([
+    [148, 151, 29],
+    [142, 145, 28],
+    [134, 137, 28],
+  ])
+  assert.ok(run('', 1250, () => land.state.shown === 'quiz'))
+  if (withTools) {
+    to(135)
+    assert.ok(cast('fork').hit)
+    walk('left:112 :70')
+  } else walk('left+down:340 :70')
+  assert.equal(land.state.shown, 'quiz')
+  all([
+    [120, 123, 26],
+    [123, 124, 23],
+    [128, 131, 22],
+    [130, 131, 19],
+    [128, 131, 16],
+  ])
+  to(130)
+  assert.equal(w.carried, valve)
+  walk('use :90')
+  assert.equal(thing('socket-2-4').has, valve)
+  assert.ok(has('cage'))
+}
+
+test('From the kitchen lamp through both throats to a live socket, without ever putting down the glass', () => {
+  const scene = field(def, 79, 68, { gear: ['umbrella'], found: ['item:flag', 'item:fork'], settle: 0 })
+  const { land, w, walk, cast, thing, to } = scene
+  tune(land, w, 2)
+  walk(':60')
+  assert.ok(cast('umbrella').hit)
+  walk(':120 left:16 :14 use :60')
+  assert.equal(w.carried, thing('valve-s'))
+  walker(scene).all(chimney)
+  walk('right+down:1120')
+  to(145)
+  for (let i = 0; i < 2; i++) {
+    assert.ok(cast().hit)
+    walk(':100')
+  }
+  assert.equal(land.state.shown, 'quiz')
+  assert.equal(w.carried, thing('valve-s'))
+  toDeck(scene, true)
+})
+
+test('A valve left at the foot of the Aerials also goes up with only running, jumping and crawling', () => {
+  const scene = field(def, 144.5, 36, { kept: { props: ['valve-n,2320,576,4'] }, settle: 0 })
+  tune(scene.land, scene.w, 4)
+  scene.walk(':60 use :60')
+  assert.equal(scene.w.carried, scene.thing('valve-n'))
+  toDeck(scene, false)
 })

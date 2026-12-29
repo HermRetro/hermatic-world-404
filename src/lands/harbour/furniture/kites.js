@@ -4,27 +4,24 @@ import { size } from '../../kit/tiles.js'
 import { prompts } from '../../words.js'
 import { cord, sail, tail } from '../look/kites.js'
 
-// Nine small kites on their pegs. She can take one by its string and run: it follows her as far as the meadow goes,
+// The small kites stand a run apart. Each follows her as far as the meadow goes,
 // the faster the higher, and goes home when she lets go or leaves.
 const R = Math.round
 const papers = [
   ['#ffcc87', '#c57351', '#ead9b4', '#7a3344'],
-  ['#6fa9bd', '#2f7f97', '#ead9b4', '#2b5b86'],
-  ['#ead9b4', '#cfc6b4', '#e17c50', '#b5533f'],
   ['#63a68e', '#2f6f73', '#ffcc87', '#63a68e'],
-  ['#fff3bb', '#ead9b4', '#2f7f97', '#fff3bb'],
 ]
 /** Columns of the land between which they fly. */
 const [west, east] = [203, 243]
 const thread = 38
 
-const taken = (w) => w.awake.find((it) => it.kind === kind && it.led)
+export const taken = (w) => w.awake.find((it) => it.kind === kind && it.led)
 
 const kind = {
   layer: 0,
   reach: 12,
-  // Whatever else is in reach goes first.
-  first: () => -8,
+  // She must be able to put the string down beside the flagline.
+  first: (it) => it.led ? 8 : -8,
   start(it) {
     it.led = false
     it.up = 0
@@ -80,24 +77,19 @@ const kind = {
 
 /** Foot rows follow the meadow, which rises towards the platform. None stands before the board of the mast. */
 const pegs = [
-  [220, 34],
-  [221, 34],
-  [222, 33],
-  [229, 33],
-  [230, 33],
-  [234, 32],
-  [235, 32],
-  [237, 32],
-  [238, 32],
+  [1,220,34,0],
+  [4,229,33,0],
+  [9,236,32,-4],
 ]
 
-export const kites = pegs.map(([col, row], n) =>
+export const kites = pegs.map(([n,col,row,dx]) =>
   at(col, row, {
     kind,
     era: 'now',
-    id: 'small-kite-' + (n + 1),
+    id: 'small-kite-' + n,
+    dx,
     w: 12,
     h: 22,
-    paper: papers[n % papers.length],
+    paper: papers[n===1?0:1],
   }),
 )

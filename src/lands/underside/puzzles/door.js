@@ -51,6 +51,8 @@ const doubts = {
     const man = (it.man ??= find(it, 'ren'))
     const { state } = it.land
     if (!state.rings) return
+    const ready = w.time - bell.last >= 1 && (state.rings === 1 || Math.abs(man.x - bell.rug) < 26)
+    state.listens = ready ? state.rings : state.rings - 1
     if (w.time - bell.last > patience) return void (state.rings = 0)
     if (bell.looks !== undefined && (bell.looks += dt) < 3.2 && !man.walking)
       man.dir = Math.floor(bell.looks / 0.8) % 2 ? 1 : -1
@@ -97,9 +99,9 @@ export const door = [
   at(28, 42, letters.isle),
 
   // On the shelf, and later around the fire.
-  at(30, 13, belonging('kettle', { when: '!door' })),
+  at(30, 13, belonging('kettle', { when: '!door', dx: -2 })),
   at(35, 13, belonging('stool', { when: '!door' })),
-  at(31, 13, belonging('plant', { when: '!door' })),
+  at(31, 13, belonging('plant', { when: '!door', dx: 14 })),
   at(26, 42, belonging('kettle', { when: 'door' })),
   at(27, 42, belonging('stool', { when: 'door', layer: -1 })),
   at(29, 42, belonging('plant', { when: 'door' })),

@@ -104,7 +104,8 @@ const modes = {
       far < 80 ? Math.abs(airAt(w, it.x, it.y)) : 0,
     )
     // Thrown through the wind the box is out of their middle at once.
-    const hard = w.carried === box ? 1 : 4
+    const calm = it.land.state.smoke>w.time && box.x>it.land.left+108*size
+    const hard = w.carried !== box ? 4 : calm ? 0.28 : 1
     const before = it.blown
     it.blown = Math.max(0, Math.min(patience, it.blown + (air > windy ? hard : -2) * dt))
     it.gust = Math.sign(airAt(w, it.x, it.y)) * (it.blown / patience)

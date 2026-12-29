@@ -1,7 +1,7 @@
 import { at } from '../../kit/place.js'
 import { hole } from '../../kit/parts/squares/hole.js'
 import { square } from '../../kit/parts/squares/square.js'
-import { arch } from '../parts/arch.js'
+import { arch, trace } from '../parts/arch.js'
 
 // The stone lies as near to its place as it can get: right over it, on the wrong side of the ground. There it
 // trembles. It has to be carried through the pond, which turns it over.
@@ -24,7 +24,7 @@ function restless(w, it) {
 }
 
 export const keystone = [
-  at(40, 4, square({ art: 'underside-1', place: restless })),
+  at(40, 4, square({ art: 'underside-1', place: restless, touchedBy: { lens: trace } })),
   at(39, 10, hole({ art: 'underside-1', turned: true })),
   arch({ land, col: 36, row: 9, waits: 'home:underside-1', ground: opened }),
 ]

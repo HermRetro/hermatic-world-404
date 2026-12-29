@@ -228,6 +228,6 @@ export const upstairs = [
   at(92, 15, mouseHome),
   at(99, 15, sleeve),
   at(101, 9, pillow),
-  at(131, 12, satchel),
-  at(142, 16, inkwell),
+  at(132, 12, { ...satchel, reach:5, dx: 5 }),
+  at(127, 9, { ...inkwell, reach:5 }),
 ]

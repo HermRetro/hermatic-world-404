@@ -116,6 +116,9 @@ const cup = toy({
   does: (it, w) => void w.noise('porcelain', it.x, it.y - 4),
   paint(b, x, y, u, it, t) {
     // Half a knot of wood sticks out of the wall and holds it.
+    b.line(ink,x+3,y-2,x-10,y+14,5)
+    b.line(boards.body,x+3,y-2,x-10,y+14,3)
+    b.d(boards.body,x-10,y+9,3,7)
     b.d(ink, x - 9, y - 4, 18, 5)
     b.d(boards.body, x - 8, y - 3, 16, 3)
     b.d(boards.light, x - 8, y - 3, 16, 1)
@@ -169,7 +172,20 @@ const heap = decor({
   },
 })
 
+// Nell tucked her paper into the fork on the outside of the trunk.
+const fork = {
+  layer:-3,
+  paint(it,b) {
+    const {x,y}=it
+    b.line(ink,x-9,y-2,x+10,y+1,5)
+    b.line('#6d4a4a',x-9,y-2,x+10,y+1,3)
+    b.line('#a9785c',x-8,y-3,x+9,y,1)
+    b.line('#6d4a4a',x-6,y-1,x-10,y-7,2)
+  }
+}
+
 export const trunk = [
+  at(285,14,{kind:fork,w:22,h:8,dx:4,dy:-24,free:true}),
   at(283, 30, { kind: planks, w: 10, h: 56, dx: 7, dy: 10 }),
   at(291, 12, { id: 'cracks', kind, w: 40, h: 200, free: true }),
   at(288, 15, { kind: seat, w: 30, h: 28, dx: 4 }),

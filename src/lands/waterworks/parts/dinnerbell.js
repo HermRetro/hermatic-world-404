@@ -6,6 +6,7 @@ import { brass } from '../pieces/metal.js'
 const R = Math.round
 
 const kind = {
+  touchedBy:{ bobbin:true,key:true,fork:true },
   reach: 14,
   layer: -1,
   start: (it) => (it.rung = -9),
@@ -37,6 +38,18 @@ const kind = {
     d(brass.light, x - 10, top + 5, 21, 3)
     d(brass.rim, x - 10, top + 5, 21, 1)
     line(ink, x - 9, top + 18, x, top + 9, 3)
+    // Two knots on the pull. A call leaves the two local waterlines
+    // side by side, at the same spacing as the windows of the Throat.
+    if(age<8){
+      const { n,t }=it.land.kept
+      for(const [side,marks] of [[-1,t],[1,n]]) {
+        const at=x-12+side*3
+        d(ink,at-3,y-26,6,19)
+        d('#2b5c69',at-2,y-25,4,17)
+        d('#5fb7c6',at-2,y-9-marks*5,4,marks*5)
+        d('#ffcc87',at-2,y-10-marks*5,4,2)
+      }
+    }
     // The bell itself.
     const u = x + 5
     d(ink, u - 1, top + 8, 3, 4)

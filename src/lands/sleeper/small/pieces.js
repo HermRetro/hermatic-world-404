@@ -52,6 +52,7 @@ export const handshake = (col, floor, dx) =>
     dx,
     word: prompts.shake,
     layer: 1,
+    reach: 7,
     w: 18,
     h: 48,
     lasts: 1.5,

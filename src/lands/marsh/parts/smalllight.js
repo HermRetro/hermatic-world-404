@@ -208,7 +208,7 @@ function follows(it, w, dt) {
     move(it, x, next.y, dt, Math.min(quick, 90 + long * 1.2), next.y > it.y + 20 ? 105 : quick, false)
   }
   if (left > 560) return out(it, w)
-  const looks = sideOf(it, h) === h.dir && level(it, h) && !h.ride
+  const looks = sideOf(it, h) === h.dir && level(it, h) && !h.ride && !(it.answered > w.time)
   shy.looked = looks ? shy.looked + dt : 0
   if (shy.looked > 0.17) return out(it, w)
   const lamp = it.into && lampOf(it)
@@ -231,6 +231,14 @@ function lengthOf(trail, from) {
 const kind = {
   layer: 6,
   start,
+  hear(it,w,{name}) {
+    if(name!=='whistle' || it.shine<0.35 || it.sent) return
+    if(it.nature==='shy' && it.shy.mood!=='follow') return
+    // The hollow ones vanish in a breath. A real light answers with
+    // its reflection, even when it is following behind her.
+    it.answered=w.time+2.4
+    w.noise(it.nature==='liar'?'hush':'gleam-light',it.x,it.y)
+  },
   step(it, w, dt) {
     const { shy } = it
     if (it.sent) move(it, it.sent.x, it.sent.y, dt, it.sent.speed ?? 110)
@@ -241,6 +249,8 @@ const kind = {
     if (goal && shy.mood === 'home' && fiery(it, w)) goal = 0.3
     // In the lamp it shines through the glass, and the lamp does the rest.
     if (shy.mood === 'in' && w.kept(lampOf(it)) && w.time - (lampOf(it).lit ?? -9) > 1) goal = 0
+    if(shy.looked>0) goal=Math.max(0.2,1-shy.looked*5)
+    if(it.answered>w.time && it.nature==='liar')goal=0
     it.shine += clamp(goal - it.shine, -dt * 2.4, dt * 1.6)
   },
   light: (it) => (it.shine > 0.3 ? { x: it.x, y: it.y, radius: 44 * it.shine } : null),
@@ -248,6 +258,9 @@ const kind = {
     if (it.shine < 0.08) return
     const { x, y } = floats(it, w, t)
     drawn(b, x, y, it.shine, w.reduced ? 0 : t + it.way[0].x)
+    if (it.answered > w.time && it.nature!=='liar') {
+      for(const [dy,r] of [[-8,2],[0,6],[8,3]]) b.d('#dff2d2',x-r,y+dy,2*r+1,1)
+    }
     emit(b.ctx, x, y, 40, '#dff2d2', it.shine)
   },
 }

@@ -282,7 +282,7 @@ test('A dot at the very end is there for good, and there is an end to it', () =>
   assert.notEqual(full.w.target(full.h)?.label, 'Draw')
 })
 
-test('A large ball of paper throws her, and each of the eleven has something else on it', () => {
+test('The large balls throw her and all eleven drawings come out of the five folded bundles', () => {
   const game = begin(16, 52)
   const { h, run } = game
   game.onto(16, 53)
@@ -293,7 +293,18 @@ test('A large ball of paper throws her, and each of the eleven has something els
   })
   assert.ok(high < at(0, 54).y, 'up to ' + high)
   const balls = game.land.things.filter((it) => it.sheet?.text && it.r)
-  assert.equal(new Set(balls.map((it) => it.sheet.text)).size, 11)
+  assert.equal(balls.length, 5)
+  const opened = new Set()
+  for (const ball of balls) {
+    for (const page of ball.sheets) {
+      ball.kind.use(ball, game.w)
+      assert.equal(game.w.beside.text, page.text)
+      opened.add(page.text)
+    }
+    ball.kind.use(ball, game.w)
+    assert.equal(game.w.beside.text, ball.sheets[0].text)
+  }
+  assert.equal(opened.size, 11)
 })
 
 test('The paper dolls do what she does, and for whoever sits with them there is a place', () => {

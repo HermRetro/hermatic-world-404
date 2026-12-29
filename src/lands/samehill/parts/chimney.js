@@ -38,7 +38,11 @@ const pipe = still(20, 20, (b) => {
 const covers = (it, w) => {
   const h = w.hero
   const seated = h.sit > 0 && Math.abs(h.x - it.x) < 9 && h.y > it.y - high - 2 && h.y < it.y + 2
-  return seated || w.awake.some((one) => one.under === it && one !== w.carried)
+  return (
+    seated ||
+    w.gear.tools.pocket.weightOn(it) > 0 ||
+    w.awake.some((one) => one.under === it && one !== w.carried)
+  )
 }
 
 /** Everything that was held back comes out at once. */
@@ -69,6 +73,8 @@ function cough(it, w) {
 
 const kind = {
   always: true,
+  reach: 8,
+  touchedBy: { umbrella: true },
   layer: 0,
   start(it) {
     it.full = it.sent = 0

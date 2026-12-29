@@ -139,32 +139,7 @@ function sock(it, b, w) {
   if (!it.right[5]) b.line('#e8c79a', u + 12, y + 28, u + 15 + sway, y + 40, 1)
 }
 
-const kind = {
-  layer: -2,
-  reach: 16,
-  start(it, w) {
-    const { land } = it
-    // Somebody was in a hurry the last time, so one or two are not quite shut.
-    it.open = unpack(land.kept.drawers, cells).map((on, n) =>
-      land.kept.drawers ? !!on : it.ajar.includes(n),
-    )
-    it.out = it.open.map(Number)
-    it.right = upright.map((_, row) => rowRight(it, row))
-    it.aim = null
-    it.sigh = it.shaken = 0
-  },
-  // What lies on a drawer is nearer to her hand than the drawer, unless she bends down to it.
-  first(it, w) {
-    if (w.hero.low || it.aim === null) return 60
-    const below = it.aim + side
-    if (seedOn(it, w, it.aim) || (below < cells && seedOn(it, w, below))) return -60
-    // One on another drawer is not in the way.
-    return Object.keys(it.seeds).some((n) => it.open[n] && seedOn(it, w, Number(n))) ? 60 : 0
-  },
-  prompt: (it) => (it.aim === null ? null : it.open[it.aim] ? 'Shut' : 'Open'),
-  wants: () => null,
-  use(it, w) {
-    const n = it.aim
+function pull(it,w,n) {
     const { land } = it
     it.open[n] = !it.open[n]
     land.kept.drawers = pack(it.open.map(Number))
@@ -188,7 +163,48 @@ const kind = {
     }
     if (it.right.every(Boolean) && done(w, it)) it.sigh = 2.4
     return 'operate'
+  }
+
+// One drawer above her hands. A tug here makes the next foothold
+// while she is still standing on the one below it.
+const higher=(it)=>it.aim===null || it.aim<side ? null : it.aim-side
+
+const kind = {
+  toolPoint(it) {
+    const n=higher(it)
+    if(n===null) return null
+    const [x,y]=cornerOf(it,n)
+    return {x:x+8,y:y+8}
   },
+  touchedBy:{bobbin(it,w){
+    const n=higher(it)
+    if(n===null)return 'locked'
+    return pull(it,w,n)
+  }},
+  layer: -2,
+  reach: 16,
+  start(it, w) {
+    const { land } = it
+    // Somebody was in a hurry the last time, so one or two are not quite shut.
+    it.open = unpack(land.kept.drawers, cells).map((on, n) =>
+      land.kept.drawers ? !!on : it.ajar.includes(n),
+    )
+    it.out = it.open.map(Number)
+    it.right = upright.map((_, row) => rowRight(it, row))
+    it.aim = null
+    it.sigh = it.shaken = 0
+  },
+  // What lies on a drawer is nearer to her hand than the drawer, unless she bends down to it.
+  first(it, w) {
+    if (w.hero.low || it.aim === null) return 60
+    const below = it.aim + side
+    if (seedOn(it, w, it.aim) || (below < cells && seedOn(it, w, below))) return -60
+    // One on another drawer is not in the way.
+    return Object.keys(it.seeds).some((n) => it.open[n] && seedOn(it, w, Number(n))) ? 60 : 0
+  },
+  prompt: (it) => (it.aim === null ? null : it.open[it.aim] ? 'Shut' : 'Open'),
+  wants: () => null,
+  use: (it,w)=>pull(it,w,it.aim),
   step(it, w, dt) {
     it.aim = aimed(it, w.hero)
     if (it.aim !== null) {

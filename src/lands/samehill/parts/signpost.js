@@ -77,6 +77,16 @@ export const pointsTo = (it) => {
 const kind = {
   layer: -3,
   reach: 12,
+  sign: { rise: 103 },
+  touchedBy: {
+    bobbin: true,
+    umbrella: true,
+    flag(it, w) {
+      it.call = w.time
+      w.call('crow', it.x, it.y - arm.up, it, 300)
+    },
+  },
+  acceptsTool: (it, w, tool) => tool !== 'flag' || it.hill === 5,
   start(it) {
     it.since = 9
     it.beside = false
@@ -101,6 +111,18 @@ const kind = {
     stake(b.ctx, x, y)
     const to = pointsTo(it)
     const top = y - arm.up
+    // Mirrors change the post, not which way the birds fly home.
+    if (it.hill === 5 && w.time - it.call < 3) {
+      const u = w.reduced ? 0.48 : (w.time - it.call) / 3
+      for (let n = 0; n < 3; n++) {
+        const p = R(x + u * 152 - 18 * n)
+        const q = R(top - 34 - 22 * u + n * 6)
+        const v = !w.reduced && (R(u * 20) + n) % 2 ? 2 : -3
+        b.line(ink, p - 4, q + v, p, q, 2)
+        b.line(ink, p, q, p + 5, q + v, 2)
+        b.d('#ffcc87', p + 2, q, 2, 1)
+      }
+    }
     if (!to) {
       pointer(b, x, top, 1)
       pointer(b, x, top, -1)

@@ -12,6 +12,7 @@ export const upper = [
     15,
     trifle({
       id: 'kettle',
+      dx: 10, reach: 5,
       word: 'Lift lid',
       draw: small.kettle,
       sound: 'kettle',
@@ -22,7 +23,7 @@ export const upper = [
   at(
     41,
     13,
-    trifle({ id: 'boot', word: 'Shake', draw: small.boot, sound: 'mouse', lasts: 2.4, rests: 1.4 }),
+    trifle({ id: 'boot', reach:5, word: 'Shake', draw: small.boot, sound: 'mouse', lasts: 2.4, rests: 1.4 }),
   ),
   // The Lamp Room. All forty take it from each other.
   at(
@@ -30,8 +31,9 @@ export const upper = [
     13,
     trifle({
       id: 'forty',
+      dx:-6, reach:4,
       word: 'Flick',
-      w: 40,
+      w: 16,
       h: 40,
       sound: 'glass',
       calls: 'chain',
@@ -44,6 +46,7 @@ export const upper = [
     13,
     trifle({
       id: 'pencil',
+      reach: 2, w:8,
       word: 'Rattle',
       draw: small.pencils,
       h: 12,
@@ -70,13 +73,14 @@ export const upper = [
     }),
   ),
   at(
-    56,
+    55,
     13,
     trifle({
       id: 'handles',
+      dx: -5, reach: 4,
       word: 'Run along',
       draw: small.handles,
-      w: 40,
+      w: 18,
       sound: 'wood',
       layer: -3,
       lasts: 1.6,

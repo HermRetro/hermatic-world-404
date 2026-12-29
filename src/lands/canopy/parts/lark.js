@@ -98,6 +98,7 @@ const lark = {
     it.beat = -1
   },
   step(it, w, dt) {
+    it.key ??= it.land.things.find((one) => one.name === 'lark-key')
     it.clock += dt
     it.glow += ((singing(it) ? 1 : 0) - it.glow) * Math.min(1, dt * 1.2)
     if (it.t < 0) return
@@ -130,6 +131,15 @@ const lark = {
     // While it sings it stands on its toes.
     const tall = calls ? 1 : 0
     drawn[calls || (singing(it) && w.reduced) ? 1 : 0](b.ctx, x + 5, y + 1)
+    // Each ratchet click lights a brass feather.
+    const wound = Math.floor((it.key?.wound ?? 0) * 3)
+    for (let i = 0; i < 3; i++) {
+      const u = x + 14 + 4 * i
+      const v = y - 17 + 6 * i
+      b.d(ink, u - 1, v - 1, 6, 5)
+      b.d(i < wound ? brass.light : tin.deep, u, v, 4, 3)
+      b.d(i < wound ? cream : tin.mid, u, v, 2, 1)
+    }
     if (tall) b.d(tin.light, x - 14, y - 48, 7, 1)
     const up = singing(it) ? (w.reduced ? 0.6 : 0.55 + 0.45 * S(it.t * 16)) : 0
     sheet(b, x + 2, y - 31, up)

@@ -1,15 +1,19 @@
 # Where things are
 
-The page, the desktop player and the editor all run the same game. Nothing in `src/` outside `src/page/`, `src/opening/` and `src/main.js` knows about buttons, dialogs or the address bar.
+The desktop browser and native player share the exploration game. The editor and tools for the earlier road use separate development entries. Keep browser input and dialogs in `src/page/` and the opening in `src/opening/`.
 
 ```
-404.html               the missing page: what it says without scripts, the buttons, the journal
+404.html               the missing page, desktop game canvas, controls and map
 AGENTS.md              rules for whoever changes something here; AGENT-TOOLS.md, the adapter for agents
 src/
-  main.js              starts the opening, then fetches the game behind it
-  native.mjs           the same for the desktop player
+  main.js              leaves phones on the missing page and starts the desktop opening
+  native.mjs           exploration in the native desktop player
+  explore/             desktop exploration, terrain, movement, crossings and the map
+    scenery/           the layered world, original land art and animated backgrounds
   opening/             the world being made while the game downloads, up to its first picture
-  page/                the running page: loop, keyboard and touch, journal, maps, shelf, reader, styles
+  page/explore.js      desktop game loop, keyboard, map and pause dialog
+  road-entry.js        the earlier game in editor/road.html.txt
+  road-native.mjs      earlier native journal and simulation fixture
   native/              display, keys and layers of the desktop player
   game/                one game: rules of a step, saves and how they are joined, what counts as complete
     notes.js           what a field note holds and how two copies of the journal are joined
@@ -127,7 +131,7 @@ tools/                 builds, exports and checks
   lands/               pictures, checks and plans of lands; agreed.mjs is what they promised each other
     faults/            what check.mjs looks for, one file for each kind of fault
   play/                the finished page held open, for somebody who plays it by hand
-tests/                 the same folders as src/: character/, frontier/, game/, interiors/, nature/, page/, scene/, trails/
+tests/                 exploration in explore/ and the same folders as src/: character/, frontier/, game/, interiors/, nature/, page/, scene/, trails/
   helpers/             land.mjs opens a land, lane.mjs a bare one to measure her in, room.mjs an empty room for the
                        tools, site.mjs the built page
   lands/               lands and their tools; kit/ the kit; benches/ small lands only for tests, see below

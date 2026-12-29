@@ -388,13 +388,13 @@ test('Whoever knocks at a pale mark in the white is heard inside, and it is knoc
 test('What the painters left behind answers, each at its own place', () => {
   const places = {
     gilded: [180, 56],
-    pots: [190.6, 57],
+    pots: [194, 57],
     swept: [187.4, 57],
     coat: [172, 57],
     'lunch-tin': [194, 48],
     'crate-star': [4, 57],
     stitches: [18, 56],
-    sand: [7, 40],
+    sand: [23, 53],
   }
   for (const [id, [col, row]] of Object.entries(places)) {
     const world = stand(col, row)

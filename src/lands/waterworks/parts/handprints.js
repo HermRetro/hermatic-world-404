@@ -24,6 +24,7 @@ function hand(b, x, y, size, fingers, tone, wide = 1) {
 }
 
 const kind = {
+  touchedBy:{bobbin:true,key:true},
   layer: -3,
   reach: 10,
   sign: { rise: 72 },
@@ -36,7 +37,8 @@ const kind = {
     it.today = null
   },
   prompt: (it, w) => (w.time - it.at > 1 ? 'Knock' : null),
-  use(it, w, h) {
+  use(it, w, h,tool) {
+    if(tool) h=it
     it.at = w.time
     it.hit = [h.x, h.y - 22]
     w.call('knock', h.x, h.y - 20, it, 400, { sound: 'glass-tap' })

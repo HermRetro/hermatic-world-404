@@ -252,7 +252,9 @@ export function head(b, x, y, side, { down = false, lid = 'calm', look = [0, 0] 
   skull(b.ctx, u, v, lids[lid] + (down ? 4 : 0), side < 0)
   if (lid === 'shut') return
   const px = u + side * R(5 + 3 * look[0])
-  const py = v - 1 + R(3 * look[1]) + (lid === 'calm' ? 1 : 0)
+  // A half-closed eye leaves less space to look up. Keep the pupil below
+  // the eyelid even if the visitor jumps above the bird's head.
+  const py = v + (lid === 'calm' ? Math.max(0, R(2 * look[1])) : -1 + R(2 * look[1]))
   b.d(ink, px - 2, py - 2, 4, lid === 'calm' ? 4 : 5)
   b.d('#fff3bb', px - 1, py - 1, 1, 1)
 }

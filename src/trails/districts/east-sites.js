@@ -1,3 +1,5 @@
+import { gate } from '../court.js'
+
 // The buried watercourse drops from the belfry ridge to the cave mouth.
 // The wheel used to be a stand-alone action. Its old save key is retired.
 export const sites = [
@@ -16,7 +18,7 @@ export const sites = [
     kind: 'gather',
     label: 'Free chain',
     requires: 'race-spring',
-    hint: 'Prime the spring uphill.',
+    hint: 'The pipe is dry uphill.',
     notice: 'The float lifts a loose chain.',
     after: 'The winch lies east of here.',
   },
@@ -27,13 +29,13 @@ export const sites = [
     kind: 'repair',
     label: 'Load weight',
     requires: 'race-chain',
-    hint: 'Find the chain west of here.',
+    hint: 'A loose chain rattles west.',
     notice: 'The stone weight takes hold.',
     after: 'A cable runs past the crypt.',
   },
   {
     id: 'race-gate',
-    x: 3508,
+    x: gate.x,
     rise: 70,
     kind: 'repair',
     label: 'Lift gate',
@@ -49,7 +51,7 @@ export const sites = [
     kind: 'repair',
     label: 'Free wheel',
     requires: 'race-gate',
-    hint: 'Raise the gate above the fire.',
+    hint: 'A gate rattles over the fire.',
     notice: 'Water spills into dry beds.',
     after: 'A lotus on every terrace.',
   },

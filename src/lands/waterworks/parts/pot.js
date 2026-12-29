@@ -83,6 +83,13 @@ const look = {
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
     vat(b.ctx, x, y)
+    // Two loose pins lie apart on the glass when the plug reaches an empty pot.
+    if (it.here < 0.05 && w.gear.tools.cable.holds(it)) {
+      for (const side of [-1,1]) {
+        b.d('#ffcc87', x+(side < 0 ? -12:4), y-22,9,2)
+        b.d('#fff3bb', x+side*4-1,y-23,3,4)
+      }
+    }
     if (it.here > 0.05) {
       const glow = it.charge === 'power' ? 0.65 + 0.35 * (w.reduced ? 1 : Math.sin(w.time * 1.7)) : 0
       eel(b, x - 1, y - 21, it.turn, it.rest, glow)
@@ -112,6 +119,18 @@ const isIn = (it) => it.land.kept.eel === it.of
 
 const kind = {
   ...jack,
+  touchedBy: { ...jack.touchedBy,
+    // The fork can settle it at a distance. A loud sound still wakes it.
+    fork(it,w) {
+      it.hums=w.time+2
+      return 'operate'
+    },
+    bobbin(it,w) {
+      w.call('knock',it.x,it.y-20,it,120)
+      return 'operate'
+    },
+  },
+  acceptsTool: (it,w,tool) => tool === 'cable' || isIn(it),
   always: true,
   layer: -2,
   start(it, w) {
@@ -143,7 +162,10 @@ const kind = {
   },
   hear(it, w, call) {
     if (!waking.has(call.name) || !isIn(it)) return
-    if (Math.hypot(call.x - it.x, call.y - it.y) < loud) wake(it, w)
+    if (Math.hypot(call.x - it.x, call.y - it.y) < loud) {
+      it.hums=0
+      wake(it,w)
+    }
   },
   step(it, w, dt) {
     jack.step(it, w, dt)
@@ -161,7 +183,7 @@ const kind = {
     it.stirred = Math.max(0, it.stirred - dt)
     const beside = Math.abs(h.x - it.x) < near && Math.abs(h.y - it.y) < 40
     if (inside && !kept.asleep) {
-      it.calm = beside && h.sit > 0.05 ? it.calm + dt : Math.max(0, it.calm - 2 * dt)
+      it.calm = (beside && h.sit > 0.05) || it.hums>w.time ? it.calm + dt : Math.max(0, it.calm - 2 * dt)
       if (it.calm >= lulls) {
         kept.asleep = true
         it.calm = 0

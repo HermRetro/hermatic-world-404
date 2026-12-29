@@ -211,13 +211,13 @@ test('The fossil that is no fern turns to what she has not found yet', () => {
   assert.ok(Math.abs(next.thing('arrow').angle - chute) > 0.5)
 })
 
-test('Behind the star door lie the stars, and seven tins that each look at another place', () => {
+test('Behind the star door lie the stars, and a sliding tin that looks at seven places', () => {
   const world = stand(59, 16)
   const { w, run } = world
   walk(world, 61.6)
   run('use')
   assert.ok(w.found.has('sky:stars'), at(world.h))
-  // Each of the tins shows her another place, and then gives her back.
+  // Each stop along the rail shows her another place, and then gives her back.
   walk(world, 59)
   run('use')
   assert.equal(world.thing('telescopes').turns, 1)

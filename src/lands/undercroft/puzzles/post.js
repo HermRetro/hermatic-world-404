@@ -17,5 +17,5 @@ export const post = [
   at(96, 35, uprightCase({ dx: -4 })),
   at(104, 35, mailKettle()),
   at(104, 31, postcardBoard({ dx: 10, dy: -2 })),
-  at(88, 35, slot({ dx: 6 })),
+  at(87, 35, slot({ dx: 8 })),
 ]

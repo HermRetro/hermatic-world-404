@@ -27,7 +27,7 @@ const pipe = still(wide, high, ({ d, disk }, w, h) => {
 
 const kind = {
   layer: -2,
-  reach: 26,
+  reach: 5,
   start(it) {
     it.knocks = it.owed = it.shaken = 0
     it.wait = 0

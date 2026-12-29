@@ -10,16 +10,21 @@ const give = 9
 const throwing = Math.sqrt(2 * defaultMovement.gravity * (rows * 16 + 6))
 
 function wheeze(it, w, body, part) {
-  body.vy = -throwing * part
+  if (body) body.vy = -throwing * part
   it.flat = 1
   // Whoever plays all seven of them is heard by the whole train (`parts/scale.js`).
-  if (body === w.hero) it.land.state.wheeze = { note: it.note, x: it.x, y: it.y }
+  if (!body || body === w.hero) it.land.state.wheeze = { note: it.note, x: it.x, y: it.y }
   w.play(it, it.note % 5, { name: 'bellows', sound: 'puff', up: 40 })
   w.puff({ x: it.x, y: it.y - high, wide: 26, vy: -20, count: 5, colors: ['#7a4260', '#c57351'] })
 }
 
 const kind = {
   layer: 1,
+  // Her boots squeeze the folds from above. An open umbrella can
+  // play the same leather through the mouth underneath.
+  touchedBy: {umbrella:(it,w)=>wheeze(it,w,null,0)},
+  acceptsTool: (it,w)=>w.meets(it) && w.hero.y>it.y && it.flat<0.25,
+  toolPoint:it=>({x:it.x,y:it.y-1}),
   start(it) {
     it.flat = 0
     it.held = 0
@@ -64,6 +69,11 @@ const kind = {
       d('#c57351', x, top, 7, 2)
       d('#ffcc87', x + 1, top, 4, 1)
     }
+    // A single lip points down the train. Seven studs carry a successful
+    // passage from one concertina to the next.
+    d(ink,left+15,foot-6,34,6)
+    for(let n=0;n<7;n++)
+      d(n<(it.land.state.scale?.got??0)||w.on(it.land,'scale')?'#fee3a6':'#904557', left+43-4*n,foot-4,2,2)
     for (const x of [left, left + 60]) {
       d(ink, x, top - 2, 4, foot - top + 2)
       d('#ed965b', x + 1, top - 1, 1, foot - top)
@@ -81,4 +91,5 @@ export const bellows = ({ note, ...more }) => ({
   dx: 8,
   free: true,
   ...more,
+  only:more.when,
 })

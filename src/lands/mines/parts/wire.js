@@ -20,6 +20,7 @@ const kind = {
   first: (it, w) => (w.gear.tools.cable.offer(it, w.hero) === 'Join' ? 30 : 0),
   hear(it, w, call) {
     if (!call.voice || !call.by?.voice || Math.abs(call.by.x - it.x) > mouth) return
+    it.land.state.plucked = w.time
     const far = w.gear.tools.cable.far(it)
     if (!far) return
     const to = it.land.things.find((one) => one.name === far.beside)
@@ -36,8 +37,9 @@ export const horn = (options) => ({ ...jack, kind, ...options })
 // Staples in the wall from horn to horn: two of them still hold an end of the old wire.
 const staples = {
   layer: -5,
-  paint(it, b) {
+  paint(it, b, w) {
     const y = R(it.y)
+    const past = w.time - (it.land.state.plucked ?? -9)
     for (let n = 0; n <= it.many; n++) {
       const x = R(it.x + n * it.apart)
       const sag = R(3 * Math.sin((n / it.many) * Math.PI))
@@ -45,6 +47,8 @@ const staples = {
       b.d(iron.light, x - 2, y + sag, 5, 1)
       b.d(iron.face, x - 2, y + sag, 1, 3)
       b.d(iron.face, x + 2, y + sag, 1, 3)
+      if (past < 1.3 && (n === 0 || n === it.many))
+        b.d(cream,x-2, y+sag, 5,2)
       if (n !== 0 && n !== it.many) continue
       const way = n ? -1 : 1
       for (let k = 0; k < 7; k++) b.d('#a85c50', x + way * k, y + sag + 1 + R(k * k * 0.16), 1, 1)

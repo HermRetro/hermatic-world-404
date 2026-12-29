@@ -252,6 +252,7 @@ export function drum({ map, corner, keeps, follow, ladder = false, feet = [], ..
 
 // A cord with a brass bell-pull. Its square is where the hand takes it.
 const cordKind = {
+  touchedBy:{ bobbin:true, key:true },
   layer: 2,
   reach: 12,
   start(it, w) {

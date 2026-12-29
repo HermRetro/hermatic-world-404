@@ -53,6 +53,26 @@ export const turtleAt = (w, land, y) =>
       Math.abs(one.y - y) < reach,
   )
 
+export function hitch(it, w) {
+  it.tied = true
+  it.wait = 0
+  it.called = false
+  w.noise('thread', it.x, it.y)
+  w.call('snap', it.x, it.y, it, 120)
+  return 'operate'
+}
+
+// A whistle at the surface calls it back. It comes level, as it went out,
+// so she still has to choose which height to launch it from.
+function answer(it, w, h) {
+  it.called = true
+  it.to = 0
+  it.dir = Math.sign(h.x - it.x) || it.dir
+  it.wait = w.time
+  it.climbed = 0
+  return 'operate'
+}
+
 function manage(it, w) {
   const h = w.hero
   // Whoever stands at the line with the thread in her hand is worth a look.
@@ -104,7 +124,13 @@ function tow(it, w, dt) {
 
 function paddle(it, w, dt) {
   if (it.tied) return tow(it, w, dt)
+  if (it.called && Math.abs(it.x - w.hero.x) < 16) {
+    it.called = false
+    it.wait = w.time + glancing
+    it.to = w.hero.dir
+  }
   if (manage(it, w)) {
+    it.called = false
     // It comes close and waits there. If the line goes on over it, that is all right with it as well.
     it.dir = -1
     if (it.x > it.land.state.line + 24) swim(w, it, -pace, 0, dt)
@@ -121,6 +147,7 @@ function paddle(it, w, dt) {
   const river = w.awake.find((one) => one.kind.strong?.(one, w, it.x, middleOf(it)))
   if (onward(it, w, river ? pace - 16 * it.dir : pace, dt)) return
   // It thinks about what is in its way, and turns round.
+  it.called = false
   it.to = -it.dir
   it.climbed = 0
   it.wait = w.time + pondering
@@ -164,7 +191,7 @@ const turtle = {
     it.level = levelOf(it, w)
     it.to = it.dir || 1
     it.dir = -it.to
-    it.tied = false
+    it.tied = it.called = false
     it.strain = it.climbed = 0
   },
   swim: paddle,
@@ -180,6 +207,10 @@ const turtle = {
       }
     }
     drawFish(b.ctx, 'turtle', x, y + 3, it.dir ?? 1, frame)
+    if (it.called || it.tied) {
+      b.d(ink, x - 3, y - 10, 6, 4)
+      b.d('#ffcc87', x - 2, y - 9, 4, 2)
+    }
   },
 }
 
@@ -198,6 +229,18 @@ export function stool(options) {
   made.kind = {
     ...plain,
     tows: true,
+    touchedBy: {
+      ...plain.touchedBy,
+      flag: answer,
+      bobbin: (it, w, h, tool) => it.fish ? hitch(it, w) : plain.touchedBy.bobbin(it, w, h, tool),
+    },
+    acceptsTool(it, w, tool) {
+      if (!it.fish) return tool !== 'flag' && plain.acceptsTool(it, w)
+      if (it.tied || w.on(it.land, 'night')) return false
+      if (tool === 'flag') return true
+      return tool === 'bobbin' && Math.abs(w.hero.x - it.land.state.line) < 2 * size &&
+        turtleAt(w, it.land, w.hero.y) === it
+    },
     prompt: (it, w) =>
       it.fish
         ? w.hero.swimming && !w.carried && upon(it, w.hero)

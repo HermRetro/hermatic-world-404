@@ -83,7 +83,7 @@ export function drawStranger(
       l([...shoulder, neck[0] + 6, -9, neck[0] + 9, -3])
       l([...shoulder, neck[0] + 2, -8, neck[0] + 5, -2])
     } else {
-      const at = [u + 5 * lifts, v - 9 - 9 * lifts]
+      const at = [u + 5 * lifts, v - 10 - 10 * lifts]
       l(
         lifts > 0.05
           ? [...shoulder, u + 9, neck[1] - 4, ...at]

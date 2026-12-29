@@ -1,4 +1,5 @@
 import { cream, ink, peach } from '../../../art/brush.js'
+import { topAt } from './ice.js'
 import { prompts } from '../../words.js'
 
 // A suitcase that walks. It is always one carriage ahead of whoever comes from the tail, and trots off to the
@@ -11,16 +12,35 @@ const trot = 170
 const R = Math.round
 // Over the buffers it jumps.
 const gaps = [
+  [150, 154],
   [158, 162],
   [198, 202],
-  [238, 240],
 ]
 const colOf = (land, x) => (x - land.left) / size
 const xOf = (land, col) => land.left + col * size
 
+const crossing = (it,col) => gaps.find(([from,to]) =>
+  col>from-1 && col<to+1 && (from!==150 || it.flap?.open))
+
+function blocked(it,w) {
+  const x=it.x+18
+  return w.plane.filled(x,it.y-30,it.y-1) || w.boxes.some(box=>!box.ledge &&
+    box.top<it.y && box.bottom>it.y-27 && x>=box.left && x<box.right)
+}
+
 const kind = {
   always: true,
   layer: 1,
+  // It waits for a guard. She still needs to meet it face to face.
+  acceptsTool:it=>it.spot!==null && !it.open && !crossing(it,colOf(it.land,it.x)),
+  touchedBy:{
+    flag(it,w) {
+      it.wait=w.time+4
+      it.state='stands'
+      it.eye=-1
+      w.noise('steps',it.x,it.y)
+    },
+  },
   reach: 15,
   start(it, w) {
     it.open = !!w.on(it.land, it.sets)
@@ -32,6 +52,8 @@ const kind = {
   },
   step(it, w, dt) {
     it.t += dt
+    it.flap??=it.land.things.find(one=>one.name==='flap')
+    it.y=topAt(it.land,it.x)
     if (it.open) return
     const h = w.hero
     const { land } = it
@@ -67,7 +89,7 @@ const kind = {
     if (it.spot === null) return
     const { d } = b
     const col = colOf(it.land, it.x)
-    const gap = gaps.find(([from, to]) => col > from - 1 && col < to + 1)
+    const gap = crossing(it,col)
     const leap = gap ? Math.sin((Math.PI * (col - gap[0] + 1)) / (gap[1] - gap[0] + 2)) : 0
     const [x, y] = [R(it.x), R(it.y - 16 * leap)]
     const runs = it.state === 'runs' && !w.reduced
@@ -100,6 +122,10 @@ const kind = {
     }
     d(ink, x - 5, top - 4, 10, 5)
     d('#c58a5f', x - 4, top - 3, 8, 1)
+    if (w.time<it.wait) {
+      d(ink,x-8,top-5,16,6)
+      for(let i=0;i<4;i++) d(cream,x-7+4*i,top-4+(i%2)*2,3,2)
+    }
     // Two clasps, and they look.
     const wink = it.state === 'stands' && w.time % 4.2 < 0.16
     for (const u of [-9, 6]) {
@@ -121,7 +147,7 @@ const tasks = {
       it.state = 'sits'
       w.call('thud', it.x, it.y, it, 60)
       w.noise('sigh', it.x, it.y - 10, { soft: true })
-    } else if (dx < 0 && Math.abs(dx) < 120) {
+    } else if (dx < 0 && Math.abs(dx) < 120 && !(w.time < it.wait) && !blocked(it,w)) {
       it.state = 'runs'
       it.dir = 1
       w.noise('creak', it.x, it.y - 10, { soft: true })
@@ -133,6 +159,12 @@ const tasks = {
   },
   runs(it, w, dt) {
     const { land } = it
+    if(blocked(it,w)) {
+      it.state='stands'
+      it.eye=-1
+      w.noise('creak',it.x,it.y)
+      return
+    }
     const before = Math.floor(it.walked / 16)
     it.x += trot * dt
     it.walked += trot * dt

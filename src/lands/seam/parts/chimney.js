@@ -26,6 +26,7 @@ function take(it, w, load) {
 function spit(it, w, load) {
   load.gone = false
   hand(w, load, it.x, it.y - it.h)
+  load.loose = 0
   load.vy = -150
   load.vx = 60
   w.noise('bubble', it.x, it.y - 16, { size: 2 })
@@ -47,6 +48,12 @@ const kind = {
   always: true,
   layer: 1,
   reach: 22,
+  // Lower a stone by its string across open water. From below, the lip
+  // of the chimney and the roof shut out the hook.
+  toolPoint: (it) => ({ x: it.x, y: it.y - it.h - 1 }),
+  acceptsTool: (it, w) => !it.has && w.carried && wanted(w.carried) &&
+    w.hero.y - 19 <= it.y - it.h && isWet(w, it.x, it.y - 4),
+  touchedBy: { bobbin: (it, w) => kind.use(it, w) },
   sign: { x: 0, y: -14 },
   start(it) {
     it.has = null
@@ -68,7 +75,7 @@ const kind = {
       (one) =>
         wanted(one) &&
         one !== w.carried &&
-        one.loose > 0.4 &&
+        one.loose > 0.4 && one.vy >= 0 &&
         Math.abs(one.x - it.x) < 7 &&
         Math.abs(one.y - it.y + it.h) < 2,
     )

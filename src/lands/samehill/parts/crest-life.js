@@ -7,6 +7,7 @@ import { grass, wood } from '../look/colours.js'
 import { birds, scatter } from './birds.js'
 import { thing } from './find.js'
 import { swung, touchable } from './touchable.js'
+import { boughs } from './tree.js'
 import { hornFlower } from './horn-flower.js'
 
 // What lives on the crest and in the crown over it, and what answers there.
@@ -24,6 +25,7 @@ const knocked = {
   h: 34,
   kind: touchable({
     word: 'knock',
+    touchedBy: { fork: true, umbrella: true },
     rest: falls,
     layer: 3,
     reach: 2,
@@ -38,6 +40,7 @@ const knocked = {
     },
     paint(it, b, w) {
       const age = w.time - it.since
+      if (it.times && age < 5 && it.land.kept.hill === 3) treeRings(it, b, w, age)
       if (age > falls + 6 || !it.times) return
       const small = it.land.state.tree === 'now'
       const u = w.reduced ? 1 : Math.min(1, age / falls)
@@ -50,6 +53,23 @@ const knocked = {
       b.d(grass[4], x, y - 2, 2, 1)
     },
   }),
+}
+
+// The third hill can be warm already. A knock sends a run of
+// little seeds up the bark even when no snow is left for footprints.
+function treeRings(it, b, w, age) {
+  for (const [n, [row, left, right]] of boughs.entries()) {
+    const since = age - (w.reduced ? 0 : n * 0.63)
+    if (since < 0 || since > 1.6) continue
+    const way = n % 2 ? 1 : -1
+    const u = w.reduced ? 0.8 : Math.min(1, since * 1.8)
+    const x = R(it.x + u * size * (way > 0 ? right - 134 : left - 133))
+    const y = it.land.top + row * size - 5
+    for (let i = 0; i < 3; i++) {
+      const rise = w.reduced ? 0 : R(7 * Math.max(0, since - 0.6) * (1 + i * 0.4))
+      b.d(i ? '#dfb77e' : '#fff3bb', x - way * i * 4, y - rise - (i % 2) * 2, 3, 2)
+    }
+  }
 }
 
 // ---- in the crown
@@ -139,7 +159,32 @@ const other = { page: 'turned', era: 'now', free: true }
 export const crestLife = [
   hornFlower,
   at(134, 19, knocked),
-  at(146, 19, moths({ id: 'moths', count: 7, keen: 260, dy: -50, era: 'now', when: (w) => lampLit(w) })),
+  at(
+    146,
+    19,
+    moths({
+      id: 'moths',
+      count: 3,
+      keen: 210,
+      dy: -50,
+      era: 'now',
+      page: ['now', 'tall'],
+      when: lampLit,
+    }),
+  ),
+  at(
+    134,
+    19,
+    moths({
+      id: 'moths-turned',
+      count: 3,
+      keen: 210,
+      dy: -50,
+      era: 'now',
+      page: 'turned',
+      when: lampLit,
+    }),
+  ),
   at(137, 7, { ...clump('clump', 'crown-birds'), ...tall }),
   at(133, 7, { ...finches('crown-birds', [134, 134.8, 135.5]), ...tall }),
   at(143, 7, { ...clump('clump-turned', 'crown-birds-turned'), ...other }),

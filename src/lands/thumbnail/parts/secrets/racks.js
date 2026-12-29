@@ -28,24 +28,26 @@ const bottle = (d, x, y, high, [dark, light]) => {
   d(light, x + 1, y - high + 2, 1, high - 5)
   d(light, x + 2, y - high - 3, 1, 2)
 }
-const drawing = (height, n) =>
-  dotted(wide, tall, ({ d }) => {
-    for (const x of [0, wide - 5]) {
-      d(ink, x, 0, 5, tall)
-      d(wood[1], x + 1, 1, 3, tall - 1)
-      d(wood[2], x + 1, 1, 1, tall - 1)
-    }
-    for (const [row, y] of [15, 30, 45].entries()) {
-      d(ink, 0, y - 1, wide, 3)
-      d(wood[2], 1, y - 1, wide - 2, 1)
-      for (const k of [0, 1])
-        if ((row * 2 + k + n) % 5 !== 4)
-          bottle(d, 5 + k * 8, y - 1, 7 + ((row + k + n) % 3) * 1, glass[(n + row + k) % 5])
-    }
-    // The dot is as high as the note.
-    d(ink, wide - 5, tall - 6 - height * 8, 5, 5)
-    d(peach, wide - 4, tall - 5 - height * 8, 3, 3)
-  })
+const drawing = (n) =>
+  dotted(
+    wide,
+    tall,
+    ({ d }) => {
+      for (const x of [0, wide - 5]) {
+        d(ink, x, 0, 5, tall)
+        d(wood[1], x + 1, 1, 3, tall - 1)
+        d(wood[2], x + 1, 1, 1, tall - 1)
+      }
+      for (const [row, y] of [15, 30, 45].entries()) {
+        d(ink, 0, y - 1, wide, 3)
+        d(wood[2], 1, y - 1, wide - 2, 1)
+        for (const k of [0, 1])
+          if ((row * 2 + k + n) % 5 !== 4)
+            bottle(d, 5 + k * 8, y - 1, 7 + ((row + k + n) % 3) * 1, glass[(n + row + k) % 5])
+      }
+    },
+    3,
+  )
 const drawings = new Map()
 
 const sung = (it, w) => w.on(it.land, 'bottles')
@@ -53,7 +55,9 @@ const all = (it) => it.land.things.filter((one) => one.kind === kind)
 
 const kind = {
   layer: -2,
-  reach: 12,
+  reach: 10,
+  touchedBy: { fork: true, bobbin: true },
+  toolPoint: (it) => ({ x: it.x, y: it.y - 20 }),
   start(it, w) {
     it.struck = -9
     if (it.loose && w.on(it.land, 'rack')) it.x = it.homeX + slides
@@ -88,20 +92,32 @@ const kind = {
   hum: (it, w) => (sung(it, w) ? { name: 'glass-note', loud: 0.6 } : null),
   paint(it, b, w) {
     const { height, n } = it
-    if (!drawings.has(n)) drawings.set(n, drawing(height, n))
+    if (!drawings.has(n)) drawings.set(n, drawing(n))
     const age = w.time - it.struck
     const shake = w.reduced || age > 0.5 ? 0 : R(1.4 * Math.sin(age * 34) * (1 - age * 2))
     const x = R(it.x) + shake
     const y = R(it.y)
     // Something orange looks out behind the loose one.
-    if (it.loose && !w.on(it.land, 'rack') && clear(w, it)) {
+    if (it.loose && !w.on(it.land, 'rack')) {
       b.d('#ee9b68', x + 13, y - 20, 4, 6)
       b.d(peach, x + 13, y - 20, 4, 1)
     }
     drawings.get(n)(b.ctx, x, y, clear(w, it))
     const glow = Math.max(0, 1 - age / 1.4)
     if (glow || sung(it, w)) emit(b.ctx, x, y - 24, 34, 0x8fe0e8, 0.25 + glow * 0.6)
-    if (sung(it, w)) b.d(cream, x + wide / 2 - 4, y - 5 - height * 8, 3, 3)
+    // The brass stud survives the dark. It stays lit for as long
+    // as the bottles remember the right order.
+    const held = sung(it, w) || it.land.state.knocked?.includes(height)
+    const stud = x + wide / 2 - 5
+    const level = y - 5 - height * 8
+    b.d(ink, stud - 1, level - 1, 7, 7)
+    b.d(held ? '#82e3cf' : peach, stud, level, 5, 5)
+    b.d(held ? cream : '#a65444', stud + 1, level + 1, 3, 3)
+    if (held) b.d('#82e3cf', x - 8, y - 45, 15, 2)
+    if (age < 0.9) {
+      const v = y - 51 - (w.reduced ? 0 : R(6 * age))
+      for (let k = 0; k < height; k++) b.d(cream, x - 2 * height + k * 4, v, 3, 3)
+    }
   },
 }
 

@@ -52,12 +52,10 @@ test('Nothing is open at the edge of the land but the well', () => {
 // there for whoever flies. That she stays out is tried with real keys below.
 const shut = {
   "Ren's shelf and the hill beside it, for whoever comes with a splash": [2, 9, 37, 17],
-  'the floor of the garden, for the same': [103, 0, 118, 4],
   "the ticket's shelf and its niche, for whoever is light": [118, 22, 126, 28],
 }
 const shutTurned = {
   'behind the great square': [66, 9, 72, 12],
-  'the garden': [103, 0, 118, 5],
   "the roof of the lake's dome": [96, 14, 118, 24],
   'the underside of the pier': [87, 46, 94, 46],
 }
@@ -98,13 +96,11 @@ playtest(
     assert.deepEqual(others, [])
     assert.deepEqual(names, all)
     assert.deepEqual(lostIn(result), [])
-    // The Eye is in the waterworks. She misses three garden labels, the birds on the high post
-    // and the ticket on its shelf.
+    // The explorer joins both sides at the middle pixel of the curtain.
+    // Require an escape from every planter and a visit to every tag even
+    // in that optimistic view. Real crossings are tried with keys.
     assert.deepEqual(result.missed.map((it) => it.name).sort(), [
       'long-dive',
-      'name-1',
-      'name-3',
-      'name-4',
       'perchers-108',
       'ticket',
     ])

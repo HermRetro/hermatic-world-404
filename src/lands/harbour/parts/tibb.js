@@ -6,6 +6,7 @@ import { still } from '../../kit/paint/decor.js'
 import { size } from '../../kit/tiles.js'
 import { puffin } from '../look/puffins.js'
 import { grey, sitting, upright } from '../look/tibb.js'
+import { marked } from './visitor/prints.js'
 import { flown } from './flags/grammar.js'
 
 // Tibb lays planks and cannot bear chatter. A line without a word on it wakes one of his eyes, and then she has to
@@ -67,8 +68,8 @@ const does = {
       it.trust = 0
       return
     }
-    // Standing about is not yet silence. Sitting is.
-    const goal = h.sit > 0.3 ? sure : 1
+    // Sitting beside him, or the wet outline of two perfectly still feet.
+    const goal = h.sit > 0.3 || marked(w,it.x+13,it.y) ? sure : 1
     it.trust = Math.min(Math.max(it.trust, goal), it.trust + dt)
     if (it.trust < sure) return
     it.does = 'rise'
@@ -150,6 +151,8 @@ const tibbKind = {
       sitting[mood](b, x - aside, seated + breath, it.does === 'rest' ? -1 : 1)
       if (mood === 'asleep') snoring(b, x, seated, w, t)
       hammer(b, x + 4, seated + 9, 1, false)
+      if (it.eye) for (let n=0;n<Math.floor(it.trust);n++)
+        b.d('#fff3bb',x+15-4*n,seated+1,2,2)
       return
     }
     const rising = it.does === 'rise'

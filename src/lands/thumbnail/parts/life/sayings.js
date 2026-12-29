@@ -2,8 +2,7 @@ import { ink, peach } from '../../../../art/brush.js'
 import { write } from '../../../kit/text/write.js'
 import { still } from '../../../kit/paint/decor.js'
 
-// A window painted on the rock. The sign below it was painted on two boards, and one of them has been put back a
-// square too far to the side.
+// The painter left a brass plate on the sill.
 const R = Math.round
 const [wide, high] = [54, 58]
 const frame = still(wide, high, ({ d }) => {
@@ -27,20 +26,10 @@ const kind = {
   paint(it, b) {
     const [x, y] = [R(it.x), R(it.y)]
     frame(b.ctx, x, y)
-    const top = y - 16
-    // The lower half first, and the upper half under it and one square aside.
-    for (const [half, v, shift] of [[1, 0, 0], [0, 8, 16]]) {
-      const left = x - 28 + shift
-      b.d(ink, left - 1, top + v - 1, 58, 10)
-      b.d('#d9b58a', left, top + v, 56, 8)
-      b.d(peach, left, top + v, 56, 1)
-      b.ctx.save()
-      b.ctx.beginPath()
-      b.ctx.rect(left, top + v, 56, 8)
-      b.ctx.clip()
-      write(b, it.text, x + shift, top + v + (half ? -4 : 4), letters)
-      b.ctx.restore()
-    }
+    b.d(ink,x-26,y-20,52,18)
+    b.d('#d9b58a',x-25,y-19,50,16)
+    b.d(peach,x-25,y-19,50,1)
+    write(b,it.text,x,y-15,letters)
   },
 } // prettier-ignore
 /** `text` is what stands on it, cut through the middle. */

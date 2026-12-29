@@ -3,7 +3,7 @@ import { shiftY } from '../../kit/body.js'
 import { still } from '../../kit/paint/decor.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import { size } from '../../kit/tiles.js'
-import { leadTo, lineAt, limits } from './line.js'
+import { leadTo, lineAt, limits, takeIn } from './line.js'
 
 // An iron stand with a wooden reel. Its thread runs up through the roof to the line, wherever that is, so the
 // line can be wound from every storey. A tap moves it by exactly one square; held, it gathers speed.
@@ -97,6 +97,10 @@ function wind(it, w, h, input, dt) {
 
 const kind = {
   both: true,
+  reach: 17,
+  toolPoint: (it) => ({ x: it.x, y: it.y - 26 }),
+  touchedBy: { bobbin: takeIn, key: takeIn },
+  acceptsTool: (it, w) => !w.hero.hold,
   start(it) {
     it.turn = it.run = it.owed = 0
     it.way = 0

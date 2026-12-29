@@ -48,6 +48,7 @@ export function lay(land) {
   land.state.low = hemAt(land, land.kept.hem)
   land.state.snag = null
   land.state.led = 0
+  land.state.reel = null
 }
 
 // She is never squeezed: before a wall would come where she is, the line stops. Only what she would have stepped
@@ -119,8 +120,54 @@ export function hangTo(w, land, row, dt, speed = 24) {
   return false
 }
 
-/** Goes into the `step` of the land. */
-export const keep = (land, w, dt) => settle(w, land, dt)
+// A cast of thread takes in one turn. A wound key keeps turning until the
+// line reaches this reel, or a pin or a foot stops it. Hands always win.
+export function takeIn(it, w, h, tool) {
+  const { land } = it
+  const { state } = land
+  const col = colAt(land, state.line)
+  const end = Math.round(colAt(land, it.x))
+  const reach = tool === 'key' ? last - first : 6
+  const goal = Math.round(col + Math.max(-reach, Math.min(reach, end - col)))
+  return windTo(it, w, lineAt(land, goal))
+}
+
+export function windTo(it, w, to) {
+  const { state } = it.land
+  state.rest = undefined
+  state.reel = { it, to, owed: 0 }
+  w.noise('ratchet', it.x, it.y - 24)
+  return 'operate'
+}
+
+function drawIn(land, w, dt) {
+  const { state } = land
+  const run = state.reel
+  const { it, to } = run
+  const hold = w.hero.hold?.kind
+  if (hold === 'spool' || hold === 'pull' || w.awake.some((one) => one.kind.tows && one.tied)) {
+    state.reel = null
+    return
+  }
+  const before = state.line
+  run.owed += 120 * dt
+  const px = Math.floor(run.owed)
+  if (!px) return
+  run.owed -= px
+  const goal = before + Math.max(-px, Math.min(px, to - before))
+  const clear = leadTo(w, land, goal)
+  it.turn += (state.line - before) / 90
+  if (!clear || state.line === to) {
+    state.reel = null
+    w.noise(clear ? 'clank' : 'line-twang', it.x, it.y - 24)
+  } else if (Math.floor(before / size) !== Math.floor(state.line / size))
+    w.noise('ratchet', it.x, it.y - 24)
+}
+
+export function keep(land, w, dt) {
+  if (land.state.reel) drawIn(land, w, dt)
+  settle(w, land, dt)
+}
 
 /** Whether she could stand with her middle at the line. */
 export const roomAt = (w, h, x, y) => fits(w, h, Math.round(x), Math.round(y), 34)

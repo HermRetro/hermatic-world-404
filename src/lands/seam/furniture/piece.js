@@ -53,7 +53,7 @@ function lie(b, titles, x, y, { eaten = false } = {}) {
     d(mix(tone, paper.light, 0.22), u, top + 1, wide, 1)
     d(wood.gold, u + 3, top + 2, 1, thick - 3)
     d(wood.gold, u + wide - 4, top + 2, 1, thick - 3)
-    write(b, title, u + 8, top + 3, { font: 'small', color: '#f3dfae' })
+    write(b, title, u + 8, top + 3, { font: 'small', color: '#bd9c87' })
     if (!eaten || n < titles.length - 1) continue
     // What the worm has had of it: three round bites, and the crumbs.
     for (const [v, r] of [

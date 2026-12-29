@@ -13,6 +13,7 @@ const visit = (w) => w.visits('unfinished')
 const kind = {
   layer: 1,
   reach: 12,
+  touchedBy: { key: true },
   start: (it) => (it.at = -9),
   prompt: (it, w) => (w.time - it.at < 1 ? null : 'Press'),
   wants: () => null,

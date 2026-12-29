@@ -3,6 +3,7 @@ import { ease, clamp } from '@hermretro/hermatic-engine/core/math'
 
 const between = (p, lo, hi) => ease(clamp((p - lo) / (hi - lo), 0, 1))
 function path(from, game) {
+  if (from.room && game.room && from.room === game.room) return
   const room = game.room ?? from.room
   if (room) {
     // The player may already have walked several ticks by the first paint.
@@ -117,9 +118,10 @@ export function crossings() {
   }
   // A double press must not undo a crossing while the old side is still visible.
   function filter(input) {
-    if (trip && trip.p < 0.5 && (input.use || input.upTap || input.up || input.drop))
-      return { ...input, use: false, upTap: false, up: false, drop: false }
-    return input
+    if (!trip || trip.p >= 0.5) return input
+    if (input.use || input.upTap || input.up || input.drop)
+      input = { ...input, use: false, upTap: false, up: false, drop: false }
+    return input.tool ? { ...input, tool: false } : input
   }
   return {
     frame,

@@ -266,3 +266,26 @@ test('A symlinked game reloads the canonical route and leaf on save and undo', a
   writeFileSync(reach, east)
   assert.equal(original, await load(root))
 })
+
+test('An appended street without an intervening reach keeps the original editable road', () => {
+  const site = {
+    id: 'cape',
+    left: -340,
+    floor: { surface: () => 0 },
+    profile: [
+      [100, 20],
+      [220, -10],
+      [340, -35],
+      [412, 0],
+      [542, -35],
+    ],
+    town: { start: 340, extra: 202 },
+  }
+  const parts = surveyParts({ files: [] }, road, new Map([[site.id, site]]))(site)
+  assert.equal(parts.base, 3)
+  assert.equal(parts.end, 3)
+  assert.deepEqual(districtProfile(site), site.profile.slice(0, 3))
+  assert.equal(terrainProfile(site).knots.length, 6)
+  assert.equal(terrainPick(site, 72), undefined)
+  assert.deepEqual(terrainPick(site, -120), { heights: [[2, -10]] })
+})

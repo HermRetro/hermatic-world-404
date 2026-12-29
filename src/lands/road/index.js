@@ -7,6 +7,7 @@ import { finds } from './finds.js'
 import { footsteps, unpackRoad } from './footsteps.js'
 import { hearths } from './hearths.js'
 import { holes } from './holes.js'
+import { handwork } from './handwork.js'
 import { machinery } from './hollow.js'
 import { lastscene } from './lastscene.js'
 import { oddities } from './oddities.js'
@@ -18,7 +19,7 @@ import { wetPost } from './second-post.js'
 import { shore } from './shore.js'
 
 // The moles have dug on as far as the owl's hill. Whoever rings there once can come and go with their cart.
-const moles = moleStop({ id: 'moles', stop: 'road', x: -985, y: 184, side: -1 })
+const moles = moleStop({ id: 'moles', stop: 'road', x: -985, y: 167, side: -1, reach: 25, cutting: true })
 // The night train of the Star Rail stops here. The boards lie on the level part of the rail, clear of the lift.
 const train = platform({ id: 'train', stop: 'rail', x: 7898, y: -686 })
 
@@ -42,6 +43,7 @@ export default {
   // What the letterbox has swallowed and what lies in the nest, the roofs of the goat, and the stones that burn.
   // And which parts of the picture in the cabin she has seen painted, by their numbers.
   fresh: {
+    tool: 'bobbin',
     arrow: -1,
     seat: 0,
     goat: 0,
@@ -73,5 +75,6 @@ export default {
     puzzles,
     finds,
     wetPost,
+    handwork,
   ],
 }

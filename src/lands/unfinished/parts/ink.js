@@ -5,6 +5,7 @@ import { entrust, holderOf, release } from '../../kit/parts/loads/load.js'
 import { count, heap, split } from '../../kit/parts/loads/pile.js'
 import { isPot, potsOf } from './pot.js'
 import { belong, note } from './shelf.js'
+import { collar, inspect } from './proof.js'
 
 // The language of this land. A pot poured on the ring of a closed drawing makes it real for as long as the pot
 // stays there, upside down. A gap lets the ink run out, a missing line lets it run on. The bottle does the same
@@ -29,7 +30,9 @@ const named = (land, name) => rings(land).find((it) => it.name === name)
 
 function write(it) {
   const { land } = it
-  const real = rings(land).filter((one) => one.real)
+  // A pour chooses all its joins on contact. A save during the
+  // animation should restore the result, including the far end.
+  const real = rings(land).filter((one) => one.real || (one.turn === 'in' && !one.leak))
   land.kept.fills = real.map((one) => one.name + '<' + (one.source ?? one).name)
 }
 
@@ -37,7 +40,7 @@ function fill(it, w, pot) {
   entrust(w, pot, it.cup)
   pot.pose = 1
   note(it.land, pot, '@' + it.name)
-  pour(it, w)
+  if (!pour(it, w).leak) write(it)
 }
 
 /** Takes the pot off a ring, or the bottle's ink out of it. The pot is loose then, and is answered. */
@@ -154,8 +157,36 @@ function stepBack(it, w) {
   return true
 }
 
+// The bottle can replace a local pot without taking down a stair,
+// dropping a rider or closing a hole while somebody is inside.
+function keepInk(it, w) {
+  if (!has(it)) return kind.use(it, w, w.hero)
+  const pot = has(it)
+  release(w, pot)
+  pot.pose = 0
+  it.held = false
+  note(it.land, pot, it.land.kept.shelf)
+  it.land.kept.good = [...new Set([...it.land.kept.good, it.name])]
+  w.noise('ink-pour', it.x, it.y)
+  return w.gear.tools.carry.lift(pot)
+}
+
+function canReach(it, w, tool) {
+  if (!it.mouth || it.turn || !w.meets(it) || (it.quiet && w.on(it.land, it.quiet))) return false
+  if (it.seen && !it.seen(it, w) && !it.real) return false
+  if (tool === 'lens') return !it.real
+  if (w.carried || listens(it, w)) return false
+  if (tool === 'ink') return owns(w, it, bottle) && ((!it.real && !has(it)) || (it.real && !!has(it)))
+  return !!has(it)
+}
+
 const kind = {
   ...outlined,
+  acceptsTool: canReach,
+  toolPoint(it, w, tool) {
+    return it.reel?.(it, w, tool) ?? { x: it.x, y: it.y - 5 }
+  },
+  touchedBy: { ink: keepInk, bobbin: true, lens: inspect },
   reach: 40,
   // Where a ride stands on its own ring she gets on, and from a step beside it the ink is taken back.
   // What goes about with her comes after everything that has a place of its own.
@@ -176,7 +207,10 @@ const kind = {
     if (it.upon) it.sheet.kind = upon(it.sheet.kind)
   },
   paint(it, b, w) {
-    if (!it.seen || it.seen(it, w)) outlined.paint(it, b, w)
+    if (it.seen && !it.seen(it, w) && !it.real) return
+    if (it.last && !it.real && !it.turn && !w.meets(it)) return
+    outlined.paint(it, b, w)
+    collar(it, b, w)
   },
   prompt(it, w) {
     if (!it.mouth || it.turn === 'in' || !w.meets(it)) return null
@@ -215,8 +249,11 @@ const kind = {
     }
     if (!owns(w, it, bottle)) return outlined.use(it, w)
     takeOut(it, w, 'ink', 0.9)
-    it.land.kept.good = [...it.land.kept.good, it.name]
-    pour(it, w)
+    const flow = pour(it, w)
+    if (!flow.leak) {
+      if (!it.land.kept.good.includes(it.name)) it.land.kept.good = [...it.land.kept.good, it.name]
+      write(it)
+    }
     it.backing = !!it.beside
     return 'operate'
   },

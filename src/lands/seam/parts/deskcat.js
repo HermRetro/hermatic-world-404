@@ -132,7 +132,7 @@ const kind = {
   always: true,
   returns: false,
   layer: 3,
-  reach: 16,
+  reach: 7,
   weight: undefined,
   start(it, w) {
     plain.kind.start(it, w)

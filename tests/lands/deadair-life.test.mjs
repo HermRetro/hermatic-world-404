@@ -281,7 +281,12 @@ const small = toys.flat(Infinity).filter((it) => it.lasts && it.does)
 const channels = { now: 1, serial: 2, nature: 3, quiz: 4 }
 
 test('Every small thing to touch answers, and none of them says a word', () => {
-  assert.ok(small.length > 38, String(small.length))
+  // Keep each stage alive without layering dummy prompts over the rail, panel and levers.
+  assert.equal(small.length, 28)
+  for (const page of Object.keys(channels)) {
+    const seen = small.filter((it) => it.page === page)
+    assert.equal(seen.length, 3, page)
+  }
   for (const { id, page, square, when } of small) {
     const [col, row] = square
     const found = when ? ['on:deadair/' + when] : []

@@ -81,7 +81,30 @@ export const wheelLoad = ({ start = null, step = null, more = null, ...rest } = 
   made.kind.ornament = more
   return made
 }
+// Ink takes the silhouette on her headphones too. Its spindle stays at
+// the height of that pose. The print cannot be picked up or saved as a cog.
+function stamp(it,w) {
+  // A bare spindle takes the impression exactly where it would hang.
+  const target = w.target(w.hero)?.it
+  const hub = target?.kind.spindle?.(target) ?? middleOf(it)
+  const dx = hub.x - w.hero.x
+  const up = w.hero.y - hub.y
+  return {
+    what:'ink-cog', dx,
+    up, x:it.x, y:it.y, turnedBy:it.turnedBy,
+    paint(b,w,print) {
+      const u = R(print.x+dx)
+      const v = R(print.y-up)
+      if (w.carried?.what==='cog' && Math.hypot(w.carried.x-u,w.carried.y-radius-v)<24) return
+      b.d('#1b2144',u-2,v,5,up-3)
+      b.d('#5589db',u,v,1,up-4)
+      const way = this.drive?.until>=w.ticks ? this.drive.way : 0
+      drawWheel(b,u,v,{r:radius, tone:'ink',turned:way*R(beaten(w)),lean:way})
+    }
+  }
+}
 const plain = wheelLoad()
+plain.kind.stamp = stamp
 
 /**
  * A middle wheel, 16 teeth.

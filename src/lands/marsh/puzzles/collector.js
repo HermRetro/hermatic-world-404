@@ -15,7 +15,7 @@ const nest = collection.flatMap(({ col, dx, thing, dent }) => [
 const beside = [
   at(239, 27, bundle({ id: 'reeds-east' })),
   at(141, 27, bundle({ id: 'reeds-west' })),
-  at(235, 27, scraper({ id: 'boot-scraper' })),
+  at(229, 27, scraper({ id: 'boot-scraper' })),
 ]
 
-export const collector = [stilt, nest, at(222, 8, square({ art: 'marsh-3', dx: 1 })), beside].flat(2)
+export const collector = [stilt, nest, at(216, 7, square({ art: 'marsh-3', roam: 0 })), beside].flat(2)

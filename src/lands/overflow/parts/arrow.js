@@ -49,7 +49,7 @@ export const ways = [
   ...[1, 2, 4, 5, 6].map((n) => [{ x: places[n].x, y: over }, places[n]]),
 ]
 
-function routeTo(from, n) {
+export function routeTo(from, n) {
   const to = places[n]
   if (from.x === to.x && (n === '3' || from.x !== turnoff)) return [to]
   const low = from.y === under && from.x < turnoff
@@ -89,6 +89,9 @@ function shies(it, w, x, y) {
 const isHer = (it, w) => it.held === w.hero
 // She has a weight as well, but hers changes.
 const isLoad = (one) => typeof one.weight === 'number'
+// A square that has joined her goes with her. She can still put it down
+// deliberately to send it up on its own.
+const loose = (one, w) => isLoad(one) && one !== w.carried && !holderOf(one) && one.mode !== 'follow'
 
 function lead(it, w, x, y) {
   const { held, grip } = it
@@ -111,7 +114,7 @@ function reaching(it, w, n) {
     if (grasp && Math.abs(grasp[0] - x) < 24 && Math.abs(grasp[1] - y) < 24) return one
   }
   for (const one of it.land.things)
-    if (!one.gone && isLoad(one) && one !== w.carried && !holderOf(one) && !one.broken && under(one, 24))
+    if (!one.gone && loose(one, w) && !one.broken && under(one, 24))
       return one
   const h = w.hero
   return h.sit > 0.3 && h.ground && !h.hold && !h.ride && under(h, 26) ? h : null
@@ -157,9 +160,7 @@ function roomAt(it, w, n) {
         (one) =>
           one !== held &&
           !one.gone &&
-          isLoad(one) &&
-          one !== w.carried &&
-          !holderOf(one) &&
+          loose(one, w) &&
           Math.abs(one.x - places[n].x - aside) < 14 &&
           Math.abs(one.y - places[n].y - below) < 12,
       )
@@ -186,7 +187,7 @@ const kind = {
     const { x, y } = places[it.land.kept.crumb] ?? places[1]
     Object.assign(it, { x, y, held: null, has: null, route: null, goal: null, crawl: 0, thin: 0 })
     Object.assign(it, { doze: null, dozed: 0, sag: 0, solid: false, sways: -99 })
-    it.no = it.turned = it.pressed = -99
+    it.no = it.turned = it.pressed = it.pause = -99
   },
   seat: (it) => [it.x + it.grip.x, it.y + it.sag + it.grip.y],
   // Hard only while it sleeps halfway.
@@ -210,6 +211,7 @@ const kind = {
       it.goal = n
       it.route = routeTo(it, n)
     }
+    if (w.time < it.pause) return false
     let left = speed * dt
     while (it.route.length && left > 0) {
       const [to] = it.route
@@ -222,7 +224,16 @@ const kind = {
         return false
       }
       if (shies(it, w, x, y) || !lead(it, w, x, y)) return false
-      if (u === 1) it.route.shift()
+      if (u === 1) {
+        it.route.shift()
+        // Both of them turn to look down the crooked stair before coming
+        // along it. Let the girl see where the load is going to come to rest.
+        if (it.held && n === '3' && to.x === turnoff && to.y === under) {
+          it.pause = w.time + 0.45
+          w.call('wood', it.x, it.y, it, 180)
+          return false
+        }
+      }
       left -= far
     }
     if (it.route.length && w.time > (it.groans ?? 0)) {
@@ -256,6 +267,7 @@ const kind = {
     const { held } = it
     if (!roomAt(it, w, String(n))) {
       it.no = w.time
+      it.land.state.refused = { n: +n, at: w.time }
       w.noise('knock', it.x, it.y)
       return false
     }

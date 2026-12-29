@@ -25,7 +25,8 @@ const cushion = (b, x, y, tones, letter, flat) => {
 }
 const cushions = toy({
   id: 'cushions',
-  w: 48,
+  w: 32,
+  reach: 2,
   h: 14,
   does(it, w, h) {
     it.hit = h.x < it.x ? 0 : 1
@@ -130,7 +131,7 @@ const tin = toy({
 })
 
 export const ledges = [
-  at(101, 26, note({ id: 'signals', ...papers.signals, lies: 'pinned', stays: true })),
+  at(101, 26, note({ id: 'signals', ...papers.signals, dx: -9, reach: 8, lies: 'pinned', stays: true })),
   at(102, 26, cushions),
   at(103, 17, { kind: mole, id: 'pot-mole', w: 26, h: 24 }),
   at(8, 45, note({ id: 'cat-list', ...papers.catLedge, lies: 'pinned', stays: true })),

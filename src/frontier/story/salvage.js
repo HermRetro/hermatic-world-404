@@ -1,5 +1,7 @@
 import { cream, ink, peach, plum, rose, violet } from '../../art/brush.js'
 
+import { gleam } from '../../art/found.js'
+
 const brass = '#d88b4a'
 const silver = '#a9e7dc'
 
@@ -97,12 +99,21 @@ const sources = {
     disk(brass, x, y - 10, 2)
   },
   frost({ d, rock }, x, y, taken) {
-    rock(x, y, 13, 14, [ink, plum, '#81a0b6', silver])
-    if (!taken)
-      for (let i = 0; i < 9; i++) {
-        d(ink, x + 1 - i / 2, y - 20 + i, 3 + (i >> 1))
-        d(cream, x - i / 2, y - 20 + i, 2)
-      }
+    rock(x, y, 14, 11, [ink, plum, '#6782a0', '#a1c6d8'])
+    d(ink, x - 9, y - 12, 19, 4)
+    if (taken) return
+    // Chipped flint wedged between two halves of a dark stone.
+    for (let i = 0; i < 16; i++) {
+      const a = x + 4 - Math.round(i * 0.64),
+        h = y - 25 + i
+      const w = Math.min(i + 2, Math.round(i * 0.57) + 5, 19 - i)
+      d(ink, a - 2, h, w + 4, 2)
+      d('#92c9de', a, h, w)
+      d(cream, a, h, 2)
+      d('#3e5d7e', a + w - 2, h, 2)
+    }
+    d('#ffbd64', x - 6, y - 12, 5, 2)
+    d('#fff7d2', x + 2, y - 19, 3)
   },
   cloud({ disk, post, line }, x, y, taken) {
     post(x, y, 20)
@@ -147,10 +158,9 @@ const sources = {
 }
 
 export function salvage(b, id, x, y, t, taken) {
+  if (!taken) b.disk('#ffd98620', x, y - 13, 17, 15)
   sources[id](b, x, Math.round(y), taken)
   if (taken) return
   const top = y - 36 + Math.round(2 * Math.sin(t * 2))
-  b.d(cream, x - 2, top, 5)
-  b.d(cream, x, top - 3, 1, 7)
-  b.d('#fff', x, top)
+  gleam(b, x, top, t)
 }

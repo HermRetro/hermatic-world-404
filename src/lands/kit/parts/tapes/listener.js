@@ -81,6 +81,9 @@ function attend(it, w, dt) {
 }
 
 const listening = {
+  // An ear will sing its question back to a struck fork across a gap.
+  // It still waits for the full answer from a tape, a bird or a player.
+  touchedBy: { fork:true },
   runsOn: true,
   layer: -1,
   reach: 12,

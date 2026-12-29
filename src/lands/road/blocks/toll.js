@@ -283,6 +283,7 @@ export const tollSign = {
       it.turned = Math.min(turning, it.turned + dt)
     },
     // Not while the gate is still thinking about it.
+    touchedBy:{bobbin:true,key:true},
     prompt: (it, w) => ([null, Infinity].includes(blockOf(w, 'toll').since) ? prompts.turn : null),
     use(it, w) {
       it.open = !it.open

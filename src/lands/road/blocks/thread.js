@@ -28,7 +28,7 @@ function clapper(it) {
 function tug(it, w, dt) {
   const before = it.tug
   it.tug += dt
-  if (before < travel && it.tug >= travel) {
+  if (it.name==='rocks-thread' && before < travel && it.tug >= travel) {
     const end = blockOf(w, 'chain').mouth
     end.rung = w.time
     const [x, y] = clapper(it)
@@ -40,7 +40,8 @@ function tug(it, w, dt) {
 // whole length catches the light at once, including the knot on the bell.
 function glint(it, b, w) {
   if (it.wound || !(it.tug < 2)) return
-  const path = [...it.pegs.map(([x, y]) => [x, y - tall + 3]), clapper(it)]
+  const path = it.pegs.map(([x, y, height]) => [x, y - tie(height)])
+  if (it.name === 'rocks-thread') path.push(clapper(it))
   const last = path.length - 1
   const at = w.reduced ? last : Math.min(1, it.tug / travel) * last
   const light = []
@@ -106,14 +107,20 @@ function knot({ d }, x, y, way) {
 const kind = {
   layer: -2,
   start(it, w) {
+    it.tug = undefined
     it.wound = w.kept(blockOf(w, it.of)) ? 1 : 0
   },
   step(it, w, dt) {
+    if (!it.wound && it.name !== 'rocks-thread' && it.tug === undefined) {
+      const [x,y] = it.pegs[0]
+      if(Math.abs(w.hero.x-x)<23 && Math.abs(w.hero.y-y)<20 && w.hero.ground)
+        it.tug = 0
+    }
     if (it.tug < 2) tug(it, w, dt)
     if (it.wound < 1 && blockOf(w, it.of).since === Infinity)
       it.wound = Math.min(1, it.wound + (w.reduced ? 1 : dt / winding))
   },
-  atop(it, b) {
+  atop(it, b, w) {
     // It is wound up from the mouth of the way round.
     const left = it.pegs.length * (1 - it.wound)
     const bell = it.name === 'rocks-thread'
@@ -131,6 +138,8 @@ const kind = {
       const [u, v] = clapper(it)
       b.line(red, x, y - tall + 3, u, v, 2)
     }
+    // The glint runs along the cord, behind whoever is following it.
+    glint(it, b, w)
   },
 }
 
@@ -168,11 +177,8 @@ const laid = (id, of, pegs) => {
 }
 
 /** The thread of one of the eight. Awake as long as any part of it is in sight, so it is cut in lengths. */
-const caught = { ...kind, near: glint }
-export const thread = (id) => ({
-  ...laid(id + '-thread', id, pegsOf(places[id].round, ground, 26, id === 'rocks')),
-  kind: id === 'rocks' ? caught : kind,
-})
+export const thread = (id) =>
+  laid(id + '-thread', id, pegsOf(places[id].round, ground, 26, id === 'rocks'))
 
 /** Under the rockfall it goes on: from the foot of the buckets along the wharf to the barrel. */
 export const below = laid(

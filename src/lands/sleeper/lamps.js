@@ -12,14 +12,14 @@ const plum = 0xc99ae0
 const green = 0xb8e09a
 
 export const lamps = [
-  hung('lantern', amber, 14, [15, 23], [34, 23]),
+  hung('lantern', amber, 14, [15, 23], [35, 23]),
   hung('lantern', rose, 16, [50, 21], [67, 21]),
   hung('bulb', ice, 20, [87, 22], [110, 27]),
   hung('lantern', amber, 18, [126, 21], [138, 21]),
-  hung('lantern', amber, 3, [180, 29]),
+  hung('lantern', amber, 3, [174, 29]),
   hung('paper', rose, 10, [206, 21], [215, 27], [226, 27], [234, 29]),
   hung('paper', plum, 6, [246, 20], [253, 20], [261, 20], [273, 21]),
-  hung('bulb', amber, 4, [243, 29], [257, 29], [270, 29]),
+  hung('bulb', amber, 4, [243, 29], [270, 29]),
   hung('storm', amber, 12, [309, 21]),
   at(290, 27, lamp({ look: 'candle' })),
   hung('lantern', green, 14, [327, 21], [351, 21]),

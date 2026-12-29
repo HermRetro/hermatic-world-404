@@ -34,7 +34,8 @@ const cards = Object.entries(people.pim.postcards).map(([who, word]) => ({
   once: true,
 }))
 
-const home = [0, 0]
+// Beside the desk with a pace of space for her by the letter pile.
+const home = [-0.75, 0]
 const pim = person({
   id: 'pim',
   look: 'pim',

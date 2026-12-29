@@ -150,6 +150,16 @@ const kind = {
   },
   paint(it, b, w) {
     if (it.since === null) {
+      // Carried near its parent, the seed is the same pink at both
+      // ends. Petals show the width of the wood it would take root in.
+      if(w.carried?.name===it.takes && Math.abs(w.hero.y-it.y)<72){
+        for(let dx=-it.w/2+8; dx<it.w/2; dx+=16){
+          const x=it.x+dx
+          if(!w.plane.filled(x,it.y,it.y+1)) continue
+          b.d(rose,x-2,it.y-2,4,2)
+          b.d(cream,x,it.y-3,3,1)
+        }
+      }
       // A hollow in the wood, no larger than a seed, worn smooth by nothing in particular.
       b.d(ink, it.x - 4, it.y, 9, 4)
       b.d('#d08a5c', it.x - 5, it.y - 1, 2, 1)

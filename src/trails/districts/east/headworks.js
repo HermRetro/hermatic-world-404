@@ -1,3 +1,4 @@
+import { sluiceTop } from '../../court.js'
 import { cream, ink, peach, plum, rose } from '../../../art/brush.js'
 import { base, beam, brass, leaves, mint, post, sea, sill, timber } from './craft.js'
 
@@ -107,10 +108,10 @@ export function gate(b, f, x, y, raised) {
   if (f.layer === 'land') {
     base(b, f, x, v, 19)
     for (const i of [-15, 15]) post(d, x + i, v - 45, v)
-    beam(d, x - 21, v - 47, 43)
+    beam(d, x - 21, sluiceTop(f.ground), 43)
     d(ink, x - 12, v - 26, 25, 23)
-    disk(ink, x, v - 47, 6)
-    disk(brass, x, v - 47, 4)
+    disk(ink, x, v - 40, 5)
+    disk(brass, x, v - 40, 3)
     return
   }
   if (f.done('race-spring')) {

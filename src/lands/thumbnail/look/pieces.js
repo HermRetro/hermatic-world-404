@@ -1,12 +1,12 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { plain } from '../../kit/paint/raster.js'
 
-// The painted distance is made a piece at a time, and only where light falls. A piece is there at once, in dots of
+// The painted distance is made a piece at a time, at two resolutions. A piece is there at once, in dots of
 // sixteen pixels, and then gets sharper from frame to frame, a few milliseconds each: so no lamp that comes on
 // ever holds up the picture. When the hour has gone on the old piece stays until the new one is finished.
 
 export const side = 128
-const most = 200
+const most = 320
 const budget = 2.5
 const grains = [16, 8, 4, 2, 1]
 const clock = () => globalThis.performance?.now?.() ?? globalThis.__now?.() ?? 0

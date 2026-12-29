@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { open } from '../helpers/land.mjs'
+import { action } from '../../src/game/index.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { allOpen } from '../../src/lands/road/blocks/began.js'
 
@@ -28,9 +29,33 @@ function road(x, { hour, weather, trail, found = [], ...more } = {}) {
   return { ...game, to, use, has: (id) => w.found.has('road/' + id) }
 }
 
+test('A landing loads the aqueduct without extinguishing a moon stone at the same position',()=>{
+  const her=road(3130)
+  her.g.errands.add('race-spring')
+  her.g.errands.add('race-chain')
+  her.land.kept.moon=1
+  her.run('jump',12)
+  her.run('',130)
+  assert.equal(her.land.kept.moon,1)
+  her.use(5)
+  assert.ok(her.g.errands.has('race-weight'))
+})
+
+test('The thread plucks each board separately and a wrong note lets her begin again',()=>{
+  const her=road(173)
+  for (const n of [1,3,5,6,5,3]){
+    her.to(173+(n-1)*22)
+    her.run('tool')
+    her.run('',20)
+  }
+  assert.ok(her.has('birds'))
+})
+
 test('2, three knocks: every number is given back before the next', () => {
   const her = road(-1064)
   const it = her.thing('knocks')
+  assert.equal(her.w.target(her.h)?.it, it)
+  for (const id of ['cone','cone-2','cone-squirrel']) assert.ok(!her.w.here(her.thing(id)),id)
   const answer = (n) => {
     assert.ok(
       her.run('', 1800, () => it.phase === 'hears'),
@@ -53,7 +78,16 @@ test('2, three knocks: every number is given back before the next', () => {
   her.to(-1064)
   for (const n of [3, 2, 4]) answer(n)
   assert.ok(her.has('knocks'))
-  assert.ok(her.w.awake.some((one) => one.what === 'seed' || one.id === 'road/cone'))
+  assert.equal(her.w.target(her.h)?.it.name, 'cone')
+  assert.ok(her.w.here(her.thing('cone-squirrel')))
+  assert.ok(!her.w.here(her.thing('cone-2')))
+  her.use(5)
+  assert.equal(her.w.carried?.name, 'cone')
+
+  const both = road(-1038,{found:[...her.w.found, 'home:marsh-4', 'square:marsh-4']})
+  assert.equal(both.w.target(both.h)?.it.name,'cone-2')
+  both.use(5)
+  assert.equal(both.w.carried?.name, 'cone-2')
 })
 
 test('9, the tune of the birds on the wire, jumped on the bridge', () => {
@@ -89,6 +123,22 @@ test('9, the birds only come from six until half past seven', () => {
   her.w.sky.setHour(19.6)
   her.run('', 600)
   assert.equal(her.thing('wires').come, 0)
+})
+
+test('Both the clapper and the hanging cord ring the mill bell before and after restoration',()=>{
+  for(const x of [1859,1898]){
+    const her=road(x)
+    assert.equal(action(her.g),'Ring')
+    her.use(20)
+    assert.equal(her.g.bells & 1,1)
+    const bell=her.thing('hare')
+    const first=bell.rung[0]
+    assert.ok(first>0)
+    assert.equal(her.w.target(her.h)?.it.name,'hare-bell-0')
+    her.use(20)
+    assert.ok(bell.rung[0]>first)
+    assert.ok(!her.h.hold)
+  }
 })
 
 test('3, the hare: the other bell before the first has faded', () => {
@@ -208,6 +258,11 @@ test('6, the far lamp is answered with short and long presses', () => {
   const it = her.thing('farlamp')
   // The old signal wants to be set first, as ever.
   assert.equal(it.kind.prompt(it, her.w), null)
+  her.use(30)
+  assert.ok(!her.g.errands.has('path-signal'))
+  her.to(8428)
+  her.to(8512)
+  her.to(8470)
   her.use(30)
   assert.ok(her.g.errands.has('path-signal'))
   her.to(8506)

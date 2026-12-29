@@ -1,3 +1,4 @@
+import { roadPreview } from '../road-preview.mjs'
 // Pictures of the lands from the real game.
 //
 //   node tools/lands/shoot.mjs out.png --land burrows --at=-3000,850 --keys "right:60 right+jump:40 :30"
@@ -43,6 +44,7 @@ export async function studio({
     logLevel: 'silent',
     plugins: [
       ...plugins,
+      roadPreview,
       {
         name: 'lands-studio',
         enforce: 'pre',
@@ -52,7 +54,7 @@ export async function studio({
         load(id) {
           if (id === empty) return 'export default null'
 
-          if (id === root('src/main.js')) return 'import ' + JSON.stringify(entry)
+          if (id === root('src/road-entry.js')) return 'import ' + JSON.stringify(entry)
         },
       },
     ],

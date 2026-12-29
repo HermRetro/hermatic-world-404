@@ -9,6 +9,7 @@ const ink = '#2b2b48'
 const [brass, bright, deep] = ['#c9a08f', '#ffcc87', '#7c5a68']
 
 const flapKind = {
+  touchedBy: { bobbin: true, key: true },
   layer: 1,
   reach: 10,
   start: (it) => (it.open = 0),
@@ -93,13 +94,21 @@ const wedgeKind = {
   fast: true,
   start(it) {
     it.has = null
+    it.rolling = false
     it.ran = 0
     it.nudged = -9
   },
   prompt: (it, w) => (w.kept(it) ? null : 'Pull'),
   // With something in her hands she throws it.
   wants: () => null,
-  use(it, w) {
+  use(it, w, h) {
+    // Plant one pair under the handle, step back and brace with the other.
+    const { print } = w.gear.tools.pocket
+    if (h.ground && print && Math.abs(print.x - it.x) < 20 &&
+        Math.abs(print.y - it.y) < 3 && h.x < print.x - 12 && h.y === it.y) {
+      burst(it, w, null)
+      return 'operate'
+    }
     it.nudged = w.time
     w.call('creak', it.x, it.y - 12, it, 180)
     return 'locked'
@@ -112,7 +121,7 @@ const wedgeKind = {
     return [R(x + (to - x) * u), R(y + (down - y) * u - 5 * Math.abs(Math.sin(u * 17)))]
   },
   step(it, w, dt) {
-    if (it.has) return fall(it, w, dt)
+    if (it.rolling) return fall(it, w, dt)
     if (w.kept(it)) return
     for (const one of w.awake) {
       if (one.what === undefined || one === w.carried || one.land !== it.land) continue
@@ -130,6 +139,12 @@ const wedgeKind = {
     const age = w.time - it.nudged
     const shake = age < 0.3 && !w.reduced ? R(1.5 * Math.sin(age * 60)) : 0
     jam(b.ctx, it.x + 8 + shake, it.y)
+    if (age < 3) {
+      for (const x of [-22, -6]) {
+        b.d(ink, it.x+x-4, it.y-3, 10, 3)
+        b.d('#94a6d0', it.x+x-3, it.y-2, 7, 1)
+      }
+    }
   },
 }
 
@@ -157,8 +172,9 @@ function burst(it, w, stone) {
     colors: paper,
   })
   done(w, it)
+  it.rolling = true
   it.ran = 0
-  entrust(w, stone, it)
+  if (stone) entrust(w, stone, it)
   w.glance(it.to[0], it.to[1] - 30, 2)
 }
 
@@ -169,9 +185,10 @@ function fall(it, w, dt) {
   if (it.ran < seconds) return
   const stone = it.has
   // A place that gives a load back takes its signal back as well, and this one is for good.
-  release(w, stone)
+  it.rolling = false
+  if (stone) release(w, stone)
   w.set(it.land, it.sets, true, true)
-  hand(w, stone, ...it.to)
+  if (stone) hand(w, stone, ...it.to)
   w.call('thud', x, y, it, 400)
   w.puff({
     x,

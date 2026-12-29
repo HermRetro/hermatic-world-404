@@ -77,6 +77,7 @@ const listening = toy({
 // Cones on a string beside the bridge. They are of seven sizes and not by accident.
 const chime = toy({
   id: 'cone-chime',
+  touchedBy: { bobbin: true, fork: true },
   w: 58,
   h: 40,
   word: prompts.touch,
@@ -251,16 +252,16 @@ const glove = toy({
 export const touch = [
   // A room under the crust of the Hill, and the Landing.
   at(45, 17, { ...globe, dx: 4 }),
-  at(184, 54, { ...lodger, dx: 0 }),
+  at(180, 54, { ...lodger, dx: 6, reach: 5 }),
   // The Eye and its bridge.
   at(48, 29, { ...drop, dx: 8 }),
-  at(72, 37, { ...chime, dx: 4 }),
+  at(70, 37, { ...chime, dx: 4 }),
   // Up the inside of the tree, and its bark outside.
   at(55, 50, { ...listening, dx: 4 }),
   at(48, 47, sighing({ id: 'sigh-1', dx: 10 })),
   // The Warm Heap.
   at(48, 71, { ...matchbox, dx: 8 }),
-  at(76, 71, { ...vent, dx: 0 }),
+  at(78, 72, { ...vent, dx: 5, reach: 5 }),
   at(26, 71, { ...glove, dx: -10 }),
   // The Chair Below.
   at(17, 52, { ...flask, dx: -6 }),
@@ -268,6 +269,6 @@ export const touch = [
   // First Weights.
   at(127, 53, sighing({ id: 'sigh-2' })),
   // The two skies.
-  at(145, 12, { ...tin, dx: 4 }),
+  at(144, 10, { ...tin, dx: 1 }),
   at(174, 13, weatherHouse),
 ].flat()

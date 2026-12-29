@@ -32,6 +32,7 @@ export function handheld(w) {
   let refused = false
   let since = 0
   let chosen = 0
+  let fromPocket = false
   let cases = []
   let playing = null
   let own = null
@@ -180,6 +181,7 @@ export function handheld(w) {
     if (held > raise) open = w.reduced ? 1 : Math.min(1, open + dt / unfold)
     if (open === 1 && !h.old && held > tap && turn(h, true)) w.noise('screen', h.x, h.y)
     change(h, input)
+    if (!fromPocket && input.tool && !input.jump) w.gear.tools.pocket.through(h,input)
     if (!input.jump) return
     const found = w.target(h)
     if (found) w.operate(found.it)
@@ -254,7 +256,7 @@ export function handheld(w) {
           mode = 'look'
           held = tap
         } else close(h)
-      } else if (!input.holdUse) letGo(h)
+      } else if (!(fromPocket ? input.holdTool : input.holdUse)) letGo(h)
       else if (mode === 'record' && !h.sit) {
         mode = 'look'
         h.recording = false
@@ -263,9 +265,10 @@ export function handheld(w) {
       else if (mode === 'look') look(h, input, dt)
       return !!mode
     },
-    use(h) {
+    use(h, tool = false) {
       if (!owned() || (h.hold && h.hold.kind !== 'rope') || h.ride) return false
       sort()
+      fromPocket = tool
       mode = h.sit > 0 ? 'record' : 'look'
       h.recording = mode === 'record'
       held = meter = 0

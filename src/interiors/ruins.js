@@ -107,7 +107,8 @@ function dialSeat(b, x, value) {
   disk(ink, x, -111, 17)
   disk('#e5966c', x, -111, 15)
   disk('#27223d', x, -111, 13)
-  glyph(b, x, -111, value)
+  // The upper cut-outs are dark. An aligned wheel lets the sky show through.
+  glyph(b, x, -111, value, '#91647a')
 }
 
 function hall(b, place, night) {
@@ -245,7 +246,15 @@ export function ruinsLife(b, g, t) {
       const angle = a + (j * Math.PI * 2) / 3
       d(j ? rose : correct ? jade : cream, x + 18 * S(angle) - 2, -45 - 18 * C(angle), 5, 5)
     }
+    if (dial < 2) {
+      for (const v of [-44,-39]) {
+        d(ink,x+34,v,21,4)
+        d(correct ? jade : rose,x+35,v+1,19,2)
+      }
+      for(let i=0;i<3;i++) d(peach,x+36+6*i+value*2,-44,2,9)
+    }
     glyph(b, x, -43, value, correct ? jade : peach)
+    if (correct) glyph(b, x, -111, value, cream)
     if (correct) {
       pulse(b, x - 38, -81)
       emit(b.ctx, x, -43, 46, cool)
@@ -257,7 +266,9 @@ export function ruinsLife(b, g, t) {
     return
   }
   for (let x of [144, 467]) flicker(b, x, 73, t)
-  const swing = raised ? 0 : S(t * 1.72)
+  const m = g.room.mechanism
+  const balance = raised ? 1 : (m?.balance ?? 0)
+  const swing = (1-balance)*S(t * 1.72)
   const end = 254 + swing * 24,
     v = 94 - 6 * swing * swing
   line(peach, 254, 44, end, v, 2)
@@ -267,12 +278,17 @@ export function ruinsLife(b, g, t) {
   star(b, end, v, 3)
   for (const side of [-1, 1]) {
     const x = 254 + side * 73
-    const y = 97 + side * (raised ? 0 : 25 + 5 * swing)
+    const y = 97 + side * (1-balance) * (25 + 5 * swing)
+    if(!raised) {
+      d(ink,x-21,139,43,6)
+      d(g.world.ticks - m?.tug < 130 || balance === 1 ? cream : rose,x-19,140,39,3)
+      for(const s of [-1,1]) d(peach,x+s*20,96,5,2)
+    }
     d(rose, x - 1, 47, 3, y - 47)
     for (let j = 50; j < y - 10; j += 5) d(peach, x - 1, j, 2, 3)
     d(ink, x - 15, y - 12, 31, 25)
     d('#894757', x - 13, y - 10, 27, 21)
-    d(raised ? jade : peach, x - 14, y - 11, 29, 3)
+    d(balance === 1 ? jade : peach, x - 14, y - 11, 29, 3)
     glyph(b, x, y, side + 1)
   }
   lever(b, 254, 144, raised)

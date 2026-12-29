@@ -125,10 +125,10 @@ test('Nothing answers before the world is finished, and then she walks', async (
   await run(20)
   assert.ok(await making())
   for (const key of ['m', 'Escape', 'r', 'e']) await page.keyboard.press(key)
-  assert.ok(await page.getByRole('button', { name: 'Space to jump' }).isHidden())
+  assert.ok(await page.locator('#keys').getByText('Space').isHidden())
   await arrive(page)
   assert.ok(await page.locator('#journal').isHidden())
-  assert.ok(await page.getByRole('button', { name: 'Space to jump' }).isVisible())
+  assert.ok(await page.locator('#keys').getByText('Space').isVisible())
   assert.equal(await page.locator('#scene').getAttribute('data-phase'), 'playing')
   assert.equal(await page.locator('#scene.playing').count(), 0)
   await page.keyboard.down('d')
@@ -144,7 +144,7 @@ test('The last picture of the opening is the first of the game', async (t) => {
       await page.goto(address)
       await page.addStyleTag({
         content:
-          '#hud, #area, #message, .pad { visibility: hidden !important; animation: none !important }',
+          '#hud, #area, #message, #keys { visibility: hidden !important; animation: none !important }',
       })
       await page.waitForLoadState('networkidle')
     }
@@ -260,7 +260,7 @@ test('Whoever knows the way or presses a key waits less', async (t) => {
   const usual = await wait()
   const hurried = await wait('Space')
   assert.ok(hurried < usual / 2, [hurried, usual].join())
-  // She rests at a fire and comes back.
+  // She crosses into the next area and comes back.
   await page.keyboard.down('d')
   await run(40, 250)
   await page.keyboard.up('d')

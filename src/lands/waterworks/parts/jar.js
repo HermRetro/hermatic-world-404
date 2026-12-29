@@ -66,6 +66,8 @@ const look = {
 
 const kind = {
   ...jack,
+  touchedBy: {...jack.touchedBy, key:true,bobbin:true},
+  acceptsTool: (it,w,tool)=>tool === 'cable' ? !isFull(it,w) : !!it.press && isFull(it,w),
   always: true,
   layer: -2,
   start(it, w) {

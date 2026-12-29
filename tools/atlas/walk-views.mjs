@@ -38,7 +38,12 @@ export function platforms(site, base, ceilingSource) {
     add(shelf, 'shelf-' + (i + 1), 'shelf', site.name + ' ledge ' + (i + 1))
   for (const [i, flight] of (site.steps ?? []).entries())
     for (const [j, step] of flight.steps.entries())
-      add(step, 'stairs-' + (i + 1) + '-' + (j + 1), 'step', flight.deck.trail + ' step ' + (j + 1))
+      add(
+        step,
+        'stairs-' + (i + 1) + '-' + (j + 1),
+        'step',
+        (flight.gallery ?? flight.deck).trail + ' step ' + (j + 1),
+      )
   for (const [i, ridge] of (site.obstacles ?? []).entries())
     for (const [j, piece] of ridge.pieces.entries()) {
       add(
@@ -63,7 +68,12 @@ export function platforms(site, base, ceilingSource) {
       links,
     })
   if (site.spring)
-    place('spring', site.spring.kind + ' spring', site.spring.x, site.floor.surface(site.spring.x))
+    place(
+      'spring',
+      site.spring.kind + ' spring',
+      site.spring.x,
+      site.spring.ground.surface(site.spring.x),
+    )
   if (site.wheel) place('wheel', site.name + ' wheel', site.wheel.x, site.floor.surface(site.wheel.x))
   if (site.cable) {
     const { name, x, y, to } = site.cable
@@ -131,13 +141,13 @@ export function climbViews(routes, origin) {
       objects.push({
         ...base,
         ...point,
-        id: id + '/overlook',
-        name: route.name + ' overlook',
         kind: 'lookout',
         hitLine: lookout.points,
         links: [id, id + '/lookout'],
+        id: id + '/overlook',
+        name: route.name + ' overlook',
       })
-    for (const [j, surface] of route.ledges.entries())
+    for (const [j, surface] of route.perches.entries())
       objects.push({
         ...base,
         ...middle(surface),

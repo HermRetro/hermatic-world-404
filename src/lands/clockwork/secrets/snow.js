@@ -42,7 +42,13 @@ const scale = small({
   },
   lives(it, w, dt) {
     if (it.full === 1) return
-    it.full = falls.has(w.weather()) ? Math.min(1, it.full + dt / heavy) : Math.max(0, it.full - dt / 20)
+    // The same white dust caps the sill when it is clear. A gust
+    // blowing from the drift at the left shakes it into the pan.
+    const flurry = w.gear.tools.pocket.wind(it.x-24,it.y-24)>0
+    if (flurry && w.ticks % 20 === 0)
+      w.puff({x:it.x-50,y:it.y-64, vx:46,vy:-24,spread:12, count:3,gravity:100,life:0.65,colors:['#eafff6','#a9d3d8']})
+    const rate = flurry ? 2 : falls.has(w.weather()) ? 1 : 0
+    it.full = rate ? Math.min(1, it.full + dt*rate / heavy) : Math.max(0, it.full - dt / 20)
     if (it.full < 1) return
     w.noise('settle', it.x, it.y - 40)
     w.noise('rope', it.x + 30, it.y - 60)
@@ -197,5 +203,5 @@ export const snow = [
   at(166, 16, owl({ id: 'snow-owl', dye: snowy, perches: [[130, -20], [40, 16]] })), // prettier-ignore
   at(191, 17, rocker({ id: 'rocking-horse' })),
   at(195, 17, label({ text: labels.rockingHorse, look: 'stake', width: 84, layer: 1, dx: 8 })),
-  at(199, 17, { ...hatBox, dx: -6 }),
+  at(198, 17, hatBox),
 ] // prettier-ignore

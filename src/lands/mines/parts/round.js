@@ -179,6 +179,14 @@ const ear = {
 export const pointsEar = (options) => ({ kind: ear, w: 24, h: 52, ...options })
 
 const arm = {
+  // The signal wire can carry a pull but it has no return spring.
+  // The sound still has to make the journey from this station.
+  touchedBy: {
+    bobbin(it,w) {
+      w.call('bell', it.x, it.y - it.h + 7, it, loud)
+    }
+  },
+  toolPoint: (it) => ({x:it.x, y:it.y - it.h + 7}),
   layer: -2,
   step(it, w) {
     const past = w.time - (it.land.state.turned ?? -9) - clacks

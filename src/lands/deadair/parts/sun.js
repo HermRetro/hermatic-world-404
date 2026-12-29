@@ -21,6 +21,23 @@ const face = ({ d, disk, line }) => {
   d('#c57351', 11, 10, 2, 1)
 }
 
+// The hook stays in the map even when the sun is having another life.
+export const hook = {
+  page: 'now',
+  w: 18,
+  h: 52,
+  kind: {
+    layer: -3,
+    paint({ x, y }, b) {
+      b.d(ink, x - 2, y - 50, 5, 50)
+      b.d('#6d7ba4', x - 1, y - 50, 2, 50)
+      b.d(ink, x - 8, y - 3, 17, 3)
+      b.d('#8d9cc4', x - 7, y - 2, 15, 1)
+      b.d('#fff3bb', x - 1, y - 51, 3, 3)
+    },
+  },
+}
+
 /** The sun of the weather map. It hangs on its nail until somebody takes it; `sun-gone` says that it is away. */
 export function sun({ from, ...more }) {
   const it = belongs(

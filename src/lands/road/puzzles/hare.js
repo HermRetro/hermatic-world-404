@@ -1,7 +1,7 @@
 import { pose } from '../../kit/parts/creatures/art.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { ring } from '../../kit/ring.js'
-import { peach } from '../../../art/brush.js'
+import { cream, peach } from '../../../art/brush.js'
 import { prints } from '../texts.js'
 import { at } from '../secrets/watch.js'
 
@@ -88,6 +88,7 @@ function rings(it, w, n) {
 }
 
 const cord = {
+  touchedBy:{bobbin:true,fork:true,key:true},
   reach: 13,
   sign: { x: 0, y: -44 },
   start: (it) => (it.at = -9),
@@ -108,6 +109,9 @@ const cord = {
     const { beam, look, dir } = places[it.n]
     const up = w.kept(all) || w.time - all.near < 8
     hares[up ? 'pricks' : look](b, beam[0], beam[1], dir)
+    const left = Math.ceil(fast - (w.time - Math.max(...all.rung)))
+    if (!w.kept(all))
+      for (let i=0;i<left;i++) b.d(cream,beam[0]-14+i*4,beam[1]+3,2,2)
     const age = w.time - it.at
     if (age > 1.2) return
     const swing = w.reduced ? 3 : Math.round(4 * Math.cos(age * 9) * (1 - age / 1.2))
@@ -118,5 +122,9 @@ const cord = {
 
 export const hare = [
   { kind: bells, id: 'hare', x: 2600, y: at(2600), w: 16, h: 16 },
-  ...places.map(({ x }, n) => ({ kind: cord, id: 'hare-bell-' + n, n, x, y: at(x), w: 14, h: 34 })),
+  ...places.map(({ x }, n) => ({
+    kind: cord, id: 'hare-bell-' + n, n, x, y: at(x), w: 14, h: 34,
+    // The whole low cord, right back to the little bronze bell.
+    ...(n === 0 && { x: 1878, w: 52, reach: 8 }),
+  })),
 ]

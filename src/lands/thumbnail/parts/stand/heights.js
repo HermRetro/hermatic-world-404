@@ -5,7 +5,11 @@ import { scenery } from '../dotted.js'
 
 const [wood, pale, deep] = ['#84614f', '#b0805a', '#5a3d45']
 /** @param {{ w: number, h: number, layer?: number, paint: (b: any) => void, live?: any }} plan */
-const stands = ({ w, h, layer = -4, ...plan }) => ({ w, h, kind: scenery({ w, h, layer, ...plan }) })
+const stands = ({ w, h, layer = -4, ...plan }) => ({
+  w,
+  h,
+  kind: scenery({ w, h, layer, n: 2, ...plan }),
+})
 
 /** One hill lives here, and it has one box for letters. */
 export const mailbox = stands({
@@ -106,24 +110,6 @@ export const easel = stands({
     d(pale, 3, 40, 42, 2)
     d('#cf6a5d', 9, 37, 7, 2)
     d('#2f7f97', 33, 37, 6, 2)
-  },
-})
-
-/** For squares that are thirsty. */
-export const trough = stands({
-  w: 50,
-  h: 18,
-  paint({ d }) {
-    d(ink, 1, 2, 48, 14)
-    d(wood, 2, 3, 46, 12)
-    d(pale, 2, 3, 46, 1)
-    d(deep, 2, 9, 46, 1)
-    d('#2f7f97', 5, 3, 40, 3)
-    d('#d6f0e0', 9, 3, 9, 1)
-    for (const x of [6, 39]) {
-      d(ink, x, 12, 6, 6)
-      d(deep, x + 1, 13, 4, 5)
-    }
   },
 })
 

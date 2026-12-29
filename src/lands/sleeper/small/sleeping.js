@@ -16,7 +16,7 @@ const bedside = (col, id, dx = 0) =>
     id,
     dx,
     dy: -34,
-    reach: 40,
+    reach: 13,
     word: prompts.pull,
     layer: -2,
     w: 10,
@@ -26,6 +26,11 @@ const bedside = (col, id, dx = 0) =>
     paint(b, x, y, u, it) {
       const { d, disk } = b
       const on = (it.times ?? 0) % 2 === 0
+      d(ink, x, y-26, 9,5)
+      d('#a85c50', x+1,y-25,7,3)
+      d('#ffcc87',x+4,y-24)
+      d(ink, x + 2, y - 24, 3, 13)
+      d('#a85c50', x + 3, y - 23, 1, 12)
       d(ink, x - 1, y - 13, 7, 2)
       disk(ink, x, y - 7, 6, 5)
       disk(on ? '#ffdf85' : '#7c4650', x, y - 7, 5, 4)
@@ -66,7 +71,6 @@ export const sleeping = [
   plate(272, 28, signs.compartmentFive, 78, -12),
   at(258, 25, life.moths({ goal: 'lamp' })),
   at(262, 33, life.mouse({ nest: -90, range: 60 })),
-  vent(246, 18, 'dig'),
   vent(257, 18, 'snore'),
   put(264, 18, {
     id: 'skylight',

@@ -92,7 +92,7 @@ test('Exterior silhouettes meet the path across their bases without covering the
   const bounds = new Map([
     [1996, [-42, 33]],
     [2585, [-49, 49]],
-    [-1855, [-52, 52]],
+    [-1796, [-52, 52]],
     [-1100, [-52, 52]],
     [3410, [-43, 43]],
     [5060, [-52, 52]],

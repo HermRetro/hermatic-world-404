@@ -87,11 +87,14 @@ test('Nine hulls in the yard hold nine different notes', () => {
   assert.equal(new Set(notes).size, 9)
 })
 
-test('Forty lights look up once when she sits down with them', () => {
+test('One light per column of roof. They look up once when she sits down with them', () => {
   const { thing, run, wait } = stand(257, 51)
   const home = thing('sleepers')
   wait(2)
-  assert.ok(home.home.length > 24, String(home.home.length))
+  assert.equal(home.home.length, 14)
+  for(const [i, light] of home.home.entries()){
+    if (i>0) assert.ok(light.x - home.home[i-1].x >= 12, 'separate beds')
+  }
   assert.equal(home.sat, 0)
   run('down', seconds(2))
   assert.ok(home.sat > 0.5)

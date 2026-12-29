@@ -256,15 +256,15 @@ const barrow = toy({
 })
 
 export const atAsh = [
-  at(194, 35, cooker),
-  at(192, 35, { ...table, dx: -19 }),
-  at(188, 35, { ...drawer, dx: 11 }),
+  at(194, 35, { ...cooker, w:20, reach: 5 }),
+  at(192, 35, { ...table, dx: -21, w: 20, reach: 4 }),
+  at(188, 35, { ...drawer, dx: 11, w:18, reach: 4 }),
   at(188, 31, { ...coats, free: true, dx: -2, dy: 2 }),
   at(193, 29, { ...bed, dx: 2 }),
   at(193, 27, { ...lookout, free: true, dx: 14, dy: -8 }),
   at(192, 32, { ...calendar, free: true, dy: 0, dx: -6 }),
   at(173, 38, { ...pipe, free: true, dx: 12, dy: 14 }),
-  at(161, 35, { ...grate, dx: 0 }),
-  at(164, 35, { ...barrow, dx: 2 }),
+  at(161, 35, { ...grate, reach:3 }),
+  at(165, 35, { ...barrow, w:22, reach: 5, dx: 4 }),
   at(183, 35, whirl({ up: 46, r: 9, first: 2, dx: 5 })),
 ].flat()

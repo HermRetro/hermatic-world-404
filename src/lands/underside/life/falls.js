@@ -1,4 +1,5 @@
 import { ink } from '../../../art/brush.js'
+import { glass as pane } from '../look/garden.js'
 import { trinket } from '../parts/trinket.js'
 import { duckTones, floating } from '../parts/ducks.js'
 import { there } from './plughole.js'
@@ -22,15 +23,14 @@ const tones = [
 ]
 const spots = [
   [3, 4],
-  [17, 4],
   [31, 4],
   [3, 18],
-  [31, 18],
 ]
 /** Wooden shoes, two boards of them. One pair is always about to leave. */
 const shoes = {
   wide: 46,
   tall: 30,
+  reach: 1,
   lasts: 2.4,
   prompt: 'Knock',
   sound: 'wood',
@@ -108,6 +108,8 @@ const can = {
   wide: 24,
   tall: 18,
   lasts: 2,
+  reach: 4,
+  touchedBy: { bobbin: true },
   before: 12,
   prompt: 'Tip',
   sound: ['drip', 'pour'],
@@ -133,7 +135,7 @@ const can = {
     for (let n = 0; n < 9; n++) {
       const v = u * 1.7 - n * 0.09
       if (v <= 0 || v >= 1) continue
-      p(n % 3 ? glass[2] : cream, 23 + R(5 * S(n * 2.4) * v), 12 + R(34 * v * v), 1, 3)
+      p(n % 3 ? glass[2] : cream, 23 + R(5 * S(n * 2.4) * v), 12 + R(43 * v * v), 1, 3)
     }
   },
 }
@@ -146,24 +148,22 @@ function rings(p, { u }) {
     if (r < 2 || r > 17) continue
     for (let n = 0; n < 40; n++) {
       const a = (n * Math.PI) / 20
-      p(glass[3], 40 + R(2 * r * Math.cos(a)), 19 + R(r * S(a)), 2, 1)
+      p(glass[3], pane.wide / 2 + R(1.55 * r * Math.cos(a)), pane.tall / 2 + R(r * S(a)), 2, 1)
     }
   }
 }
 
 export const falls = [
-  trinket({ id: 'robe', col: 106.5, floor: 14, ...robe }),
-  trinket({ id: 'shoes', col: 104.2, floor: 14, ...shoes }),
-  trinket({ id: 'watering-can', col: 111, floor: 4, ...can }),
+  trinket({ id: 'robe', col: 106.75, floor: 14, reach: 3, ...robe }),
+  trinket({ id: 'shoes', col: 104, floor: 14, ...shoes }),
+  trinket({ id: 'watering-can', col: 110.625, floor: 5, ...can }),
   // Whoever is behind the glass is looked at in `look/garden.js`. Here it is only tapped.
   trinket({
     id: 'glass-tapped',
-    col: 112.5,
-    floor: 4,
+    ...pane,
     free: true,
-    dy: -5,
-    wide: 80,
-    tall: 38,
+    reach: 2,
+    touchedBy: { fork: true },
     lasts: 1.2,
     layer: 0,
     prompt: 'Tap',

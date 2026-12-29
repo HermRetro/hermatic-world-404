@@ -84,6 +84,11 @@ function judge(it, w, dt) {
 
 const kind = {
   layer: -1,
+  // Ask the regular guest to show what this door weighs. Step back
+  // to watch it or it will shy away from the scale.
+  hear(it,w,{name}) {
+    if (name==='whistle' && !it.guest) it.wait=0
+  },
   start(it) {
     Object.assign(it, {
       guest: 0,

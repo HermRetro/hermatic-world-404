@@ -1,13 +1,11 @@
 import { sampleFooting } from '@hermretro/hermatic-engine/art'
 import { floorAt } from '../atlas.js'
+import { lastSpan } from '../court.js'
 import { ink, peach, plum } from '../../art/brush.js'
 
 // Two level sections survive the collapse. The spring and chain sit inside
 // the western arches. At the wheel the intake taps the last eastern shaft.
-const sections = [
-  [2740, 2855, 2978],
-  [3544, 3630],
-]
+const sections = [[2740,2855,2978]]
 const meridian = 9020
 
 function vault({ d }, x, end, top) {
@@ -39,6 +37,28 @@ function pier({ d, hanging }, x, top) {
   hanging(x + 12, top + 7, 36)
 }
 
+// The surviving arch is also the lift frame. Its cap is low enough to
+// reach in two jumps. A deep recess keeps the moving lantern legible.
+function lanternVault({d}) {
+  const {left,right,top}=lastSpan
+  for (let x=left-15;x<=right+15;x++){
+    const u=Math.abs(x-(left+right)/2)
+    const side=u>=28
+    const y=side ? floorAt(x)+1 : top+9+Math.round(24*(1-Math.sqrt(1-(u/29)**2)))
+    const rim=side && (u<31 || u>56)
+    d(rim?ink:'#29223c',x,top,1,y-top)
+    if(side && !rim){
+      d(u>43?'#322940':'#3d3048',x,top+5,1,y-top-5)
+      for(let v=top+15;v<y;v+=19)d('#241e37',x,v)
+    }
+    if(u<44){
+      d(ink,x,top,1,6)
+      d('#734856',x,top+1,1,3)
+      d('#b27161',x,top+1)
+    }
+  }
+}
+
 function orrery({ d }, x) {
   const top = floorAt(x) - 64
   const height = sampleFooting(x - 9, x + 9, floorAt).bottom - top
@@ -62,5 +82,6 @@ export function paintPiers(b, left, right) {
     for (let i = 1; i < piers.length; i++) vault(b, piers[i - 1], piers[i], top)
     for (const x of piers) pier(b, x, top)
   }
+  if (lastSpan.right+15 >=left && lastSpan.left-15 <right) lanternVault(b)
   if (left <= meridian + 14 && right > meridian - 13) orrery(b, meridian)
 }

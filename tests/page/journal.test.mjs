@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { setTimeout } from 'node:timers/promises'
 import { browserName, launch } from '../../tools/browser.mjs'
 import { serveBench } from '../helpers/bench-site.mjs'
-import { arrive, holdClock, patience, serve, visit } from '../helpers/site.mjs'
+import { arrive, holdClock, patience, serve, visit } from '../helpers/road-site.mjs'
 import bench, { everywhere } from '../lands/benches/interface.js'
 
 const [left, top] = bench.at

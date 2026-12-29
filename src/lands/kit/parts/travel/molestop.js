@@ -34,14 +34,33 @@ function tunnel(it, w) {
   const [x, y] = [it.x + side * seat, it.y]
   const at = (dx, dy, bend) => ({ x: x + side * dx, y: y + dy, bend })
   const wall = [130, 180, 230].every((dx) => !openAt(w, x + side * dx, y - 20))
-  const down = wall ? 0 : 76
+  const down = it.cutting ? 82 : wall ? 0 : 76
   // Water or a cave behind the hill: the dug part ends with a square of earth before it.
   // Neither may it lie in a narrow shaft and end only beyond that.
   const buried = (dx) =>
     [0, 16, 32, 48].every((more) => !openAt(w, x + side * (dx + more), y + down - 20))
   const end = [350, 330, 310, 290].find(buried) ?? 270
+  // On the Old Road the rails descend into a cutting at the edge of the deck.
+  // A mound here would bury both the grove door and its woodpecker.
+  if (it.cutting) return [at(0, 0), at(38, 0, 16), at(113, down, 30), at(end, down)]
   if (wall) return [at(0, 0), at(end, 0)]
   return [at(0, 0), at(96, 0, 40), at(226, 76, 50), at(end, 76)]
+}
+
+// An open cutting has no outer wall to hide the unlit railway. The
+// lamplight precedes the carriage, then the ground goes dark behind it.
+function cutting(back, stop) {
+  return {
+    ...back,
+    paint(it,b,w,t) {
+      if (!stop.lit) return
+      b.ctx.save()
+      b.ctx.globalAlpha *= stop.lit
+      back.paint(it,b,w,t)
+      b.ctx.restore()
+    },
+    light: () => stop.lit ? back.light() : [],
+  }
 }
 
 const kind = {
@@ -56,8 +75,11 @@ const kind = {
     lay(it, w, left, right)
     for (const part of it.parts ?? []) w.remove(part)
     Object.assign(it, { car: null, known: false, rung: -9, due: null, thin: 0 })
-    it.sunk = depths(it, w)
-    it.hill = hillOf(it)
+    it.lit = 0
+    if (!it.cutting) {
+      it.sunk = depths(it, w)
+      it.hill = hillOf(it)
+    }
     it.points = tunnel(it, w)
     // The dug part is drawn like that of any ride, only that nothing but the cart ever runs on it.
     Object.assign(it, { art: stub, line: track(it.points), halts: [], trip: null, bound: null, s: 0 })
@@ -65,7 +87,7 @@ const kind = {
     const { line } = it
     const area = { w: line.right - line.left + 200, h: line.bottom - line.top + 200, free: true }
     const { back } = lined(stub, it, w)
-    it.parts = [w.add(it.land, { kind: back, x: (line.left + line.right) / 2, y: line.bottom, ...area })]
+    it.parts = [w.add(it.land, { kind: it.cutting ? cutting(back,it) : back, x: (line.left + line.right) / 2, y: line.bottom, ...area })]
   },
   prompt: (it) => (it.car || it.due !== null ? null : prompts.ring),
   wants: (it) => kind.prompt(it),
@@ -78,7 +100,10 @@ const kind = {
   },
   step(it, w, dt) {
     attend(it, w)
-    it.thin = Math.max(0, Math.min(1, it.thin + (hides(it, w.hero) ? dt : -dt) * 5))
+    if (it.cutting) {
+      const passing = it.due !== null || !!it.car
+      it.lit = w.reduced ? Number(passing) : Math.max(0, Math.min(1,it.lit + dt * (passing ? 2 : -1.2)))
+    } else it.thin = Math.max(0, Math.min(1, it.thin + (hides(it, w.hero) ? dt : -dt) * 5))
     if (it.due === null) return
     if (it.due === answer) w.noise('rumble', it.x + it.side * 200, it.y)
     it.due -= dt
@@ -92,8 +117,10 @@ const kind = {
     const [x, y] = [R(it.x), R(it.y)]
     const at = (dx) => x + side * dx
     if (it.car) foresee()
-    if (it.sunk[0] > 2) tip(b, it, at(hole))
-    portal(b, at(hole), y, side)
+    if (!it.cutting) {
+      if (it.sunk[0] > 2) tip(b, it, at(hole))
+      portal(b, at(hole), y, side)
+    }
     // A bent pole, with the lamp on the side of the platform.
     const pole = at(lantern)
     art.beam(b, pole, y - 58, y, 5)
@@ -116,6 +143,7 @@ const kind = {
       b.d(ink, x + u - 1, y + 6, 6, 5)
       b.d(wood.dark, x + u, y + 6, 4, 4)
     }
+    if (it.cutting) return
     const { ctx } = b
     const before = ctx.globalAlpha
     ctx.globalAlpha = before * (1 - 0.6 * it.thin)
@@ -284,6 +312,7 @@ function hill(b, x, y, side) {
  *
  * - `stop` its name in the list of stops (net `moles`)
  * - `side` 1 or -1, where the hole is. The hill reaches 10 squares that way
+ * - `cutting` set into the ground instead of a mound above it
  * - `sets` a signal of its own land that is on for good once she has come here by cart
  */
 export const moleStop = ({ stop: name, side = 1, ...more }) => ({

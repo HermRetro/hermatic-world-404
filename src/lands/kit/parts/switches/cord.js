@@ -18,6 +18,7 @@ function pull(it, w) {
 }
 
 const cordKind = {
+  touchedBy: { bobbin: true, key: true },
   runsOn: true,
   layer: 1,
   reach: 16,

@@ -41,7 +41,10 @@ const tidied = (it, w, one) =>
 
 function look(it, w) {
   const h = w.hero
-  if (h?.sit > patience.her && lost(h) && stillThere(it, w, h) && it.told !== h) return h
+  // A whistle from the needles is enough to draw their attention.
+  // The cloth only closes around a still passenger.
+  const called = w.gear.tools.pocket.last?.tool === 'flag'
+  if ((h?.sit > patience.her || (h?.sit>0.3 && called)) && lost(h) && stillThere(it, w, h) && it.told !== h) return h
   for (const one of w.awake) {
     if (!one.what || one.land !== it.land || it.leaves.includes(one.name)) continue
     const aside = !!tidied(it, w, one)

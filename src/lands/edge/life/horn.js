@@ -5,7 +5,6 @@ import { sign } from '../../kit/parts/notes/sign.js'
 import { mention } from '../../kit/parts/notes/shared.js'
 import { at } from '../../kit/place.js'
 import { chalk, ink, silk, wood } from '../look/tones.js'
-import { roller } from '../parts/roller.js'
 import { swing, toy } from '../parts/toy.js'
 import { papers, signs } from '../texts.js'
 
@@ -13,7 +12,7 @@ import { papers, signs } from '../texts.js'
 // lives as far out as one can.
 const R = Math.round
 
-// Seven telescopes made of tins, all of them pointing down. Each knows one place worth a look, in squares.
+// The sliding eyepiece has a stop for every view. All seven fit on the same rail.
 const views = [
   [22, 40],
   [82, 42],
@@ -23,14 +22,15 @@ const views = [
   [184, 60],
   [209, 24],
 ]
-const apart = 13
+const apart = 8
 const from = -((views.length - 1) * apart) / 2
 const which = (it, w) => Math.max(0, Math.min(views.length - 1, R((w.hero.x - it.x - from) / apart)))
 const telescopes = toy({
   id: 'telescopes',
-  w: 96,
+  w: 58,
   h: 30,
-  reach: 4,
+  reach: 1,
+  touchedBy: { lens: true },
   layer: -2,
   asks: 'Look through',
   begin(it) {
@@ -45,20 +45,24 @@ const telescopes = toy({
     w.glance(it.land.left + col * 16 + 8, it.land.top + row * 16, 2.2)
   },
   draw({ d, line }, now) {
-    d(ink, -47, -13, 94, 4)
-    d(wood[2], -46, -12, 92, 2)
-    d(wood[0], -46, -12, 92, 1)
-    for (const u of [-44, 41]) d(wood[3], u, -9, 3, 9)
-    for (const [n] of views.entries()) {
+    const slot = which(now.it, now.w)
+    d(ink, -29, -13, 59, 6)
+    d(wood[2], -28, -12, 57, 4)
+    for (const u of [-26, 23]) d(wood[3], u, -7, 3, 7)
+    const tints = [silk[1], chalk[2], '#94a6d0', silk[0], chalk[3], '#b98a7c', chalk[1]]
+    for (const [n, tint] of tints.entries()) {
       const x = from + n * apart
-      const nod = now.it.last === n ? R(2 * swing(now, 8, 2)) : 0
-      const tone = [silk[1], chalk[2], '#94a6d0', silk[0], chalk[3], '#b98a7c', chalk[1]][n]
-      line(ink, x + 4, -24 + nod, x - 3, -13, 7)
-      line(tone, x + 4, -24 + nod, x - 2, -14, 5)
-      line(chalk[0], x + 2, -24 + nod, x - 4, -15)
-      d(ink, x + 1, -28 + nod, 6, 3)
-      d(chalk[4], x + 2, -27 + nod, 4, 1)
+      d(ink, x - 2, -12, 6, 4)
+      d(tint, x - 1, -11, 4, 2)
     }
+    const x = from + slot * apart
+    const nod = now.it.last === slot ? R(2 * swing(now, 8, 2)) : 0
+    d(silk[0], x - 2, -7, 6, 1)
+    line(ink, x + 5, -29 + nod, x - 3, -14, 8)
+    line(tints[slot], x + 5, -29 + nod, x - 2, -15, 6)
+    line(chalk[0], x + 3, -29 + nod, x - 4, -16)
+    d(ink, x + 2, -32 + nod, 8, 3)
+    d(chalk[4], x + 3, -31 + nod, 6, 1)
   },
 })
 
@@ -132,7 +136,7 @@ const nest = {
     const [x, y] = [R(it.x), R(it.y)]
     d(ink, x - 12, y - 6, 24, 6)
     for (let n = 0; n < 11; n++)
-      d(wood[1 + (n % 3)], x - 13 + n * 2, y - 6 + ((n * 5) % 5), 5 + (n % 3), 1)
+      d(wood[1 + (n % 3)], x - 13 + n * 2, y - 6 + ((n * 3) % 5), 5 + (n % 3), 1)
     d(silk[0], x - 5, y - 8, 3, 2)
     d(chalk[0], x + 1, y - 8, 4, 2)
     d('#99e3ca', x + 6, y - 7, 2, 1)
@@ -178,15 +182,14 @@ const pillow = toy({
 })
 
 export const horn = [
-  at(60, 15, skySquare({ sky: 'stars', dx: 32 })),
+  at(60, 15, skySquare({ sky: 'stars', dx: 39, reach: 11 })),
   at(60, 15, telescopes),
   at(63, 14, { kind: drawing, era: 'now', free: true, w: 50, h: 30, dx: -16, dy: -2 }),
-  at(57, 15, { ...bucket, dx: -6 }),
+  at(57, 15, { ...bucket, dx: 5, reach: 4 }),
   at(63, 11, sign({ id: 'star-stone', text: signs.starStone, look: 'stone', font: 'small', width: 34 })),
   at(52, 2, { kind: nest, era: 'now', w: 26, h: 8, dx: 4 }),
   at(52, 2, magpie({ id: 'jackdaw', dye: jackdaw, nest: [0, -4] })),
   at(51, 2, find({ id: 'horn-button', look: 'button', way: 'take' })),
   at(65, 21, pane),
   at(64, 21, pillow),
-  at(62, 11, roller({ id: 'horn-roller', range: 40 })),
 ]

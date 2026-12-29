@@ -84,6 +84,21 @@ function face(it, x, y, ctx) {
   }
 }
 
+// A tug brings a loose thing nearer. Snapping the umbrella sends it the other way.
+// Thread cannot steal from a shelf or tear a stone out of a wall.
+function toss(it, w, h, tool) {
+  if (it.stuck || it.broken || holderOf(it) || !it.kind.lifts || it === h.ground) return 'locked'
+  const pull = tool === 'bobbin'
+  const way = Math.sign(it.x - h.x) || h.dir
+  const heavy = Math.max(1, it.weight)
+  it.vx = (pull ? -105 : 166) * way / heavy
+  it.vy = -(pull ? 95 : 145) * sense(it) / heavy
+  it.loose = 0
+  it.under = it.placed = null
+  w.call(pull ? 'creak' : 'rustle', it.x, it.y, it, 100)
+  return 'throw'
+}
+
 const own = new Set('start step light cold kindle hear near over touch landed bumped'.split(' '))
 
 /**
@@ -140,6 +155,8 @@ export function load({
   const list = [paint].flat()
   const kind = {
     ...more,
+    touchedBy: lifts ? { bobbin: toss, umbrella: toss } : null,
+    acceptsTool: (it,w) => !it.stuck && !it.broken && !holderOf(it) && it !== w.hero.ground,
     returns,
     floats,
     breaks,

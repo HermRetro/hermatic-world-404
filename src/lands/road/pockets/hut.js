@@ -75,6 +75,7 @@ const cabin = {
 }
 
 const kettle = {
+  touchedBy:{bobbin:true,umbrella:true},
   layer: 1,
   sign: { x: 0, y: -12 },
   prompt: () => prompts.touch,

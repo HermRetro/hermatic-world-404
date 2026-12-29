@@ -64,21 +64,49 @@ const body = once(wide + 12, tall + 12, (b) => {
   d(shade, x + 10, y + 46, 18, 25)
 })
 
+// A wound spring and her hand turn the same shaft. Both cost tower time.
+function turn(it, w, dt) {
+  const { kept, state } = it.land
+  if (gone(it) || w.kept(it)) return null
+  state.hand = 1
+  const before = Math.floor(kept.turns)
+  const held = !!state.stuck && !state.goes
+  kept.turns = Math.min(turns, kept.turns + dt * (held ? eased : 1))
+  if (Math.floor(kept.turns * 6) !== Math.floor((kept.turns - dt) * 6))
+    w.noise('ratchet', it.x, it.y - 40)
+  const now = Math.floor(kept.turns)
+  if (now > before)
+    w.play(it, Math.min(4, Math.floor((now - 1) / 3)), { name: 'tick', up: eye + 22, range: 90 })
+  if (now === turns) done(w, it, { y: it.y - eye, sets: 'carillon' })
+  return kept.turns
+}
+
 const kind = {
   layer: -3,
   both: true,
   reach: 16,
+  winds: true,
+  toolPoint: (it) => ({ x: it.x, y: it.y - 32 }),
+  acceptsTool: (it, w) => !gone(it) && !w.kept(it),
+  touchedBy: {
+    key(it, w) {
+      it.wound = !it.wound
+      w.noise('key-ratchet', it.x, it.y - 32)
+    },
+  },
   start(it, w) {
     it.at = it.land.kept.t
     it.open = w.kept(it) ? 1 : 0
     it.last = 0
     it.hush = 0
+    it.wound = false
   },
   step(it, w, dt) {
     const { kept } = it.land
     const went = kept.t - it.at
     it.at = kept.t
     if (w.kept(it)) {
+      it.wound = false
       it.open = Math.min(1, it.open + dt * 0.7)
       it.hush = Math.max(0, it.hush - dt)
       return
@@ -89,6 +117,9 @@ const kind = {
     const now = Math.floor(kept.turns)
     if (now < it.last && went < 0 && near(it, w)) w.noise('ratchet', it.x, it.y - eye, { quiet: true })
     it.last = now
+    if (!it.wound) return
+    if (gone(it) || went < 0 || w.hero.sit > 0.4) it.wound = false
+    else turn(it, w, dt)
   },
   prompt(it, w) {
     if (gone(it)) return null
@@ -100,21 +131,8 @@ const kind = {
       w.noise('cloth', it.x, it.y - 30)
       return 'operate'
     }
-    return wind(it, w, h, (_, dt) => {
-      const { kept, state } = it.land
-      if (gone(it) || w.kept(it)) return null
-      state.hand = 1
-      const before = Math.floor(kept.turns)
-      const held = !!state.stuck && !state.goes
-      kept.turns = Math.min(turns, kept.turns + dt * (held ? eased : 1))
-      if (Math.floor(kept.turns * 6) !== Math.floor((kept.turns - dt) * 6))
-        w.noise('ratchet', it.x, it.y - 40)
-      const now = Math.floor(kept.turns)
-      if (now > before)
-        w.play(it, Math.min(4, Math.floor((now - 1) / 3)), { name: 'tick', up: eye + 22, range: 90 })
-      if (now === turns) done(w, it, { y: it.y - eye, sets: 'carillon' })
-      return kept.turns
-    })
+    it.wound = false
+    return wind(it, w, h, (_, dt) => turn(it, w, dt))
   },
   light: (it) => (gone(it) ? null : { x: it.x, y: it.y - eye, radius: 40 }),
   paint(it, b, w, t) {
@@ -122,6 +140,16 @@ const kind = {
     const [x, y] = [R(it.x), R(it.y)]
     b.ctx.drawImage(body(), x - 25, y - tall - 12)
     inside(it, b, w, x, y)
+    if (it.wound && !w.kept(it)) {
+      const u = w.reduced ? 4 : R(6 * Math.cos(it.land.kept.turns * 3))
+      b.d(ink, x - 1, y - 37, 3, 12)
+      b.d(light, x, y - 36, 1, 10)
+      for (const side of [-1, 1]) {
+        b.disk(ink, x + side * u, y - 37, 4)
+        b.disk(light, x + side * u, y - 37, 3)
+        b.disk(ink, x + side * u, y - 37, 1)
+      }
+    }
     // The marks: as many as there are turns on the spring.
     const wound = w.kept(it) ? turns : it.land.kept.turns
     for (const [n, [u, v]] of marks.entries()) {

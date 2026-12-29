@@ -5,9 +5,9 @@ import { decor } from '../../kit/paint/decor.js'
 import { xOf, yOf } from '../places.js'
 
 // The black glass is the front of the set, seen from inside. Whoever sits before it for a while sees the room on the
-// other side, and whoever sits in that room can be knocked to: three, one, two, as it is written over the way in.
+// other side, and whoever sits in that room can be knocked to: three, one, two, as the set in First Snow plays it.
 const R = Math.round
-const word = [3, 1, 2]
+export const word = [3, 1, 2]
 const [comes, apart, ends] = [4, 0.7, 1.3]
 const [wide, tall] = [160, 160]
 const dim = ['#0d0d1c', '#15152a', '#232440', '#3a3a5e', '#5d5d86', '#9a94b4']
@@ -95,13 +95,17 @@ export function groups(times) {
 }
 
 // Whoever is over there knocks back, slowly, and what was knocked stays on the glass for a while.
+export const beats = word.flatMap((many, group) => {
+  const before = word.slice(0, group).reduce((sum, n) => sum + n, 0)
+  return Array.from({ length: many }, (_, i) => ({
+    group,
+    i,
+    when: (before + i) * 0.42 + group * 0.75,
+  }))
+})
+
 function answers(it, w) {
-  let at = w.time + 0.9
-  it.answers = word.flatMap((many) => {
-    const some = Array.from({ length: many }, (_, i) => ({ at: at + i * 0.42, heard: false }))
-    at += many * 0.42 + 0.75
-    return some
-  })
+  it.answers = beats.map(({ when }) => ({ at: w.time + 0.9 + when, heard: false }))
   it.knocks = []
 }
 
@@ -248,11 +252,12 @@ function rings(it, { disk }, w, x, y) {
   const mine = groups(it.knocks)
   const heard = it.answers.filter((one) => one.heard).length
   const left = 12 - (w.time - it.marks)
-  const shown = it.answers.length ? heard : left > 0 ? 6 : 0
+  const known = it.land.state.decoded || w.on(it.land, 'knock')
+  const shown = it.answers.length ? heard : left > 0 || known ? beats.length : 0
   let n = 0
   for (const [g, many] of word.entries())
     for (let i = 0; i < many; i++, n++) {
-      const [u, v] = [x + 34 + g * 40 + i * 13, y + 142]
+      const [u, v] = [x + 34 + g * 40 + (i - (many - 1) / 2) * 11, y + 142]
       const full = (mine[g] ?? 0) > i
       if (n >= shown && !full) continue
       disk(full ? '#fff3bb' : '#8d9cc4', u, v, 5)

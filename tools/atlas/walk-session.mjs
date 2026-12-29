@@ -24,10 +24,10 @@ function findClimb(route, camera) {
       y: limit(route.cap.top + 1, y, route.bottom.y - 1),
       ground: route.line,
     }
-  // In a jumping route even the center of the shaft needs a real foothold.
+  // Start on the nearest real ledge, including on the axis of a shaft.
   let best,
     distance = Infinity
-  for (const ground of [...route.ledges, route.lookout]) {
+  for (const ground of [...route.perches, route.lookout]) {
     const u = limit(ground.left + 4, x, ground.right - 4)
     const v = ground.surface(u)
     const d = Math.hypot(x - u, y - v)
@@ -46,7 +46,10 @@ function findRoad(routes, camera, frame, approach) {
   const surfaces = [
     site.floor,
     ...site.walks,
-    ...site.walks.flatMap((deck) => deck.ramps),
+    ...(site.town?.decks.filter((w) => !w.secret) ?? []),
+    ...(site.platforms ?? []),
+    ...(site.homes ?? []).flatMap((p) => [p.balcony, ...(p.stoop ?? [])]),
+    ...(site.buildings ?? []).flatMap((hall) => hall.floors.slice(1)),
     ...(site.shelves ?? []),
     ...(site.steps ?? []).flatMap((flight) => flight.steps),
     ...(site.obstacles ?? []).flatMap((ridge) => ridge.pieces),
@@ -118,8 +121,8 @@ export function walkSession(routes, walking, camera, frame, settings = {}, trave
     },
     prompt() {
       if (walking.prompt) {
-        const cue = walking.prompt(game)
-        return { text: cue ? cue.key + ' · ' + cue.name : '' }
+        const action = walking.prompt(game)
+        return { text: action ? action.key + ' · ' + action.name : '' }
       }
       const stop = walking.contact(game)
       return { text: stop ? 'E · ' + stop.name : '' }

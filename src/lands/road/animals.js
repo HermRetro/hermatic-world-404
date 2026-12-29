@@ -1,6 +1,7 @@
 import { ink, peach } from '../../art/brush.js'
 import { emit } from '../../lighting/lights.js'
 import { floorAt } from '../../trails/atlas.js'
+import { placeOf } from './homes/mend.js'
 import { halo } from '../kit/behind/marks.js'
 import { speck } from '../kit/paint/raster.js'
 import { digger, fireflies, jay as blue, magpie } from '../kit/parts/creatures/index.js'
@@ -16,13 +17,14 @@ const scene = (id, x, w, own) => ({ kind: { layer: -2, ...own }, id, ...at(x), w
 
 // The jay looks down from the owl's snag, and carries what shines to its box in the west. Once the finches have the
 // box it leaves her things alone.
-const nest = { x: -2190, y: 60 }
-const perch = { x: -1430, y: 104 }
+const nest = placeOf('canopy-4')
+const snag = placeOf('burrows-4')
+const perch = { x: snag.x, y: snag.y - 22 }
 const jay = {
   ...magpie({
     id: 'jay',
     dye: blue,
-    nest: [nest.x - perch.x, nest.y - perch.y],
+    nest: [nest.x - perch.x, nest.y - 8 - perch.y],
     when: '!home:canopy-4',
   }),
   ...perch,
@@ -39,24 +41,6 @@ const leaves = scene('leaves', -2185, 230, {
     it.last = h.x
     const colors = [['#d9655a', '#efa855', '#98544e'][R(Math.abs(h.x) / 13) % 3]]
     w.puff({ x: h.x - h.dir * 16, y: h.y - 2, count: 1, vy: -62, gravity: 46, colors })
-  },
-})
-
-// Eyes under the great roots. They close pair by pair as she comes nearer, and open again behind her.
-const pairs = [-2052, -2004, -1951, -1902, -1846, -1799].map((x, n) => ({ x, up: 40 + ((n * 23) % 31) }))
-const eyes = scene('eyes', -1925, 320, {
-  paint(it, { d }, w, t) {
-    if (w.dark < 0.4) return
-    for (const [n, { x, up }] of pairs.entries()) {
-      const gap = Math.abs(w.hero.x - x)
-      if (gap < 58 + n * 7 || (!w.reduced && (t + n * 1.7) % 5.3 < 0.16)) continue
-      const y = R(floorAt(x)) - up
-      const look = Math.sign(w.hero.x - x)
-      for (const u of [-3, 2]) {
-        d('#ffdc92', x + u, y, 2, 2)
-        d(ink, x + u + (look > 0 ? 1 : 0), y, 1, 2)
-      }
-    }
   },
 })
 
@@ -180,5 +164,5 @@ export const animals = [
   jay,
   { ...digger({ id: 'digger', face: -1, naps: [23, 5] }), ...at(-745) },
   { ...fireflies({ id: 'fireflies' }), x: -660, y: R(floorAt(-660)) - 44 },
-  [leaves, eyes, cones, falls, flowers, boughs, spoons],
+  [leaves, cones, falls, flowers, boughs, spoons],
 ]

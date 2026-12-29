@@ -61,7 +61,15 @@ function crown(it) {
   return [R(one.x) + it.at[0] * one.dir, R(one.y) - it.at[1] - Math.max(0, lifted) - up]
 }
 
+function tip(it,w) {
+  it.phase='tips'
+  it.t = 0
+  w.noise('rustle', it.x, it.y, { soft: true })
+}
+
 const kind = {
+  touchedBy: { bobbin: tip, umbrella: tip },
+  acceptsTool: (it) => it.phase === 'lies' && !ownerOf(it)?.away,
   always: true,
   layer: 2,
   start(it, w) {
@@ -76,9 +84,7 @@ const kind = {
       const reach = h.ground && h.landing > 0 ? 64 : 15
       const beside = Math.abs(h.x - it.x) < reach && h.y > it.homeY - 26 && h.y < it.homeY + 3
       if (!beside || ownerOf(it)?.away) return
-      it.phase = 'tips'
-      it.t = 0
-      w.noise('rustle', it.x, it.y, { soft: true })
+      tip(it,w)
     } else if (it.phase === 'tips') {
       if (it.t < 0.45) return
       it.phase = 'falls'

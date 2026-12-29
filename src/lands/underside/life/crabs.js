@@ -65,7 +65,7 @@ const kind = {
   start(it) {
     it.clock = (whole * it.n) / it.many
     it.waved = -9
-    settle(it)
+    Object.assign(it, position(it.clock))
   },
   both: true,
   prompt: () => 'Greet',
@@ -78,21 +78,22 @@ const kind = {
   },
   step(it, w, dt) {
     const at = part(it.clock)
-    const dry = w.on(it.land, 'shower-off')
+    const shower = (it.shower ??= it.land.things.find((one) => one.name === 'shower'))
+    const dry = w.on(it.land, 'shower-off') || !shower.kind.wets(shower, it.y - it.h / 2)
     // Whoever has gone in comes out. Whoever has not stands in line, with a little distance.
-    const first = (one) => one.leg > at.leg || (one.leg === at.leg && one.far > at.far)
     it.others ??= it.land.things.filter((one) => one.kind === kind)
-    const crowded = it.others.some(
-      (one) =>
-        one !== it && one.leg === at.leg && first(one) && one.rests && Math.abs(one.x - it.x) < 20,
-    )
+    const crowded = it.others.some((one) => {
+      if (one === it || !one.rests) return false
+      const ahead = (one.clock - it.clock + whole) % whole
+      return ahead < 1.2 && Math.hypot(one.x - it.x, one.y - it.y) < 20
+    })
     const stops =
       round[at.leg].by === 'foot' && ((round[at.leg].waits && dry && at.far < 0.3) || crowded)
     it.rests = stops || w.time - it.waved < 1.6
     if (it.rests) return
     it.clock = (it.clock + dt) % whole
     const before = it.turned
-    settle(it)
+    Object.assign(it, position(it.clock))
     if (before !== it.turned && Math.abs(w.hero.x - it.x) < 320)
       w.noise('plip', it.x, it.y, { volume: 0.4 })
   },
@@ -126,14 +127,15 @@ function part(clock) {
   return { leg: 0, far: 0 }
 }
 
-function settle(it) {
-  const { leg, far } = part(it.clock)
+function position(clock) {
+  const { leg, far } = part(clock)
   const [from, to] = [round[leg], round[(leg + 1) % round.length]]
-  Object.assign(it, { leg, far, turned: !!from.turned })
-  it.x = from.x + (to.x - from.x) * far
+  const turned = !!from.turned
+  const x = from.x + (to.x - from.x) * far
   const falls = from.by === 'air' ? far * far : far
   // Their foot is on the other side of them, on the ceiling.
-  it.y = from.y + (to.y - from.y) * falls + (it.turned ? tall : 0)
+  const y = from.y + (to.y - from.y) * falls + (turned ? tall : 0)
+  return { x, y, leg, far, turned }
 }
 
 /** All of them, evenly along their round. */
@@ -143,8 +145,7 @@ export const queue = ({ id, many = 4 }) => {
     kind,
     n,
     many,
-    x: round[0].x,
-    y: round[0].y,
+    ...position((whole * n) / many),
     w: 18,
     h: tall,
   }))

@@ -93,7 +93,7 @@ function strayed(it, w, dt) {
   }
   it.missed = (it.missed ?? 0) + dt
   const [from, to] = limits(w, land).map((col) => lineAt(land, col))
-  if (it.fish && w.on(land, 'night')) return
+  if (it.fish && (w.on(land, 'night') || (it.under && land.kept.pan === it.title))) return
   const reach = it.side === wet && it.x > from && it.x < to
   if (reach && it.content) return
   // What was put on something, a pan or a scale, was put there.
@@ -153,6 +153,8 @@ export function crossing({ fish, dries = null, stays = null, ...dry }) {
   /** @type {any} */
   const kind = {
     ...plain,
+    // Loose bindings catch on the traveller's thread. Scales slip through.
+    acceptsTool: (it, w) => !it.fish && plain.acceptsTool(it, w),
     fish,
     dry: [made.w, made.h],
     start(it, w) {

@@ -34,7 +34,7 @@ const { receipt } = drawn(papers, drawings)
 const loose = [
   at(348, 27, square({ art: 'marsh-1', roam: 0 })),
   at(177, 13, square({ art: 'marsh-4', roam: 0 })),
-  at(284, 14, note({ id: 'page:nell-7', lies: 'crack', dx: 35 })),
+  at(284, 14, note({ id: 'page:nell-7', lies: 'crack', dx: 20 })),
   at(70, 14, note({ id: 'page:kit-2', lies: 'leaning' })),
   at(98, 16, note({ id: 'page:visitors-1', lies: 'flat', page: 'house', dx: 14, dy: -12, free: true })),
   at(161, 53, tinDuck),

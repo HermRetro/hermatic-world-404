@@ -15,7 +15,7 @@ uniform sampler2D picture;
 uniform int kind;
 uniform ivec2 origin;
 uniform ivec2 moved;
-uniform float knobs[12];
+uniform float knobs[13];
 uniform vec3 inks[9];
 uniform vec3 circles[12];
 uniform vec4 plots[16];
@@ -52,11 +52,11 @@ ivec2 grained(ivec2 p,ivec2 grain){
 }
 // The noise of the air belongs to the glass, the noise of the ground to the ground, and what lives brings
 // its own. How light the picture was says how much of the noise is light. Knobs: cut, still, hush, grain
-// across and down, shade, fray, line that is being written, height of the picture, bond, bright, stays.
+// across and down, shade, fray, line that is being written, height of the picture, bond, bright, stays, reception.
 vec3 snowed(vec3 c,ivec2 at,ivec2 world){
   if(cleared(world))return c;
   bool still=knobs[1]>0.;
-  if(is(c,inks[6]))return still?inks[5]:inks[4];
+  if(is(c,inks[6]))return still&&knobs[12]==0.?inks[5]:inks[4];
   if(is(c,inks[7]))return inks[5];
   ivec2 grain=ivec2(knobs[3],knobs[4]);
   ivec2 own=grained(world,grain),drifting=grained(at+moved,grain);
@@ -64,6 +64,24 @@ vec3 snowed(vec3 c,ivec2 at,ivec2 world){
   bool ground=lit>knobs[0];
   if(below>0.){ground=false;shade=0.;}
   else if(below>-14.&&knobs[7]<1.&&!still)return speck(drifting)<.5?inks[1]:inks[8];
+  // A better aerial. Separate the fixed grain on the slopes from what drifts in
+  // the sky. When the signal comes up, the bright rim is the last part to fade.
+  if(knobs[12]>0.&&below<=0.){
+    float signal=knobs[12];
+    if(ground){
+      float depth=smoothstep(knobs[0],knobs[10],lit);
+      float fade=still?0.:hush*(.59-.47*depth);
+      vec3 stone=mix(inks[2],inks[3],depth);
+      if(lit>=knobs[10])stone=inks[8];
+      else if(!still)stone=mix(stone,speck(own)<.5?inks[2]:inks[3],1.-signal);
+      return mix(stone,inks[0],fade);
+    }
+    float gain=.78+.22*knobs[11];
+    vec3 air=mix(inks[0],c*1.12,gain);
+    if(still)return air;
+    vec3 fleck=speck(drifting)<.54?inks[0]:inks[1];
+    return mix(fleck,air,signal*(.55+.45*gain));
+  }
   if(ground&&(still||speck(own+977)>=hush)){
     if(lit>=knobs[10])return inks[8];
     float share=.5+shade*(clamp((lit-knobs[0])/(knobs[10]-knobs[0]),0.,1.)-.5);
@@ -113,6 +131,7 @@ const settings = {
       Number(one.bond),
       one.bright,
       one.stays,
+      one.reception,
     ],
     inks: [...one.air, ...one.ground, ...one.life, ...one.tones, one.edge],
     moved,

@@ -4,9 +4,9 @@ import { at } from '../../kit/place.js'
 import * as life from '../../kit/parts/creatures/index.js'
 import { label } from '../../kit/parts/notes/label.js'
 import { prompts } from '../../words.js'
-import { only } from '../parts/only.js'
+import { side } from '../country/slats.js'
 import { signs } from '../texts.js'
-import { answers, put, vent } from './pieces.js'
+import { answers, put } from './pieces.js'
 
 // The Works and the engine, inside and on top. On the roof of the Works Wyn keeps whatever has been left over from
 // the country: this is where the train stops being a train.
@@ -36,36 +36,6 @@ const easel = put(334, 34, {
     d(tone, X - 3, Y, 7, 3)
     d(tone, X - 1, Y + wing, 3, 3)
     d('#ffcc87', X + 4, Y + 1, 2, 1)
-  },
-})
-const pots = put(350, 25, {
-  id: 'paint-pots',
-  dx: -30,
-  reach: 26,
-  dy: 0,
-  layer: 1,
-  word: prompts.poke,
-  w: 60,
-  h: 18,
-  lasts: 1.6,
-  does(it, w, h) {
-    it.which = Math.max(0, Math.min(4, Math.floor((h.x - it.x + 36) / 15)))
-    w.play(it, it.which, { name: 'pot', sound: 'ink-drip', over: 20 })
-    w.puff({
-      x: it.x - 30 + it.which * 15,
-      y: it.y - 18,
-      vy: -34,
-      gravity: 90,
-      count: 6,
-      colors: [tones[it.which], cream],
-    })
-  },
-  paint({ d }, x, y, u, it) {
-    if (!u) return
-    const v = x - 34 + it.which * 15
-    const long = R(17 * Math.min(1, u * 2))
-    d(tones[it.which], v, y - 12, 2, long)
-    d(tones[it.which], v - 1, y - 13 + long, 4, 2)
   },
 })
 const kettle = put(340, 34, {
@@ -194,28 +164,31 @@ const cloud = put(327, 20, {
   },
 })
 
-// It hangs from the empty hook, in front of the board.
-const asked = only(
-  label({ text: signs.hookThirteen, look: 'tag', up: 40, dx: 7, when: '!fits', free: true, era: 'now' }),
-)
-const tag = { ...asked, kind: { ...asked.kind, layer: 1 } }
+// A note pinned to the wall above the missing picture. Moving the
+// gap moves the pin too. No writing across the edge of a picture.
+const tag = label({ text: signs.hookThirteen, look: 'card', up:68, only:'!fits', free:true, era:'now' })
+const note=tag.kind
+tag.kind = {
+  ...note,
+  step(it,w) {
+    it.x=it.homeX+(it.land.kept.order.indexOf('x')-12)*side
+    note.step(it,w)
+  },
+}
 
 export const works = [
-  at(343, 28, tag),
+  at(343, 27, tag),
   at(347, 27, label({ text: signs.boardBell, look: 'brass', up: 32, dx: 2, free: true, era: 'now' })),
   easel,
-  pots,
   kettle,
   at(332, 33, life.mouse({ nest: -110, range: 70, dye: { g: '#a9b4d4' } })),
   at(345, 24, life.moths({ goal: 'lamp' })),
-  flowers(325, 0, '#c75b55'),
-  flowers(329, 2, '#dca440'),
+  flowers(324, 0, '#c75b55'),
   flowers(331, 3, '#a9d3d8'),
   flowers(333, 4, '#f0a0a8'),
   flowers(339, 5, '#c9a0e0'),
   cloud,
   telescope,
-  vent(353, 20, 'needle'),
   at(343, 19, life.pigeon({ range: 50 })),
 ]
 
@@ -273,34 +246,6 @@ const blanket = put(384, 32, {
     d('#3a2233', v, y - 27, 1, 5)
   },
 })
-const dials = put(366, 34, {
-  id: 'dials',
-  dx: -8,
-  word: prompts.tap,
-  reach: 7,
-  w: 20,
-  h: 30,
-  lasts: 1.6,
-  does: (it, w) => void w.noise('glass-tap', it.x, it.y - 30),
-  paint({ d, line }, x, y, u) {
-    // Low enough to be tapped: how much there is left of what they do not need.
-    d(ink, x - 9, y - 38, 19, 19)
-    d('#ffcc87', x - 8, y - 37, 17, 17)
-    d(cream, x - 6, y - 35, 13, 13)
-    const swing = u ? Math.sin(u * 24) * (1 - u) : 0
-    line(
-      '#a45658',
-      x,
-      y - 24,
-      x + R(8 * Math.sin(-0.8 + swing)),
-      y - 24 - R(8 * Math.cos(-0.8 + swing)),
-      1,
-    )
-    d(ink, x - 1, y - 25, 3, 3)
-    d(ink, x - 2, y - 19, 5, 19)
-    d('#a5643c', x - 1, y - 19, 3, 19)
-  },
-})
 const slippers = put(389, 32, {
   id: 'slippers',
   word: prompts.try,
@@ -322,7 +267,6 @@ const slippers = put(389, 32, {
 export const engine = [
   whistles,
   blanket,
-  dials,
   slippers,
   at(384, 28, life.moths({ goal: 'lamp' })),
   at(368, 33, life.mouse({ nest: -60, range: 30 })),

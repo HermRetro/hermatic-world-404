@@ -122,6 +122,9 @@ const kind = {
   layer: 1,
   reach: 12,
   sign: { x: 0, y: -14 },
+  winds: true,
+  touchedBy: {key:true},
+  acceptsTool: (it,w) => it.sat && w.on(it.land,'item:key'),
   start(it, w) {
     it.sat = w.kept(it) ? 1 : 0
     it.round = 0.6

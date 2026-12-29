@@ -3,7 +3,7 @@ import { person } from '../../kit/parts/folk/person.js'
 import { crowd } from '../parts/crowd.js'
 import { partOf } from '../parts/episode.js'
 import { asked, desk, place } from '../parts/stage.js'
-import { sun } from '../parts/sun.js'
+import { hook, sun } from '../parts/sun.js'
 import { valve } from '../parts/valve.js'
 import { xOf } from '../places.js'
 import { people, talks } from '../texts.js'
@@ -76,5 +76,6 @@ export const quiz = [
       fixed: (it, w) => !w.on(it.land, 'answer'),
     }),
   ),
+  at(82, 53, hook),
   at(82, 51, sun({ id: 'sun', from: 1, dy: 6, free: true })),
 ]

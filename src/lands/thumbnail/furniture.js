@@ -6,8 +6,8 @@ import { hungLantern } from './parts/lantern-hook.js'
 import { pullLamp } from './parts/pull-lamp.js'
 import { viewFrame } from './parts/view-frame.js'
 import { awning, lastHome } from './parts/stand/awning.js'
-import { cairn, easel, freight, mailbox, pegs, trough } from './parts/stand/heights.js'
-import { barrow, coats, mothFrames, pasteTable, prop, umbrellas } from './parts/stand/hill.js'
+import { cairn, easel, freight, mailbox, pegs } from './parts/stand/heights.js'
+import { barrow, coats, mothFrames, pasteTable, prop } from './parts/stand/hill.js'
 import { kiln } from './parts/stand/kiln.js'
 import { kite } from './parts/stand/kite.js'
 import { pears, sand, workbench } from './parts/stand/luz.js'
@@ -56,12 +56,10 @@ export const furniture = [
   at(228, 51, freight),
   at(234, 51, pegs),
   at(114, 23, cairn),
-  at(122, 26, easel),
-  at(180, 31, trough),
-  at(181, 51, { ...umbrellas, dx: 6 }),
+  at(120, 25, { ...easel, dx: 8 }),
   at(178, 51, { ...coats, dx: 4 }),
   at(131, 41, pasteTable),
-  at(112, 39, { ...mothFrames, free: true }),
+  at(112, 37, { ...mothFrames, free: true }),
   at(80, 61, { ...prop, dx: 8 }),
   at(116, 73, barrow),
   at(130, 55, sand),

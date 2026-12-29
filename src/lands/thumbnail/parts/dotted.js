@@ -59,7 +59,7 @@ export function dotted(w, h, paint, n = dot) {
       }
       // A foot too narrow for a dot has one all the same, or the rest of the thing would float.
       const most = Math.max(...line.map((one) => one.part))
-      const least = y === h && most > 0 ? Math.min(0.4, most) : 0.4
+      const least = most > 0 ? Math.min(0.4, most) : 0.4
       const foot = line.find((one) => one.part === most)
       for (const one of line) {
         if (one.part < least || (most < 0.4 && one !== foot)) continue
@@ -76,7 +76,7 @@ export function dotted(w, h, paint, n = dot) {
 }
 
 /** The kind of something that only stands there. `live` draws what moves on it, as long as there is light. */
-export const scenery = ({ w, h, paint, layer = -2, live = null, n = dot }) => {
+export const scenery = ({ w, h, paint, layer = -2, live = null, n = 4 }) => {
   const draw = dotted(w, h, paint, n)
   return {
     layer,

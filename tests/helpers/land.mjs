@@ -34,6 +34,8 @@ export function open(def, { x = 0, y = 0, upon = '', gear = [], found = [], kept
         down: on.has('down'),
         held: on.has('jump'),
         holdUse: on.has('use'),
+        holdTool: on.has('tool'),
+        tool: first && on.has('tool'),
         jump: first && on.has('jump'),
         use: first && on.has('use'),
         upTap: first && on.has('up'),

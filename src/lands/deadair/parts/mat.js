@@ -33,7 +33,17 @@ export const mat = ({ from, fixed, ...more }) =>
         h: 5,
         weight: 0.3,
         paint: [flat, draped],
-        start: (it) => (it.ruffle = 0),
+        start(it) {
+          it.ruffle = 0
+          it.called = -Infinity
+        },
+        // The invitation belongs to this doorway. Dot's previous position
+        // can be a whole mountain away after loading a campfire.
+        hear(it, w, { name, by }) {
+          if (name !== 'whistle' || by !== w.hero || !it.under || w.carried === it || w.hero.old) return
+          it.called = w.time
+          it.ruffle = 0.45
+        },
         step(it, w, dt) {
           it.pose = w.carried === it ? 1 : 0
           if (!it.ruffle) return

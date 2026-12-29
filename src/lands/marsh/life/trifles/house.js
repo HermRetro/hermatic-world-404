@@ -100,7 +100,9 @@ const trunk = toy({
 
 const bell = toy({
   id: 'counter-bell',
-  w: 34,
+  w: 20,
+  reach:6,
+  touchedBy:{bobbin:true, key:true},
   h: 26,
   word: prompts.ring,
   lasts: 3.2,
@@ -197,6 +199,6 @@ export const houseTrifles = [
   at(100, 9, { ...spider({ drop: 20 }), page: 'house' }),
   at(87, 46, sleeves),
   at(91, 46, stand),
-  at(99, 46, bell),
+  at(99, 46, { ...bell, dx:9 }),
   at(94, 42, moths({ count: 6 })),
 ]

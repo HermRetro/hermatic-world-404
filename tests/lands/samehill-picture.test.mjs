@@ -50,7 +50,9 @@ test('the posts stir only on the side she turns her back to', () => {
 test('what grows on the ring grows there again after every round, and on both sides alike', () => {
   for (let col = 78; col <= 122; col++) assert.ok(plantAt(col) === plantAt(col + 80), 'column ' + col)
   for (let col = 100; col <= 180; col++) assert.ok(plantAt(col) === plantAt(280 - col), 'column ' + col)
-  assert.ok(plantAt(105) && !plantAt(140), 'the crest belongs to the bench')
+  assert.ok(plantAt(100) && !plantAt(140), 'the crest belongs to the bench')
+  for (let col = 173; col <= 178; col++)
+    assert.ok(!plantAt(col), 'the fallen bench and milestone need room')
 })
 
 test('from hill to hill one note of the tune is another one, and stays so', () => {

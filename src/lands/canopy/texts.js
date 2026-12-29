@@ -198,13 +198,13 @@ export const signs = {
   // Below the height, in pencil.
   hill: 'HILL. 1 m.\nSince when?',
   // Big Aunt, the small door at c95.
-  finches: 'FINCHES ONLY\nNo exceptions.\nNo boots.',
+  finches: 'FINCHES ONLY\nNo boots.',
   // The Pair's shelf at c112, holding the last load left lying here.
   shelf: 'KEPT FOR LATER',
   // Below the bell at the Pair's counter.
   counter: 'If yours, prove it.\nIf not, fold it.',
   // c118. Swap the halves of every letter, upper half one square to the right.
-  notice: "Whoever takes ladders,\nplease start with\nsomebody else's.",
+  notice: 'LADDERS\nMISSING',
   // Street sign lining the Highest Nest.
   nest: 'HIGH STREET',
 }
@@ -234,7 +234,7 @@ export const papers = {
 
 export const prints = {
   // Big Aunt, the last line in smaller writing under Bread.
-  menu: 'Soup. Cones, hot.\nCones, sorry. Bread\n(not for the goat).',
+  menu: 'Hot bread\n(not for the goat).',
   // Under the wing at c88, scratched from inside.
   shell: 'Not yet.',
   // tape:homeward, in Ash's hand.

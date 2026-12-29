@@ -1,6 +1,6 @@
 import { breath } from './being.js'
 import { blinks } from './manners.js'
-import { cast, hull, limb, pose, sided } from './art.js'
+import { footingAt, cast, hull, limb, pose, sided } from './art.js'
 import { stroller, go, plain } from './stroller.js'
 import { face } from '../../steer.js'
 import { ink } from '../../../../art/brush.js'
@@ -23,10 +23,13 @@ const trunk = cast(32, 18, 15, (d, dye) => {
     ],
     fur,
   )
-  for (let u = -11; u < 11; u += 2) {
-    d(ink, u, -4, 2, 3 + (u % 3 ? 0 : 1))
-    d(u % 4 ? fur[1] : fur[2], u, -5, 1, 3 + (u % 3 ? 0 : 1))
+  // A few locks at the chest and haunch leave daylight between the paws.
+  for (const u of [-9, -6, -1, 5, 8]) {
+    d(fur[2], u, -6, 2, 2)
+    d(fur[1], u, -7, 1, 3)
   }
+  d(fur[0], -8, -12, 4)
+  d(fur[0], 6, -13, 3)
 })
 const head = [
   [
@@ -35,8 +38,8 @@ const head = [
     '.KsKwwwwwwK...',
     'KssKwwKwwwwKK.',
     'KsgKwwKwwwwwKK',
-    'KsgKwwwwwwwwKK',
-    'KgK.KwwswwwwK.',
+    'KsgKwwwwCCCCKK',
+    'KgK.KwwsCCCCK.',
     '.K..KsKKKKKK..',
     '.....KsssK....',
     '......KKK.....',
@@ -47,7 +50,7 @@ const head = [
     '.KsKwwwwwwK...',
     'KssKwwKwwwwKK.',
     'KsgKwwKwwwwwKK',
-    'KsgKwwwwwwwwKK',
+    'KsgKwwwwCCCCKK',
     'KgK.KwwssKKKK.',
     '.K..KsKKrrK...',
     '.....KssrrK...',
@@ -61,8 +64,8 @@ const tilted = pose(
     '....KKwwwwwK..',
     '.KKKwwwwwwwwK.',
     'KsssKwwKwwwwK.',
-    'KssgKwwKwwwwKK',
-    '.KKKwwwwwwwwwK',
+    'KssgKwwKwwCCKK',
+    '.KKKwwwwwCCCCK',
     '...KwwwwwwwwKK',
     '...KKwwsswwwK.',
     '....KsKKKKKK..',
@@ -84,7 +87,9 @@ const sitting = cast(32, 22, 15, (d, dye) => {
     ],
     fur,
   )
-  for (let u = -11; u < 11; u += 2) d(u % 4 ? fur[1] : fur[2], u, -5 - (u > 0 ? 2 : 0), 1, 3)
+  d(fur[0], 3, -14, 5)
+  d(fur[2], -6, -5, 4)
+  d(fur[1], -7, -7, 4, 2)
 })
 
 const kind = stroller('dog', {
@@ -128,29 +133,52 @@ const kind = stroller('dog', {
       d,
       fur[0],
       -13,
-      -13 + low - bob,
+      -11 + low - bob,
       -17 + (wag > 0 ? 1 : 0),
       (lies ? -12 : -18) + low - bob + Math.abs(wag),
       3,
       1,
     )
-    if (!lies)
-      for (const [n, u] of [-9, 9, -6, 6].entries()) {
-        const back = u < 0
-        if (sits && back) continue
-        const swing = it.pace ? Math.sin(a + n * 2.4) * 4 : 0
-        limb(d, n < 2 ? fur[2] : fur[0], u, -6 - bob, u + swing, -3, 3, 1)
+    if (!lies) {
+      for (const [n, u] of [-10, 10, -6, 6].entries()) {
+        if (sits && u < 0) continue
+        const phase = a + (n === 1 || n === 2 ? Math.PI : 0)
+        const paw = u + (it.pace ? Math.round(Math.sin(phase) * 3) : 0)
+        const sole = footingAt(it, paw) - (it.pace ? Math.max(0, Math.round(2 * Math.cos(phase))) : 0)
+        limb(d, n < 2 ? fur[2] : fur[1], u, -8 - bob, paw, sole - 3, 2, 1)
+        d(ink, paw - 1, sole - 3, 5, 3)
+        d(n < 2 ? fur[2] : fur[0], paw, sole - 2, 3)
       }
+    }
     if (sits && !lies) {
-      // The hind end is down, the front has not been told.
-      limb(d, fur[1], -9, -6, -4, -3, 4, 1)
       sitting(b, x, y + 2, dir, it.dye)
-    } else trunk(b, x, y + low + (lies ? 1 : 0) - bob - (it.pace ? 0 : breath(it, w, t)), dir, it.dye)
+      limb(d, fur[2], -9, -5, -5, -4, 3, 1)
+      d(fur[1], -9, -5, 4)
+      d(fur[0], -4, -3, 2)
+    } else {
+      const lift = it.pace || lies ? 0 : breath(it, w, t)
+      trunk(b, x, y + (lies ? 3 : 0) - bob - lift, dir, it.dye)
+      if (lies) {
+        d(ink, -10, -3, 22, 3)
+        d(fur[2], -9, -2, 19)
+        d(fur[0], 5, -2, 5)
+      }
+    }
+    if (it.collar) {
+      const v = lies ? -9 : -12 - bob
+      d(ink, 8, v, 3, 6)
+      d(it.collar, 8, v, 2, 5)
+      d('#ffcf70', 9, v + 4, 2, 2)
+    }
     const pants = it.pace > 60 || (sits && t % 9 > 6)
     const draw = met && !lies ? tilted : head[pants ? 1 : 0]
     const [u, v] = lies ? [15, 0] : [13, -8 + (sits ? -2 : 0) - bob]
     draw(b, x + dir * u, y + v, dir, it.dye)
-    if (blinks(it, t)) d(fur[1], u, v - 7, 1, 2)
+    const eye = u + Number(draw === tilted)
+    if (blinks(it, t)) {
+      d(fur[0], eye, v - 7, 1, 2)
+      d(ink, eye, v - 5, 2)
+    } else d(ink, eye + 1, v - 6)
   },
 })
 /**

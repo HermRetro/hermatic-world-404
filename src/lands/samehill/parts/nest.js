@@ -6,7 +6,7 @@ import { ring } from '../../kit/ring.js'
 import { grass, lamp, snail, wood } from '../look/colours.js'
 import { fresh, swung, touchable } from './touchable.js'
 
-// The nest in the dead tree. Whoever built it takes in lost things: socks, a spoon, a door bell without a door,
+// The nest in the dead tree. Whoever built it takes in lost things: socks, a door bell without a door,
 // and a telescope that is set on the one place from which one can be seen up here.
 const ink = '#0e1226'
 const R = Math.round
@@ -37,6 +37,7 @@ const socks = {
   h: 28,
   kind: touchable({
     word: 'tug',
+    touchedBy: { bobbin: true },
     layer: -1,
     reach: 3,
     answer: (it, w) => void w.call('flap', it.x, it.y - 18, it, 120),
@@ -63,6 +64,7 @@ const doorBell = {
   h: 30,
   kind: touchable({
     word: 'ring',
+    touchedBy: { fork: true, bobbin: true },
     rest: 3.2,
     layer: -1,
     reach: 3,
@@ -94,26 +96,6 @@ const doorBell = {
   }),
 }
 
-const spoonArt = still(14, 20, ({ d, disk }) => {
-  disk(ink, 6, 5, 4)
-  disk('#bccbd6', 6, 5, 3)
-  d('#eef3f2', 5, 3, 1, 3)
-  d(ink, 5, 8, 4, 12)
-  d('#8ea3bd', 6, 9, 2, 11)
-})
-const spoon = {
-  id: 'nest-spoon',
-  w: 10,
-  h: 18,
-  kind: touchable({
-    word: 'tap',
-    layer: 0,
-    reach: 3,
-    answer: (it, w) => void w.call('spoon', it.x, it.y - 12, it, 160),
-    paint: (it, b, w) => spoonArt(b.ctx, R(it.x + swung(it, w, { wide: 1.4, long: 1 })), R(it.y) + 2),
-  }),
-}
-
 // ---- the telescope
 
 const tube = still(48, 34, ({ d, line }, w, h) => {
@@ -139,6 +121,7 @@ const telescope = {
   sets: 'nest',
   kind: touchable({
     word: 'look',
+    touchedBy: { lens: true },
     layer: 0,
     reach: 6,
     answer(it, w, h) {
@@ -269,6 +252,5 @@ export const nest = [
   at(29, 35, { ...warmAir, id: 'warm-air' }),
   at(25, 16, socks),
   at(20, 16, doorBell),
-  at(24, 16, { ...spoon, dx: -9 }),
   at(22, 16, telescope),
 ]

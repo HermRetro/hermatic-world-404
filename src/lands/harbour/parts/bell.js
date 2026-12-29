@@ -80,6 +80,7 @@ function sound(it, w, soft) {
 }
 
 const bellKind = {
+  touchedBy: {bobbin:true, fork:true},
   layer: -1,
   reach: 40,
   start(it) {

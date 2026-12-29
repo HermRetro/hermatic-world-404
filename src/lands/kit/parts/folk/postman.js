@@ -1,6 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { folk } from './folk.js'
-import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { pattern, head, skins, hairs, dyes } from './figure.js'
 
 // Everything that was ever sent to nobody, on one back.
 const pack = pattern(-24, -40, [
@@ -77,7 +77,7 @@ const face = head({
     b.d(cream, 8, -3, 2, 2)
   },
 })
-const sleeve = ['#70558c', '#46375f']
+const sleeve = ['#70558c', '#46375f', '#9976a5']
 
 function letter(b, x, y) {
   b.d(ink, x - 1, y - 1, 11, 8)
@@ -119,22 +119,17 @@ export const postman = folk({
       [-5, -17],
       [5, -17],
     ],
-  },
-  draw(b, p) {
-    const bob = p.step !== undefined && p.step % 2 ? 1 : 0
-    pack(b, 0, bob)
-    legs(b, p, { cloth: ['#3a3656', '#22243f'], wide: 4 })
-    coat(b, 1)
-    straps(b)
-    face(
-      b,
-      p.act === 'work' && !p.seen && p.n > 2 && p.n < 9 ? { ...p, gaze: Math.max(-1, p.gaze - 1) } : p,
-    )
-    if (p.act === 'ask') return arm(b, [5, -17], [10, -13], [17, -15], sleeve, skins.pale)
-    const held = p.act === 'work' && p.n > 1 && p.n < 10
-    const near = held && p.n > 4 && p.n < 8
-    const hand = held ? [13, near ? -19 : -14] : [9, -10]
-    arm(b, [5, -17], [10, -11], hand, sleeve, skins.pale)
-    if (held) letter(b, 11, hand[1] - 7)
+    work(n, at) {
+      // Lift the envelope just below eye level, then tuck it away.
+      if (n < 2 || n >= 10) return {}
+      const lift = n === 2 || n === 9 ? 6 : n > 4 && n < 8 ? 0 : 3
+      const u = lift === 6 ? 5 : 8
+      const [x, y] = at(u, lift)
+      return {
+        near: [u, lift],
+        gaze: n > 2 && n < 9 ? -1 : 0,
+        prop: (b) => letter(b, x, y - 5),
+      }
+    },
   },
 })

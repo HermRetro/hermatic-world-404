@@ -1,6 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { folk } from './folk.js'
-import { pattern, head, legs, arm, skins, hairs } from './figure.js'
+import { pattern, head, skins, hairs } from './figure.js'
 
 const jacket = pattern(
   -8,
@@ -72,24 +72,24 @@ export const mender = folk({
       [-5, -15],
       [4, -15],
     ],
-  },
-  draw(b, p) {
-    const busy = p.act === 'work'
-    legs(b, p, { y: -8, cloth: ['#30546a', '#22243f'] })
-    if (p.act !== 'ask') arm(b, [-5, -15], [-8, -10], busy ? [4, -10] : [-5, -8], sleeve, skins.umber)
-    jacket(b)
-    coil(b)
-    face(b, busy && !p.seen ? { ...p, gaze: Math.max(-1, p.gaze - 1) } : p)
-    if (p.act === 'ask') return arm(b, [4, -15], [10, -12], [17, -14], sleeve, skins.umber)
-    if (!busy) return arm(b, [4, -15], [8, -10], [6, -7], sleeve, skins.umber)
-    // Over, under, through, and pull.
-    const pull = [0, 1, 2, 4, 6, 6, 3, 1, 0, 0][p.n]
-    const [x, y] = [11 + pull, -12 - (pull > 3 ? 2 : 0)]
-    b.line(ink, 4, -10, x, y, 3)
-    b.line('#d48a59', 4, -9, x, y + 1)
-    b.disk(ink, 7, -10, 3)
-    b.disk('#d48a59', 7, -10, pull > 3 ? 1 : 2)
-    b.line('#d48a59', 6, -8, 5, -1)
-    arm(b, [4, -15], [9, -14], [x, y], sleeve, skins.umber)
+    work(n, at) {
+      // Over, under, through, and pull.
+      const pull = [0, 1, 2, 4, 6, 6, 3, 1, 0, 0][n]
+      const u = 6 + Math.round(pull / 2),
+        v = pull > 3 ? 1 : 3
+      return {
+        near: [u, v],
+        far: [0, 5],
+        gaze: -1,
+        prop(b) {
+          const [x, y] = at(u, v)
+          b.line(ink, 4, -10, x, y, 3)
+          b.line('#d48a59', 4, -9, x, y + 1)
+          b.disk(ink, 7, -10, 3)
+          b.disk('#d48a59', 7, -10, pull > 3 ? 1 : 2)
+          b.line('#d48a59', 6, -8, 5, -1)
+        },
+      }
+    },
   },
 })

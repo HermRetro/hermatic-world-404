@@ -1,6 +1,15 @@
 import { cream, ink, peach, plum, violet, rose } from '../../art/brush.js'
+import { rows, trail } from './projection.js'
 import { rayOffset } from './connections.js'
 import { blue, brass, bronze, glint, star, trim } from './details.js'
+
+// Follow the shortest single tick in either direction, including
+// backwards across noon or the bottom edge of a chart.
+function tick(previous, value, progress, size) {
+  if (previous === value) return value
+  const dir = (previous + 1) % size === value ? 1 : -1
+  return (previous + dir * progress + size) % size
+}
 
 export function prism(b, x, y, { value, previous, progress, target, on, powered, index, t, night }) {
   const { d, line } = b
@@ -43,7 +52,7 @@ export function prism(b, x, y, { value, previous, progress, target, on, powered,
 export function cap(b, x, y, { value, previous, progress, on, t, night, index }) {
   const { d, disk, line } = b
   const growth = previous + (value - previous) * progress
-  const cy = y - 44 - Math.round(growth * 9) + Math.round(Math.sin(t * 2 + index) * 1.5)
+  const cy = y - 50 - Math.round(growth * 9) + Math.round(Math.sin(t * 2 + index) * 1.5)
   const light = on ? glint : '#b394b9'
   for (const dir of [-1, 1]) {
     for (let j = 0; j < 4; j++) {
@@ -52,7 +61,7 @@ export function cap(b, x, y, { value, previous, progress, on, t, night, index })
       d(light, a, y - 7 + j * 2, 3)
     }
   }
-  // A fluted ivory stalk, skirt of gills and a second, much younger cap.
+  // A fluted ivory stalk and a skirt of gills.
   d(ink, x - 7, cy, 15, y - cy)
   d('#986996', x - 6, cy, 12, y - cy)
   d(light, x - 5, cy, 7, y - cy)
@@ -81,11 +90,6 @@ export function cap(b, x, y, { value, previous, progress, on, t, night, index })
   d(light, x - 15, cy - 5, 5, 3)
   d(light, x + 9, cy - 7, 4, 4)
   d(light, x - 8, cy - 12, 4, 2)
-  d(ink, x + 12, y - 17, 6, 18)
-  d(light, x + 13, y - 16, 3, 16)
-  disk(ink, x + 15, y - 16, 9, 6)
-  disk(on ? '#59dfbc' : '#af6d91', x + 15, y - 17, 8, 4)
-  d(light, x + 11, y - 19, 4, 2)
   star(b, x, cy - 5, on, t, night)
   if (on)
     for (let j = 0; j < 5; j++) {
@@ -96,10 +100,10 @@ export function cap(b, x, y, { value, previous, progress, on, t, night, index })
 
 export function clock(b, x, y, { value, previous, progress, on, t, night }) {
   const { d, disk, line } = b
-  const cy = y - 51
-  d(ink, x - 14, cy, 29, 52)
-  d(plum, x - 12, cy, 25, 51)
-  for (const a of [x - 11, x + 9]) d(rose, a, cy, 3, 47)
+  const cy = y - 64
+  d(ink, x - 14, cy, 29, 65)
+  d(plum, x - 12, cy, 25, 64)
+  for (const a of [x - 11, x + 9]) d(rose, a, cy, 3, 60)
   const pendulum = Math.round(Math.sin(t * 2.6) * 5)
   line(brass, x, cy + 15, x + pendulum, y - 12, 2)
   disk(bronze, x + pendulum, y - 12, 4)
@@ -126,7 +130,11 @@ export function clock(b, x, y, { value, previous, progress, on, t, night }) {
       j % 2 ? 3 : 1,
     )
   }
-  const angle = ((previous === value ? value : previous + progress) * Math.PI) / 3
+  // A fixed notch and a hairline line up when the hands reach noon.
+  d(ink, x - 2, cy - 21, 5, 9)
+  d(on ? glint : peach, x - 1, cy - 20, 3, 7)
+  d(on ? glint : '#f2a45d80', x, cy - 13, 1, 25)
+  const angle = (tick(previous, value, progress, 6) * Math.PI) / 3
   const u = x + Math.sin(angle) * 11,
     v = cy - Math.cos(angle) * 11
   line(cream, x - 1, cy - 1, u - 1, v - 1, 3)
@@ -157,9 +165,7 @@ export function scope(b, x, y, { index, state, before, progress, on, t, night })
   d(brass, rail - 4, cy + 21, 9, 2)
   // Etched sockets stay still. Sliding the local column carries all its
   // stars up one row, wrapping around the top of the finder.
-  const trail = [1, 0, 1, 2, 1]
   const column = (i) => x + (i - 1) * 13
-  const rows = [0, 1, 3, 5, 6]
   const row = (j, offset = 0) => cy + 18 - ((rows[j] + offset) % 7) * 6
   for (let j = 1; j < trail.length; j++)
     line(peach, column(trail[j - 1]), row(j - 1), column(trail[j]), row(j))
@@ -170,7 +176,7 @@ export function scope(b, x, y, { index, state, before, progress, on, t, night })
     d(ink, u - 2, h - 2, 5, 5)
   })
   trail.forEach((i, j) => {
-    const offset = before[i] === state[i] ? state[i] : before[i] + progress
+    const offset = tick(before[i], state[i], progress, 7)
     const u = column(i),
       h = row(j, offset)
     if (h < cy - 21) return

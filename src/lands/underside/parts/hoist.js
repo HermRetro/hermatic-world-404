@@ -48,7 +48,9 @@ function burden(it, w) {
   let sum = w.load(it)
   for (const one of w.awake)
     if (one.turned && one.under && w.rests(one.under, it)) sum -= one.weight ?? 1
-  return sum
+  const print = w.gear.tools.pocket.print
+  if (print?.side < 0 && w.rests(print.floor, it)) sum--
+  return Math.max(0, sum)
 }
 
 const bearing = {
@@ -64,6 +66,7 @@ const bearing = {
   step(it, w, dt) {
     const { state } = it.land
     const load = burden(it, w)
+    it.weightOn = Math.min(enough, load)
     const goal = load >= enough ? 1 : Math.min(load, enough - 1) * sag
     const part = state.hoist ?? 0
     if (goal !== it.goal) {
@@ -116,9 +119,22 @@ const bearing = {
       b.d('#552746', u + 12, top + 4, 1, 2)
     }
     b.d('#ffcc87', it.x - 40, top, 80, 1)
+    // Brass rollers and the stops under the two stones.
+    for (let u = -32; u <= 26; u += 5) {
+      b.d(iron[0], it.x + u, top, 3, 3)
+      b.d(iron[3], it.x + u, top + 1, 2, 1)
+    }
+    for (const u of [-34, -14]) b.d(iron[2], it.x + u, top - 2, 3, 4)
     // A rail on the right only.
     b.d(iron[0], it.x + 36, top - 24, 4, 24)
     b.d(iron[2], it.x + 37, top - 24, 1, 24)
+    // Three brass slots in the rail. One lights under her feet, two under a stone.
+    for (let n = 0; n < enough; n++) {
+      const v = top - 6 - n * 7
+      b.d(ink, it.x + 34, v - 1, 8, 6)
+      b.d(iron[2], it.x + 35, v, 6, 4)
+      b.d(n < it.weightOn ? cream : iron[0], it.x + 36, v + 1, 4, 2)
+    }
   },
 }
 

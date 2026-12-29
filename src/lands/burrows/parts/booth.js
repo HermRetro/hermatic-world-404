@@ -44,8 +44,10 @@ const him = (it) => it.land.things.find((one) => one.name === 'curator')
 const cabinet = (it) => it.land.things.find((one) => one.name === 'loan')
 
 function take(it, w, one) {
-  if (w.carried === one) w.hero.carry = false
-  w.carried = null
+  if (w.carried === one) {
+    w.hero.carry = false
+    w.carried = null
+  }
   entrust(w, one, it.top)
   it.since = 0
   const who = him(it)
@@ -89,7 +91,18 @@ const kind = {
       if (loose(w, one) && one.loose > 0.4 && Math.abs(one.x - it.x) < 20 && Math.abs(one.y - it.y) < 6)
         return take(it, w, one)
   },
-  paint: (it, b) => front(b.ctx, it.x, it.y),
+  paint(it,b,w) {
+    front(b.ctx, it.x, it.y)
+    // The same red loan ticket hangs on the last empty case below.
+    if(!w.on(it.land,it.sets)) ticket(b,it.x-5,it.y-14)
+  },
+}
+
+export function ticket(b,x,y) {
+  b.d(ink,x-6,y-1,13,11)
+  b.d('#f3e0bb',x-5,y,11,9)
+  b.d('#b14949',x-3,y+2,7,5)
+  b.d('#f3e0bb',x-1,y+3,3,3)
 }
 
 /** The booth of the museum: any load will do, and the signal `sets` is on for good. */

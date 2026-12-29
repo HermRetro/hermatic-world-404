@@ -15,8 +15,12 @@ const R = Math.round
 const { right } = places.ice
 const rests = 8330
 const strikes = right + 25
-const mast = 8374
-const crown = ground(mast) - 104
+const mast = 8363
+const crown = ground(mast) - 105
+const slope = (x) => ground(x + 20) - ground(x - 20)
+const post = (x) => ground(x) - 23 + R((slope(x) * 26) / 40)
+const length = (x) => Math.hypot(x + 25 - (mast - 7), post(x) - crown)
+const rope = length(rests) + 74
 const [grey, pale, dark] = ['#8d89ab', '#cbc6de', '#5b5678']
 
 // ---- drawings
@@ -141,14 +145,15 @@ const kind = {
       w.noise('clack', it.x, it.y)
     }
   },
+  touchedBy:{bobbin:true,key:true},
   prompt: (it, w) => (it.run === null && blockOf(w, 'ice').since === null ? prompts.pull : null),
   wants: (it, w, one) =>
     it.run === null && it.sacks < 2 && one.what === 'sandbag' && blockOf(w, 'ice').since === null
       ? prompts.place
       : null,
-  use(it, w) {
+  use(it, w, h, tool) {
     const { carried } = w
-    if (carried) {
+    if (!tool && carried) {
       w.remove(carried)
       w.hero.carry = false
       it.sacks++
@@ -166,21 +171,21 @@ const kind = {
     const freed = blockOf(w, 'ice').since !== null
     gallows(ctx, mast, ground(mast) + 3)
     // The rope over the wheel, and the stone that keeps it up here.
-    const away = freed ? 0 : rests - it.x
-    const stone = freed ? ground(mast) - 14 : crown + 74 - R(away)
+    // Measure from the top of the sloping runner to the rim. Only the rope
+    // paid out on that side of the wheel lifts the stone on the other side.
+    const stone = freed ? ground(mast + 15) - 13 : crown + R(rope - length(x))
     if (!freed) {
-      line('#7a4350', x + 25, y - 22, mast - 6, crown + 8)
-      line('#d48a59', x + 25, y - 23, mast - 6, crown + 7)
-    } else line('#7a4350', mast - 7, crown + 14, mast - 9, crown + 40)
-    if (!freed) d('#d48a59', mast + 8, crown + 12, 1, stone - crown - 14)
+      line('#7a4350', x + 26, post(x), mast - 6, crown)
+      line('#d48a59', x + 25, post(x), mast - 7, crown)
+      d('#d48a59', mast + 8, crown, 1, stone - crown - 3)
+    } else line('#7a4350', mast - 7, crown, mast - 9, crown + 30)
     d(ink, mast + 1, stone - 4, 15, 17)
     d(grey, mast + 2, stone - 2, 13, 14)
     d(pale, mast + 2, stone - 2, 13)
     d(dark, mast + 12, stone - 1, 3, 13)
     d(ink, mast + 6, stone - 6, 5, 4)
     // It lies as the road does.
-    const lean = ground(x + 20) - ground(x - 20)
-    tilted(b, x, y, lean, it.sacks)
+    tilted(b, x, y, slope(x), it.sacks)
     if (freed || it.run !== null) return
     // The chock before its runner, with a loop to pull it by.
     const cx = x - 27
@@ -227,9 +232,11 @@ function strike(it, w, wall) {
   w.puff({ x, y, count: 4 + 5 * it.sacks, vy: -30, spread: 26, colors: ['#f4fdff', '#bfe6f6'] })
 }
 
+const waiting = (w) => !w.found.has('road/ice')
+
 export const sledge = [
   { kind, id: 'ice-sledge', x: rests, y: ground(rests), w: 44, h: 24 },
   sign({ id: 'ice-sign', text: signs.sledge, x: 8290, y: ground(8290), font: 'small', width: 40 }),
-  sandbag({ id: 'ice-sack-1', x: 8397, y: ground(8397) }),
-  sandbag({ id: 'ice-sack-2', x: 8416, y: ground(8416) }),
+  sandbag({ id: 'ice-sack-1', x: 8392, y: ground(8392), reach: 6, only: waiting }),
+  sandbag({ id: 'ice-sack-2', x: 8416, y: ground(8416), reach: 3, only: waiting }),
 ]

@@ -79,12 +79,20 @@ const nearest = (it, w) =>
     .sort((p, q) => Math.abs(p.x - it.x) - Math.abs(q.x - it.x))[0]
 
 function blocks({ d }, x, y) {
-  const left = R(x / 8) * 8 - 40
-  d(tones[1], left, y - 16, 80, 16)
-  d(tones[0], left + 16, y - 32, 48, 16)
-  d(tones[2], left, y - 4, 80, 4)
-  d(tones[0], left, y - 16, 16, 4)
-  d(cream, left + 16, y - 32, 48, 4)
+  // A sleeping face in a scalloped edge, even before a lamp wakes it.
+  const left = R(x / 4) * 4 - 36
+  for (const [n, h] of [2, 4, 4, 5, 6, 5, 4, 4, 3].entries()) {
+    const u = left + n * 8
+    const foot = y - (n === 0 || n === 8 ? 4 : 0)
+    d(tones[2], u, foot - 4 * h, 8, 4 * h)
+    d(tones[1], u, foot - 4 * h, 8, 4 * h - 4)
+    d(tones[0], u, foot - 4 * h - 4, 8, 4 * h - 8)
+    if (n > 1 && n < 6) d(cream, u, foot - 4 * h - 4, 8, 2)
+  }
+  for (const u of [left + 23, left + 41]) {
+    d('#74546a', u, y - 13, 6, 2)
+    d('#74546a', u + 1, y - 11, 4, 1)
+  }
 }
 
 function face(it, { d }, x, y, w) {

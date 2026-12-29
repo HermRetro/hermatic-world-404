@@ -143,7 +143,6 @@ export const cold = [
   carrot,
   // As white as he is, and it keeps to his newspapers.
   at(93, 33, life.mouse({ nest: -40, range: 50, dye: { g: '#c9dcf0', s: '#f0f6ee' }, gathers: false })),
-  vent(86, 20, 'sigh'),
   snowball,
   vent(108, 20, 'drip'),
   at(103, 19, life.pigeon({ range: 60 })),
@@ -243,13 +242,11 @@ const loft = put(134, 20, {
 })
 
 export const mail = [
-  sneezes(143, -2, 'sack-1', 'sneeze'),
   sneezes(124, 10, 'sack-2', 'giggle'),
   stamp,
   hollow,
   at(136, 24, life.moths({ goal: 'lamp' })),
   vent(126, 20, 'stamp'),
   loft,
-  vent(148, 20, 'clack'),
   at(140, 19, life.pigeon({ range: 70 })),
 ]

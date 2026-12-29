@@ -84,8 +84,8 @@ export const upstairs = [
     87,
     20,
     26,
-    [40, 0, 40, 26],
-    { word: 'knock', lasts: 3.4, sounds: [['glass-tap'], ['wings', 0.2, { volume: 0.4 }]] },
+    [20, 8, 16, 18],
+    { word: 'knock', reach:14, lasts: 3.4, sounds: [['glass-tap'], ['wings', 0.2, { volume: 0.4 }]] },
     ({ d }, { age, w }) => {
       // prettier-ignore
       const r = 7 + age * 8

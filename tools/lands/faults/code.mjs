@@ -93,11 +93,17 @@ function namesIn(file) {
 const worldly = ['world/things.js', 'world/together.js', 'world/reach.js', 'world/words.js']
 let everywhere = null
 const general = () => {
-  everywhere ??= new Set(
-    [...worldly, 'world.js', 'boxes.js', 'body.js', 'behind/index.js'].flatMap((name) => [
+  everywhere ??= new Set([
+    // world/signals reads availability before dispatching to a kind.
+    'only',
+    // Tool receivers can move their target and decline a particular cast.
+    'touchedBy',
+    'acceptsTool',
+    'toolPoint',
+    ...[...worldly, 'world.js', 'boxes.js', 'body.js', 'behind/index.js'].flatMap((name) => [
       ...namesIn(fileURLToPath(new URL('../../../src/lands/kit/' + name, import.meta.url))),
     ]),
-  )
+  ])
   return everywhere
 }
 

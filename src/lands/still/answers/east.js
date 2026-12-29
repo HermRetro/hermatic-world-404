@@ -1,7 +1,7 @@
 import { at } from '../../kit/place.js'
 import { answer } from '../parts/answer.js'
-import { dark, gold, ink, light, linen, R, rim, wood, worn } from '../look/tones.js'
-import { ball, burst, drifts } from './draw.js'
+import { dark, gold, ink, light, linen, R, rim, worn } from '../look/tones.js'
+import { ball, burst } from './draw.js'
 
 // The solid side: the Lip, the Stop and the Glass.
 
@@ -30,7 +30,7 @@ const easel = answer({
 })
 
 const canvases = answer({
-  w: 50,
+  w: 36,
   h: 34,
   says: 'Tilt',
   voice: ['wood', 'paper'],
@@ -54,12 +54,28 @@ const canvases = answer({
   },
 })
 
+// The exposed tooth is a demonstration on safe ground. She can let it
+// run on by itself, or catch the tooth with her thread and pull it back.
+function windWheel(it, w, way) {
+  it.land.state.wheel = { until: w.time + 2, way }
+  w.noise('ratchet', it.x, it.y - 12)
+}
+
 const wheel = answer({
+  id: 'lip-wheel',
+  touchedBy: { key: true, bobbin: (it, w) => windWheel(it, w, -1) },
+  does: (it, w) => windWheel(it, w, 1),
   w: 34,
   h: 24,
   says: 'Push',
   voice: ['gears', 'creak'],
-  draw(b, x, y, age) {
+  draw(b, x, y, age, it) {
+    const a = it.land.kept.t * 1.8
+    const u = x + R(14 * Math.cos(a))
+    const v = y - 5 - R(12 * Math.abs(Math.sin(a)))
+    b.disk(ink, u, v, 4)
+    b.disk(gold, u, v, 3)
+    b.disk(ink, u, v, 1)
     burst(b, x, y - 14, age, { n: 12, up: 14, wide: 60, floor: 13, tones: ['#c9b698', '#8b7873'] })
     if (age >= 0 && age < 2)
       for (const u of [-16, -6, 8]) b.d('#c9b698', x + u, y - 2 + R(age * 3), 1, 2)
@@ -73,7 +89,7 @@ const moths = answer({
   layer: 2,
   draw({ d }, x, y, age, it) {
     const { t } = it.land.kept
-    for (let n = 0; n < 7; n++) {
+    for (let n = 0; n < 4; n++) {
       const a = t * (0.9 + n * 0.13) + n * 2.1
       const r = 13 + n * 3.4
       const [u, v] = [x + R(r * Math.cos(a)), y - 34 + R(r * 0.55 * Math.sin(a * 1.3))]
@@ -105,94 +121,6 @@ const spider = answer({
       for (const v of [0, 2, 4]) d(ink, x + s * 4 - 1, top + deep + v + (s > 0 ? 0 : 1), 3, 1)
     d(rim, x - 1, top + deep + 4, 1, 1)
     d(rim, x + 1, top + deep + 4, 1, 1)
-  },
-})
-
-const bellows = answer({
-  w: 16,
-  h: 10,
-  says: 'Blow',
-  voice: 'puff',
-  draw(b, x, y, age) {
-    const pressed = age >= 0 && age < 0.7 ? 3 : 0
-    b.d(ink, x - 8, y - 9 + pressed, 14, 9 - pressed)
-    b.d(wood, x - 7, y - 8 + pressed, 12, 2)
-    b.d(dark, x - 7, y - 5 + (pressed >> 1), 12, 3)
-    b.d(ink, x - 13, y - 5, 6, 3)
-    b.d(gold, x - 12, y - 4, 4, 1)
-    // Sparks out of the fire beside it.
-    drifts(b, x - 26, y - 12, age, {
-      n: 10,
-      up: 40,
-      wide: 30,
-      falls: 3,
-      tones: [light, gold, rim],
-      long: 1,
-    })
-  },
-})
-
-// ---- the Stop
-
-const sandwich = answer({
-  w: 24,
-  h: 24,
-  says: 'Crumble',
-  voice: ['rustle', 'bird'],
-  // Half of it was for the sparrow on the arm of the bench anyway.
-  draw(b, x, y, age, it) {
-    const { d } = b
-    const { t } = it.land.kept
-    burst(b, x + 4, y - 15, age, { n: 7, up: 6, wide: 24, floor: 14, tones: [light, rim], large: 1 })
-    const down = age < 0 ? 0 : Math.min(1, age * 1.4)
-    const [u, v] = [x - 16 + R(14 * down), y - 27 + R(26 * down - 30 * down * (1 - down))]
-    const pecks = down === 1 && Math.floor(t * 5) % 2
-    d(ink, u - 4, v - 6, 9, 6)
-    d(wood, u - 3, v - 5, 7, 2)
-    d(worn, u - 3, v - 3, 7, 2)
-    d(ink, u + 3, v - 9 + (pecks ? 4 : 0), 5, 5)
-    d('#c99e78', u + 4, v - 8 + (pecks ? 4 : 0), 3, 3)
-    d(light, u + 8, v - 7 + (pecks ? 4 : 0), 1, 1)
-  },
-})
-
-const suitcase = answer({
-  w: 40,
-  h: 30,
-  says: 'Open',
-  voice: ['latch', 'spring'],
-  // Packed by somebody who had very little time and a great many socks.
-  draw(b, x, y, age, it, w) {
-    if (age < 0 || age > 5) return
-    const { d } = b
-    d(ink, x - 15, y - 36, 32, 16)
-    d(wood, x - 14, y - 35, 30, 14)
-    d('#e6c28a', x - 12, y - 33, 26, 12)
-    const up = Math.min(1, age * 2.4)
-    for (const [n, tone] of ['#a45658', '#7fa6b4', gold].entries()) {
-      const high = R((22 + n * 7) * up + (w.reduced ? 0 : 3 * Math.exp(-age) * Math.sin(age * 9 + n)))
-      const u = x - 8 + n * 8
-      for (let v = 0; v < high; v += 3) {
-        d(ink, u - 3 + ((v / 3) % 2) * 2, y - 22 - v, 6, 3)
-        d(v % 6 ? rim : tone, u - 2 + ((v / 3) % 2) * 2, y - 22 - v, 4, 2)
-      }
-    }
-  },
-})
-
-const tile = answer({
-  w: 16,
-  h: 34,
-  says: 'Press',
-  voice: ['stone-tap', 'click', 'knock-back'],
-  // One of them is loose, and has something to hide: a second one.
-  draw({ d }, x, y, age) {
-    const out = age >= 0 && age < 2 ? 3 : 0
-    d(ink, x - 6, y - 36, 12, 12)
-    d(out ? '#2f1f36' : '#e6cf9f', x - 5, y - 35, 10, 10)
-    d(ink, x - 6 + out, y - 36 + out, 12, 12)
-    d('#d5c3a4', x - 5 + out, y - 35 + out, 10, 10)
-    d(rim, x - 5 + out, y - 35 + out, 10, 1)
   },
 })
 
@@ -273,13 +201,9 @@ const beetle = answer({
 export const outside = [
   at(145, 33, easel),
   at(149, 32, canvases),
-  at(133, 32, { ...wheel, dx: 8 }),
+  at(133, 32, { ...wheel, dx: 8, reach: 6 }),
   at(130, 33, moths),
   at(127, 33, spider),
-  at(132, 33, { ...bellows, dx: 4 }),
-  at(126, 10, sandwich),
-  at(134, 10, suitcase),
-  at(128, 10, tile),
   at(124, 48, castle),
   at(130, 49, { ...shell, dx: -18 }),
   at(137, 49, beetle),

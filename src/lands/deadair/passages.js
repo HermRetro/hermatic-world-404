@@ -20,10 +20,10 @@ export const passages = [
     [134, 71],
     [134, 35],
     [134, 15],
-  ].map(([col, row], n) => at(col, row, bellpull({ id: 'bell-' + n, dx: 6 }))),
+  ].map(([col, row], n) => at(col, row, bellpull({ id: 'bell-' + n, dx: n === 4 ? 16 : 6 }))),
 
   // Down from the Interval into the Duct, and from there out below.
-  at(129, 55, lever({ id: 'flap-lever', sets: 'flap', keep: true })),
+  at(129, 55, lever({ id: 'flap-lever', dx: -10, sets: 'flap', keep: true })),
   at(125, 56, hatch({ id: 'flap', when: 'flap', wide: 4, style: 'wood' })),
   at(148, 71, lever({ id: 'shaft-lever', sets: 'shaft', keep: true, dx: 8 })),
   at(151, 72, hatch({ id: 'shaft', when: 'shaft', wide: 4, style: 'iron' })),

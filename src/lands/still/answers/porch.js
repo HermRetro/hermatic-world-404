@@ -1,8 +1,7 @@
 import { at } from '../../kit/place.js'
 import { answer } from '../parts/answer.js'
-import { runner } from './stump.js'
-import { brass, face, gold, ink, light, R, rim, worn } from '../look/tones.js'
-import { ball, burst, wisp } from './draw.js'
+import { brass, face, gold, ink, light, R, rim } from '../look/tones.js'
+import { burst } from './draw.js'
 
 // The Porch, the room with one chair, and the attic over all of it.
 
@@ -64,17 +63,6 @@ const pull = answer({
     d(gold, x - 2, y - 35 + low, 5, 7)
     d(light, x - 2, y - 35 + low, 5, 1)
   },
-})
-
-// The frame hangs a little askew, and will hang a little askew the other way.
-const frame = answer({
-  w: 30,
-  h: 60,
-  dx: 8,
-  says: 'Straighten',
-  voice: ['knock', 'creak'],
-  draw: (b, x, y, age) =>
-    burst(b, x, y - 80, age, { n: 14, up: 3, wide: 76, floor: 78, tones: [worn, '#8b7873'], large: 1 }),
 })
 
 const cobweb = answer({
@@ -139,50 +127,11 @@ const sixthChair = answer({
   },
 })
 
-const tail = answer({
-  w: 14,
-  h: 40,
-  says: 'Tug',
-  voice: ['line-twang', 'flap'],
-  // It hangs out of the roof with its bows. Whatever is at the other end tugs back.
-  draw({ d }, x, y, age, it, w) {
-    const tug = age >= 0 && age < 0.4 ? 5 : age >= 0.4 && age < 1.2 ? -7 : 0
-    for (let v = 0; v < 38; v++) {
-      const u = x + R(3 * Math.sin(v * 0.17 + (w.reduced ? 0 : it.land.kept.t)))
-      d(ink, u, y - 63 + v + tug, 1, 1)
-      if (v % 11 !== 6) continue
-      for (const s of [-1, 1]) {
-        d(ink, u + (s < 0 ? -5 : 1), y - 65 + v + tug, 5, 5)
-        d(v % 2 ? '#a45658' : light, u + (s < 0 ? -4 : 2), y - 64 + v + tug, 3, 3)
-      }
-    }
-  },
-})
-
-const lid = answer({
-  w: 14,
-  h: 12,
-  says: 'Lift',
-  voice: ['porcelain', 'kettle'],
-  draw(b, x, y, age) {
-    const up = age >= 0 && age < 2 ? 6 : 0
-    ball(b, x, y - 6, 6, '#7f8ba8')
-    b.d(ink, x + 6, y - 9, 5, 2)
-    b.d(ink, x - 4, y - 13 - up, 9, 3)
-    b.d(worn, x - 3, y - 12 - up, 7, 1)
-    if (up) wisp(b, x, y - 13, age, { high: 22, lasts: 2 })
-  },
-})
-
 export const inside = [
   at(125, 65, bowl),
   at(115, 65, boots),
-  at(119, 65, { ...lid, dx: 30 }),
   at(149, 65, pull),
-  at(146, 65, frame),
-  at(151, 65, cobweb),
+  at(151, 65, { ...cobweb, reach: 6 }),
   at(110, 4, garland),
   at(104, 4, sixthChair),
-  at(99, 4, tail),
-  at(100, 4, runner(100, 104, 2)),
 ]

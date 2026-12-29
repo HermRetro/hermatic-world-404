@@ -4,7 +4,7 @@ import { still } from '../../kit/paint/decor.js'
 import { toy } from '../../kit/parts/toy.js'
 import { windAt } from '../../kit/parts/currents/winds.js'
 import { prompts } from '../../words.js'
-import { bunting, chimes, ribbon, whirl } from '../parts/flutter.js'
+import { chimes, whirl } from '../parts/flutter.js'
 import { block, blue, brass, green, pale, piece, red, steel, trestle, wood } from './wood.js'
 
 // Hob's stretch of the Street. The boards run level here, so that a hive can be carried along them; what makes it a
@@ -14,14 +14,21 @@ const S = Math.sin
 
 const smoker = toy({
   id: 'smoker',
+  touchedBy:{ bobbin:true, key:true },
   w: 24,
   h: 34,
   word: prompts.press,
   lasts: 0.8,
   does(it, w) {
+    // Hob's bees tolerate the first draught while the smoker burns.
+    it.land.state.smoke = w.time+7
     w.noise('puff', it.x, it.y - 26)
     const air = windAt(w, it.x, it.y - 30)
     w.puff({ x: it.x + 9, y: it.y - 30, vx: 16 + air * 0.5, vy: -24, spread: 16, count: 9, gravity: -10, life: 2, size: 5, colors: ['#a98b8c', '#c5b6b1', '#8d6f78'] }) // prettier-ignore
+  },
+  lives(it,w) {
+    const left=it.land.state.smoke-w.time
+    if(left>0 && w.ticks%36===0) w.puff({ x:it.x+9,y:it.y-31, vx:-20, vy:-21, count:2, life:1.4, size:3, colors:['#a98b8c','#c5b6b1'] })
   },
   paint(b, x, y, u) {
     // It stands on a stool, warm from the last time.
@@ -34,34 +41,6 @@ const smoker = toy({
     b.d('#ff994c', x + 1, y - 19, 4, 1)
   },
 })
-
-// Theirs have to be dried as well: seven striped jumpers, none longer than a thumb.
-const wash = {
-  layer: 1,
-  start: (it) => (it.air = it.goal = 0),
-  step(it, w, dt) {
-    if (w.ticks % 6 === 0) it.goal = windAt(w, it.x, it.y - 20) / 170
-    it.air += (it.goal - it.air) * Math.min(1, dt * 4)
-  },
-  paint(it, b, w) {
-    const [x, y] = [R(it.x) - 26, R(it.y)]
-    const t = w.reduced ? 0 : w.time
-    for (const u of [0, 52]) {
-      b.d(ink, x + u - 1, y - 20, 3, 20)
-      b.d('#d48a59', x + u, y - 19, 1, 19)
-    }
-    for (let u = 0; u < 52; u += 4) b.d('#fff3bb', x + u, y - 18 + R(3 * S((u / 52) * Math.PI)), 4, 1)
-    for (let n = 0; n < 7; n++) {
-      const u = x + 5 + n * 6.6
-      const v = y - 17 + R(3 * S(((n + 0.8) / 7.8) * Math.PI))
-      for (let i = 0; i < 6; i++) {
-        const out = R(it.air * i * (0.8 + 0.25 * S(t * 9 + n + i * 0.6)))
-        const down = R(i * (1 - 0.4 * Math.abs(it.air)))
-        b.d(i % 2 ? '#2a2035' : '#efa855', u + out, v + down, i < 2 ? 5 : 3, 1)
-      }
-    }
-  },
-}
 
 /** Jars in a net, under the boards where it is cool. The honey keeps some of the day. */
 const net = still(46, 44, (b) => {
@@ -104,34 +83,6 @@ const pots = (first) =>
       if (n % 2) for (let v = 0; v < 11; v++) d(v % 3 ? '#4d7a56' : '#8fae62', u + 2 + R(S(v)), 20 + v, 2, 1)
     }
   }, { layer: -2 }) // prettier-ignore
-
-/** A tub that has been carried this far and no farther. Rain comes in by itself. */
-const tub = toy({
-  id: 'tub',
-  w: 48,
-  h: 24,
-  word: prompts.touch,
-  lasts: 1.6,
-  does: (it, w) => void w.noise('plip', it.x, it.y - 16),
-  paint(b, x, y, u, it, t) {
-    for (const v of [-17, 12]) block(b, x + v, y - 5, 5, 5, brass)
-    for (let v = 0; v < 15; v++) {
-      const half = R(23 - (v * v) / 22)
-      b.d(ink, x - half - 1, y - 19 + v, half * 2 + 2)
-      b.d(v < 9 ? '#c5b6b1' : '#8a7f9e', x - half, y - 19 + v, half * 2)
-      b.d('#fff3bb', x - half, y - 19 + v, 3)
-    }
-    b.d(ink, x - 25, y - 21, 50, 3)
-    b.d('#5fb7c6', x - 23, y - 20, 46, 2)
-    b.d('#fff3bb', x - 24, y - 21, 47, 1)
-    const far = u ? 3 + u * 18 : 0
-    if (far) for (const side of [-1, 1]) b.d('#fff3bb', x + side * far - 3, y - 20, 6, 1)
-    // A leaf has the bath to itself.
-    const drift = R(8 * S(t * 0.4))
-    b.d('#c57351', x + drift - 3, y - 22 - (u ? 1 : 0), 7, 2)
-    b.d('#ffcc87', x + drift - 2, y - 23 - (u ? 1 : 0), 4, 1)
-  },
-})
 
 // ---- inside the Fork, and over the arch ----
 
@@ -255,13 +206,8 @@ const tools = piece(66, 34, (b) => {
 
 export const atCorner = [
   // Above and beside the boards, from the gap to the hive.
-  at(117, 35, ribbon({ up: 24, dx: 5 })),
-  // Its line is tied to the stick of the wheel, low enough to hang in the draught.
-  at(121, 35, bunting({ w: 246, up: 60, sag: 7, first: 1, dx: 57, pole: true })),
-  at(122, 35, { ...smoker, dx: 4 }),
-  at(119, 35, { kind: wash, w: 54, h: 20, dx: 6 }),
+  at(119, 35, { ...smoker, reach: 4 }),
   at(132, 35, whirl({ up: 63, r: 11, first: 0, dx: 4 })),
-  at(120, 38, { ...pots(0), free: true, dy: 12 }),
   at(128, 38, { kind: honey, w: 46, h: 44, free: true, dy: 16 }),
   // In the lee of the Fork.
   at(137, 35, { ...cobbler, dx: -6 }),
@@ -271,8 +217,5 @@ export const atCorner = [
   at(143, 24, { ...dress, dx: 4 }),
   // Towards the First Tree.
   at(147, 35, chimes({ up: 66, cord: 26, dx: 0 })),
-  at(157, 35, { ...tub, dx: 4 }),
-  at(155, 35, ribbon({ up: 26, dx: 8 })),
   at(155, 38, { ...pots(2), free: true, dy: 12 }),
-  at(159, 35, whirl({ up: 44, r: 9, first: 1, dx: 4 })),
 ].flat()

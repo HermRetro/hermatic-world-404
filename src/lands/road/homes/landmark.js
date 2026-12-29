@@ -132,8 +132,42 @@ export function plank({ d }, x, y, wide) {
   for (const u of [3, wide - 5]) d(iron.light, x + u, y + 2, 2, 2)
 }
 
-/** A great hole in something the road paints before everything that lies on it. */
-export function foremost(art) {
+/** A missing piece in the face of a landmark. Where a task comes first
+ * the handheld or the lens can still look through to the other side. */
+export function foremost(art, scar = null) {
   const hole = greatHole({ art })
-  return { ...hole, kind: { ...hole.kind, layer: 0, paint: undefined, atop: hole.kind.paint } }
+  function atop(it, b, w, t) {
+    if (scar && !it.filled) {
+      const lit = w.gear.tools.pocket.lights().some((p) => Math.hypot(p.x - it.x, p.y - it.y + 40) < 94)
+      if (!lit && !w.hero.old) {
+        if (w.found.has(scar.after)) {
+          // A notch, one fifth the size of the piece, in the local material.
+          const x = it.x - 8
+          const y = it.y - 48
+          const [dark, rim] = scar.tones
+          const [col, row] = it.gap
+          for (let j = 0; j < 5; j++) {
+            const start = x + (j === row && !col ? 3 : 0)
+            const wide = j === row ? 12 : 15
+            b.d(dark, start, y + j * 3, wide, 3)
+            b.d(rim, start, y + j * 3 + 3, wide)
+          }
+          b.d(rim, x + 5, y + 5, 5, 5)
+          b.d(dark, x + 6, y + 6, 3, 3)
+        }
+        return
+      }
+      // The glass and the old page open a window above the working parts.
+      const { ctx } = b
+      ctx.save()
+      ctx.translate(it.x, it.y - 72)
+      ctx.scale(0.5, 0.5)
+      ctx.translate(-it.x, 72 - it.y)
+      hole.kind.paint(it, b, w, t)
+      ctx.restore()
+      return
+    }
+    hole.kind.paint(it, b, w, t)
+  }
+  return { ...hole, kind: { ...hole.kind, layer: 0, paint: undefined, atop } }
 }

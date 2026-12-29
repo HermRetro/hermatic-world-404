@@ -51,12 +51,18 @@ const kind = {
         b.d(wood[1], u + x, top + y, w, h)
       b.d('#ffcc87', u + 5, top + 29, 16, 2)
       b.d('#ffcc87', u + 21, foot - 20, 3, 3)
-      // The fanlight, with somebody's kitchen light in it.
+      // Ren's kitchen listens one pane at a time. Half-lit means he
+      // heard her, a warm pane means he's ready for another knock.
+      const { rings = 0, listens = 0 } = it.open ? { rings: 3, listens: 3 } : it.land.state
       for (let v = 0; v < 12; v++) {
-        const half = Math.sqrt(Math.max(0, 144 - v * v))
-        b.d('#ffcc87', u + 13 - half, top + 26 - v, 2 * half, 1)
+        const half = R(Math.sqrt(144 - v * v))
+        for (let n = -half; n <= half; n++) {
+          const pane = n < -4 ? 1 : n > 4 ? 3 : 2
+          const color = pane > rings ? '#a85c50' : pane > listens ? '#ffcc87' : '#fff3bb'
+          b.d(color, u + 13 + n, top + 26 - v, 1, 1)
+        }
       }
-      for (const x of [6, 13, 20]) b.d(wood[1], u + x, top + 14, 1, 13)
+      for (const x of [9, 17]) b.d(wood[1], u + x, top + 14, 1, 13)
       // From above nothing but boards.
       b.d(ink, left, top, it.w, 8)
       b.d(wood[2], left, top, it.w, 7)

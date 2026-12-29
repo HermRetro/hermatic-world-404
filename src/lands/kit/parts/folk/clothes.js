@@ -33,9 +33,9 @@ const cuts = {
       '.KAAAXXXXXXxADDK.',
       '.KLLLLLLLLLLLLBK.',
       '.KAAXXXXXXXXxDDK.',
-      '.KAAXXXGGGXXxDDK.',
-      '.KAAXXXGGGXXxDDK.',
-      '.KAAXXXXXXXXxDDK.',
+      '.KAAXXxxxxxXxDDK.',
+      '.KAAXXxXGGxXxDDK.',
+      '.KAAXXXxxxXXxDDK.',
       '.KDAXXXXXXXxxDDK.',
       '.KDDxxxxxxxxxDDK.',
       '..KKKKKKKKKKKKK..',
@@ -61,7 +61,7 @@ const cuts = {
       'KaAAADAAAXxAADAADDK',
       'KaAAAAAAAXxAADAADDK',
       'KAAADAAAAXxAAADADDK',
-      'KXXXXXXXXXXXXXXXxxK',
+      'KxXXxXXxXXXxXXxXXxK',
       '.KKKKKKKKKKKKKKKKK.',
     ],
   ],
@@ -80,8 +80,8 @@ const cuts = {
       '.KAAADAXYDAADK.',
       '.KAAADAXAAAADK.',
       '.KAADDAXYAAADK.',
-      '.KADDDDXDDDADK.',
-      '.KAAAADXDAAADK.',
+      '.KAXXXAXAXXXDK.',
+      '.KADDDAXADDDDK.',
       '.KAAAAAXAAAADK.',
       '.KDDDDDXDDDDDK.',
       '..KKKKKKKKKKK..',
@@ -165,6 +165,9 @@ const cuts = {
   ],
 }
 
+// Distance from the centre to the back of each cut where it folds onto a seat.
+const hems = { coat: 7, apron: 7, robe: 8, cardigan: 6, jacket: 6, dress: 7, stout: 10, small: 5 }
+
 /**
  * Makes a body in one of the cuts: coat, apron, robe, cardigan, jacket, dress, stout, small.
  * @param {string} cut
@@ -173,8 +176,18 @@ const cuts = {
 export function sewn(cut, cloth, more = {}) {
   const [A, a, D, X, x = X] = cloth
   const [top, rows] = cuts[cut]
-  return pattern(-(rows[0].length >> 1), top, rows, { A, a, D, X, x, ...more })
+  const body = pattern(-(rows[0].length >> 1), top, rows, { A, a, D, X, x, ...more })
+  return Object.assign(body, { hem: hems[cut] })
 }
 
 /** A sleeve in the same cloth. */
-export const sleeveOf = (/** @type {string[]} */ cloth) => [cloth[0], cloth[2]]
+export const sleeveOf = (/** @type {string[]} */ cloth) => [cloth[0], cloth[2], cloth[1]]
+
+/** Where the sleeve joins the shoulder seam of each coat. */
+export function shouldersOf(cut, y = -17) {
+  const half = cut === 'stout' ? 8 : cut === 'small' ? 4 : cut === 'cardigan' ? 5 : 6
+  return [
+    [-half, y],
+    [half, y],
+  ]
+}

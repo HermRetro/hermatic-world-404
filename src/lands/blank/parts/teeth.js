@@ -50,25 +50,26 @@ function follow(it, w, h) {
   if (side) it.side = side
 }
 
-function send(it, w) {
-  it.lifts++
+function send(it, w, focused = false) {
+  if (!focused) it.lifts++
   // The third time she shows more: she gets up on the Chair first.
-  it.climbs = it.lifts > 2 && chairBehind(it, w) !== null
-  it.walk = { x: from, y: top, up: 0, at: w.time }
+  const chair = focused || it.lifts > 2 ? chairBehind(it, w) : null
+  it.climbs = chair !== null
+  it.walk = { x: from, y: top, up: 0, at: w.time, chair }
 }
 
 function stroll(it, w, dt) {
   const { walk } = it
   if (w.reduced) {
     // She does not walk, she is there for a while.
-    const chair = chairBehind(it, w)
-    walk.x = it.climbs ? chair : (left + right) / 2
-    walk.y = it.climbs ? top - seat : top
+    walk.x = walk.chair ?? (left + right) / 2
+    walk.up = it.climbs ? seat : 0
+    walk.y = top
     if (w.time - walk.at > 4) it.walk = null
     return
   }
   walk.x -= pace * dt
-  const chair = it.climbs ? chairBehind(it, w) : null
+  const { chair } = walk
   if (chair !== null && walk.x < chair + 30) {
     // One jump onto the seat, and from there on level.
     const u = Math.min(1, (chair + 30 - walk.x) / 28)
@@ -80,6 +81,17 @@ function stroll(it, w, dt) {
 
 const kind = {
   layer: -2,
+  toolPoint(it, w) {
+    if (w.hero.old) return null
+    const x = Math.max(left + 2, Math.min(right - 2, w.hero.x))
+    return { x, y: top - 8 }
+  },
+  touchedBy: {
+    lens(it, w) {
+      send(it, w, true)
+      w.noise('paper', it.x, top)
+    },
+  },
   start: (it) =>
     Object.assign(it, { shown: 0, side: 0, lifts: 0, walk: null, was: false, climbs: false }),
   step(it, w, dt) {

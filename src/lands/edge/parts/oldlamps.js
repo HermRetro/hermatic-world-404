@@ -1,7 +1,8 @@
 import { emit } from '../../../lighting/lights.js'
+import { soundings } from '../look/shoal.js'
 import { still } from '../../kit/paint/decor.js'
 
-// The lamps of the old road, one every four squares. Five of them burn brighter than the rest: under those
+// The lamps of the old road, one every eight squares, twice as close on the far side. Five of them burn brighter than the rest: under those
 // five something is left of them.
 const R = Math.round
 const ink = '#2b2b48'
@@ -26,11 +27,21 @@ const [warm, cold] = [lamp(true), lamp(false)]
 
 const kind = {
   layer: -2,
+  step(it, w) {
+    const col = (w.hero.x - it.land.left - 8) / 16
+    const under = it.bright.find((one) => Math.abs(col - one) < 0.6)
+    if (under && it.last !== under && w.hero.old && Math.abs(w.hero.y - it.y) < 5 &&
+        w.time - (it.land.state.sounded ?? -90) > 10) {
+      soundings(it, w)
+    }
+    it.last = under
+  },
   paint(it, b, w, t) {
     const y = R(it.y)
     for (let col = it.from; col <= it.to; col += 4) {
       const x = it.land.left + col * 16 + 8
       const bright = it.bright.includes(col)
+      if (!bright && (col - it.from) % 8) continue
       ;(bright ? warm : cold)(b.ctx, x, y)
       if (!bright) {
         emit(b.ctx, x, y - 55, 40, 0xffe2b0, 0.35)
@@ -45,7 +56,7 @@ const kind = {
   },
 }
 
-/** Lamps on the old page from one column to another, four squares apart, those of `bright` warm and strong. */
+/** Lamps on the old page from one column to another, those of `bright` warm and strong. */
 export const oldLamps = ({ from, to, ...more }) => ({
   kind,
   id: 'old-lamps',

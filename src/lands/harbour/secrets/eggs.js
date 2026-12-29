@@ -3,11 +3,11 @@ import { at } from '../../kit/place.js'
 import { toy } from '../../kit/parts/toy.js'
 import { prompts } from '../../words.js'
 
-// Secret 22. Nine eggs in egg cups under the keel, where it is always warm. They are nearly ready, and say so when
+// Secret 22. Five eggs in egg cups under the keel, where it is always warm. They are nearly ready, and say so when
 // somebody knocks. From her third visit on one of them is out, and wants to see the harbour from up there.
 const R = Math.round
-const many = 9
-const [left, gap] = [-28, 7]
+const many = 5
+const [left, gap] = [-16, 8]
 
 function cup(b, x, y) {
   b.d(ink, x - 3, y - 4, 6, 4)
@@ -36,7 +36,8 @@ const hatched = (w) => w.visits('harbour') >= 3
 
 const eggs = toy({
   id: 'eggs',
-  w: 64,
+  w: 38,
+  reach: 15,
   h: 14,
   word: prompts.knock,
   lasts: 1.8,
@@ -56,7 +57,7 @@ const eggs = toy({
     for (let n = 0; n < many; n++) {
       const X = x + left + n * gap
       cup(b, X, y)
-      if (n === 4 && it.open) {
+      if (n === 2 && it.open) {
         // Only the lower half is still there.
         b.d(ink, X - 3, y - 7, 6, 4)
         b.d('#ead9b4', X - 2, y - 6, 4, 2)
@@ -65,7 +66,7 @@ const eggs = toy({
       // The one that was asked answers, and then both beside it.
       const far = Math.abs(n - (it.hit ?? 0))
       const wakes = u > 0.35 + far * 0.12 && u < 0.7 + far * 0.12 && far < 3
-      const own = !it.hit && t % 7 < 0.3 && n === 6
+      const own = !it.hit && t % 7 < 0.3 && n === 3
       egg(b, X, y, wakes || own ? (Math.floor(t * 6) % 2 ? 1 : -1) : 0)
     }
   },
@@ -100,5 +101,5 @@ const chickKind = {
 
 export const nest = [
   at(261, 63, eggs),
-  at(260, 63, { kind: chickKind, id: 'chick', w: 10, h: 10, dx: 8 }),
+  at(261, 63, { kind: chickKind, id: 'chick', w: 10, h: 10 }),
 ]

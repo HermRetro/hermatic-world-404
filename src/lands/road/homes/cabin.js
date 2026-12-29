@@ -21,6 +21,15 @@ export function cabinWalls(b, g, t) {
   const lit = paintFrame(b, wall.x, wall.y, w.found, small)
   paintPicture(b, wall.x, wall.y, w.found)
   keepsakes(b, g, wall.x, wall.y, small)
+  // Come round the door. The same thread ends at the cat's ball of yarn.
+  const edge = wall.x + small + 5
+  b.line(ink,edge,-74,252,-57,3)
+  b.line(rose,edge+1,-74,253,-57)
+  b.d(ink,252,-57,3,53)
+  b.d('#f58060',253,-57,1,53)
+  b.disk(ink,253,-7,7)
+  b.disk(rose,253,-7,5)
+  for(const i of [-2,1]) b.line(peach,250,-5+i,256,-9+i)
   if (lit) flicker(b, wall.x + small / 2, wall.y - 6, t, 40)
   if (g.discoveries.has('bookcase')) corkboard(b, cork.x, cork.y, w)
 }

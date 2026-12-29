@@ -17,8 +17,7 @@ function pot(p, x, wide, tall) {
   }
   p(clay[1], x - 1, tall - 3, wide + 2, 4)
   p(clay[3], x - 1, tall, wide + 2, 1)
-  // A label on each. Somebody has given them names.
-  p('#fff3bb', x + Math.round(wide / 2) - 2, 3, 5, 3)
+  // The small porcelain tag on this pot is also its place to read.
 }
 
 const fern = {
@@ -90,7 +89,9 @@ const teeth = {
 }
 
 const rim = ['#24152f', '#a85c50', '#ffcc87']
-const [half, high] = [40, 19]
+const [half, high] = [29, 18]
+export const pots = [103.125, 105.75, 110.375, 116, 118]
+export const glass = { col: 113.25, floor: 5, wide: 2 * half + 8, tall: 46 }
 // Who lives in the great tank passes over the window, so slowly and so close that there is only belly. When she
 // sits down it stops, and a flat hand is laid on the glass.
 const hide = ['#5d4650', '#8f6a62', '#b98872', '#e2b48f']
@@ -103,7 +104,7 @@ const view = {
     it.wait = 6
   },
   step(it, w, dt) {
-    const sits = w.quiet >= 0.8 && Math.abs(w.hero.x - it.x) < 110
+    const sits = w.quiet >= 0.8 && Math.abs(w.hero.x - it.x) < 48 && Math.abs(w.hero.y - it.y) < 88
     const over = it.belly > -half && it.belly < half + long
     if (over) it.wait = rests
     // It does not let anybody wait who has sat down for it.
@@ -174,7 +175,7 @@ function passing(b, it, x, y, across) {
   const down = Math.round((1 - it.hand) * -14)
   const put = (tone, at, v, wide, tall) => {
     // Between the pots, where one sees it.
-    const u = at + 13
+    const u = at + 6
     for (let j = v; j < v + tall; j++) {
       const most = across(Math.max(-high, Math.min(high, j + down)), -2)
       const [a, z] = [Math.max(-most, u), Math.min(most, u + wide)]
@@ -219,18 +220,12 @@ export const garden = (land) => [
   {
     id: 'garden-window',
     kind: view,
-    x: land.at[0] + 113 * size,
-    y: land.at[1] + 4 * size,
-    w: 2 * half + 8,
-    h: 46,
+    x: land.at[0] + (glass.col + 0.5) * size,
+    y: land.at[1] + glass.floor * size,
+    w: glass.wide,
+    h: glass.tall,
   },
-  ...[
-    [106.8, tall],
-    [110.2, fern],
-    [111.9, teeth],
-    [115.4, barrel],
-    [116.6, barrel],
-  ].map(([col, shape], n) =>
-    lone({ id: 'pot-' + n, land, col, row: 1, turned: true, .../** @type {object} */ (shape) }),
+  ...[tall, fern, teeth, barrel, barrel].map((shape, n) =>
+    lone({ id: 'pot-' + n, land, col: pots[n], row: 1, turned: true, ...shape }),
   ),
 ]

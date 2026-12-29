@@ -15,7 +15,7 @@ export default [
   { does: 'puzzle 10: sit still with a pot until the compasses have been, and ride the moon', at: [212, 34], gives: ['unfinished/compasses', 'square:unfinished-2'] }, // prettier-ignore
   { does: 'puzzle 11: bring the wing its square', at: [28, 31], needs: ['square:edge-3'], gives: ['home:edge-3'] }, // prettier-ignore
   { does: 'puzzle 12: a pot into the can, the dog into the gap, and one pot for both towers', at: [113, 36], gives: ['loft', 'unfinished/loft'] }, // prettier-ignore
-  { does: 'puzzle 13: throw a pot up at the ring, and climb', at: [24, 56], gives: ['page:unfinished-folded'] }, // prettier-ignore
+  { does: 'puzzle 13: throw a pot up at the ring, and climb', at: [24, 56], gives: ['page:folded'] }, // prettier-ignore
   { does: 'secret: the square leaf falls out of the tree once it has ink, and comes to whoever sits', at: [70, 36], gives: ['square:unfinished-1'] }, // prettier-ignore
   { does: 'secret: the square goes home into the front of the stuck drawer', at: [59, 48], needs: ['square:unfinished-1'], gives: ['hole:unfinished-1', 'home:unfinished-1'] }, // prettier-ignore
   { does: 'secret: through the screen into the hill along the old line, and let go inside', at: [66, 34], needs: ['gear:handheld'], gives: ['unfinished/white-line', 'first-sheet'] }, // prettier-ignore

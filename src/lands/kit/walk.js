@@ -67,8 +67,8 @@ function heed(h, input, dt) {
     h.downFor = h.ground ? dt : patience
     h.running = way
   } else h.downFor += dt
-  // With E she lays something down.
-  if (down && input.use) h.downFor = Math.max(h.downFor, patience)
+  // With E she lays something down. With the tool button she is aiming.
+  if (down && (input.use || input.tool || input.holdTool)) h.downFor = Math.max(h.downFor, patience)
   if (way !== h.running && down) {
     if (way) h.downFor = Math.max(h.downFor, patience)
     h.running = way
@@ -246,7 +246,7 @@ function go(w, h, input, dt) {
       remember(h)
       return h.ground
     }
-  } else if (grab(w, h, input)) {
+  } else if (!(input.tool || input.holdTool) && grab(w, h, input)) {
     spent(h)
     h.stair = null
     return null
@@ -259,6 +259,10 @@ function go(w, h, input, dt) {
   if (h.swimming) {
     h.low = h.aloft = false
     h.sit = 0
+    // A submerged ledge can carry her while she floats. A deliberate
+    // dive slips through its slats, including a seat that is moving down.
+    if (input.down && !input.tool && !input.holdTool && !h.through && loose(w,h))
+      h.dropping=passing
     swim(h, input, dt, surface)
   } else {
     const slow = h.low ? 70 : h.looking ? 98 : defaultMovement.speed * (deep ? 0.7 : 1)

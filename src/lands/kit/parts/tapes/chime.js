@@ -108,6 +108,7 @@ function strike(it, w, after = null) {
 }
 
 const ringing = {
+  touchedBy: { bobbin: true, key: true, fork: true },
   runsOn: true,
   layer: -1,
   reach: 8,

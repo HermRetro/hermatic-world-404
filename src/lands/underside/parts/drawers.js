@@ -14,7 +14,7 @@ const glass = ['#24506a', '#4a9392', '#8cc7b0', '#dfe8c4']
 
 /** Everything is measured from the middle of its foot. */
 const wide = 96
-const tall = 92
+const tall = 106
 const cabinet = { x: -28, cols: 3, rows: 5, w: 12, h: 9, from: 14 }
 /**
  * Where the middle of a drawer is, by column and row.
@@ -50,8 +50,10 @@ const body = still(wide, tall, (b, w, h) => {
       d(cream, x - 2, y - 3, 5, 2)
       d(wood[3], x - 1, y + 1, 3, 1)
     }
-  d(ink, -7, -44, 55, 44)
-  d(plum[1], -6, -43, 53, 43)
+  b.ctx.save()
+  b.ctx.translate(0, -14)
+  d(ink, -7, -44, 55, 58)
+  d(plum[1], -6, -43, 53, 57)
   d(plum[2], -6, -43, 53, 18)
   for (const x of [-5, 13, 30]) {
     d(plum[2], x, -18, 15, 14)
@@ -61,13 +63,14 @@ const body = still(wide, tall, (b, w, h) => {
   d(ink, -8, -48, 56, 5)
   d(wood[1], -7, -47, 54, 3)
   d(wood[3], -7, -47, 54, 1)
-  d(plum[0], -6, -3, 53, 3)
+  d(plum[0], -6, 11, 53, 3)
   // The window over it, with somebody's toy behind the glass.
   d(ink, -6, -92, 54, 44)
   d(wood[1], -5, -91, 52, 43)
   d(wood[3], -5, -91, 52, 1)
   d(ink, -3, -88, 48, 38)
   d(glass[0], -2, -87, 46, 36)
+  b.ctx.restore()
 })
 
 const numbers = (it) => it.digits.join('')
@@ -82,13 +85,15 @@ const desk = {
     it.out = { good: won ? 1 : 0, sock: 0 }
     it.jolt = 0
     it.sock = null
+    it.stamped = 0
   },
   step(it, w, dt) {
     it.jolt = Math.max(0, it.jolt - dt)
     for (const [n, digit] of it.digits.entries()) {
-      // Always onwards: from nine it goes round to nothing.
-      const far = (digit - it.rolled[n] + 10) % 10
-      it.rolled[n] = far < 0.02 ? digit : (it.rolled[n] + Math.min(far, dt * 7)) % 10
+      // A finger pushes the wheel up. Thread caught under a tooth pulls it back down.
+      const far = ((digit - it.rolled[n] + 15) % 10) - 5
+      const step = Math.sign(far) * Math.min(Math.abs(far), dt * 7)
+      it.rolled[n] = Math.abs(far) < 0.02 || w.reduced ? digit : (it.rolled[n] + step + 10) % 10
     }
     const goal = { good: w.kept(it) ? 1 : 0, sock: it.sock === null || it.shut ? 0 : 1 }
     for (const name of ['good', 'sock'])
@@ -98,8 +103,9 @@ const desk = {
     const x = R(it.x) + (it.jolt > 0 && !w.reduced ? (Math.floor(it.jolt * 14) % 2 ? 1 : -1) : 0)
     const y = R(it.y)
     body(b.ctx, x, y)
-    toy(b, x + 21, y - 52, w.reduced ? null : t)
-    for (const [n, u] of wheelsAt.entries()) wheel(b, x + u, y - 34, it.rolled[n])
+    if (w.time < it.stamped && !w.kept(it)) receipt(b, it, x + 21, y - 83)
+    else toy(b, x + 21, y - 66, w.reduced ? null : t)
+    for (const [n, u] of wheelsAt.entries()) wheel(b, x + u, y - 48, it.rolled[n])
     if (it.out.good > 0) open(b, x, y, good, it.out.good)
     if (it.out.sock > 0) open(b, x, y, sock, it.out.sock)
     if (it.sock !== null) stray(it, b, w, x, y)
@@ -169,21 +175,60 @@ function stray(it, b, w, x, y) {
   write(b, it.label, cx + 1, cy + 5, { font: 'small', align: 'center', color: '#2a2140' })
 }
 
+// The number follows the torn paper, not the duck. An impression on
+// the toy window can be made from either floor of the bath house.
+function receipt(b, it, x, y) {
+  b.ctx.save()
+  b.ctx.translate(x, y)
+  if (it.flipped) b.ctx.scale(-1, -1)
+  b.d(ink, -18, -15, 36, 31)
+  b.d('#ffe2b0', -17, -14, 34, 29)
+  for (let v = -13; v < 16; v += 4)
+    for (const side of [-1, 1]) b.d(wood[0], side * 16 - 1, v, 2, 2)
+  // Feet first, bill to the left. Ink dries in the perforations.
+  b.d(wood[1], -4, -12, 1, 4)
+  b.d(wood[1], 2, -12, 1, 4)
+  b.d(wood[1], -5, -9, 10, 4)
+  b.d(wood[1], 5, -10, 3, 2)
+  b.disk(wood[0], -6, -4, 3)
+  b.d(cream, -7, -4, 1, 1)
+  b.d(wood[2], -11, -4, 3, 2)
+  write(b, it.turned, 1, 3, { font: 'bold', align: 'center', color: plum[0] })
+  b.ctx.restore()
+}
+
+function stamp(it, w, hero) {
+  const own = deskOf(it)
+  own.stamped = w.time + 12
+  own.flipped = hero.turned
+  w.call('ink-thud', own.x, own.y - 69, it, 120)
+}
+
+function roll(it, w, hand) {
+  const own = deskOf(it)
+  own.digits[it.n] = (own.digits[it.n] + (hand ? 1 : 9)) % 10
+  own.shut = true
+  w.noise('ratchet', it.x, it.y)
+  return 'operate'
+}
+
+const ready = (it, w, tool) =>
+  !w.kept(deskOf(it)) && (tool !== 'ink' || w.found.has('page:ticket'))
+
 const wheelKind = {
+  sign: { y: -50 },
+  touchedBy: { bobbin: (it, w) => roll(it, w, false), ink: stamp },
+  acceptsTool: ready,
   layer: -1,
   reach: 10,
   prompt: (it, w) => (w.kept(deskOf(it)) ? null : 'Turn'),
-  use(it, w) {
-    const own = deskOf(it)
-    own.digits[it.n] = (own.digits[it.n] + 1) % 10
-    own.shut = true
-    w.noise('ratchet', it.x, it.y)
-    return 'operate'
-  },
+  use: (it, w) => roll(it, w, true),
   paint() {},
 }
 
 const front = {
+  touchedBy: { ink: stamp },
+  acceptsTool: ready,
   layer: -1,
   reach: 10,
   prompt: (it, w) => (w.kept(deskOf(it)) ? null : 'Open'),
@@ -234,6 +279,6 @@ export function drawers({ id, right, turned, label, roof, x, y }) {
   return [
     { id, kind: desk, x, y, w: wide, h: tall, right, turned, label, card, roof: y - roof },
     part('front', cabinet.x, 26, 40, 14, front),
-    ...wheelsAt.map((dx, n) => part('wheel-' + n, dx, 14, 18, 25, wheelKind, { n })),
+    ...wheelsAt.map((dx, n) => part('wheel-' + n, dx, 14, 18, 37, wheelKind, { n })),
   ]
 }

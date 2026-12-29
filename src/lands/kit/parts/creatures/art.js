@@ -139,9 +139,15 @@ export function sided(b, x, y, dir) {
   }
 }
 
+// A stride only raises a paw above its own patch of ground. A body in a
+// jump, or one painted off the road, keeps its local floor at zero.
+export function footingAt(it, u) {
+  return it.groundAt?.(Math.round(u)) ?? 0
+}
+
 /** The same for a line of whole pixels, with ink round it when `rim` is set. */
 export function limb(d, color, u, v, U, V, wide = 2, rim = 0) {
-  const n = Math.max(Math.abs(U - u), Math.abs(V - v), 1)
+  const n = Math.ceil(Math.max(Math.abs(U - u), Math.abs(V - v), 1))
   for (const [tone, grow] of rim
     ? [
         [ink, rim],

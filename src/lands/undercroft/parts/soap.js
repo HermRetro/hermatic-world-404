@@ -28,6 +28,7 @@ export function soapAt({ d }, x, y, n) {
 // Nobody ever holds one. It is out of her hand before she has closed it, off the wall and across the floor, and
 // goes on whenever a foot comes near. Later it lies on its shelf again.
 const slippery = {
+  touchedBy:{bobbin:true},
   returns: true,
   layer: 1,
   reach: 4,

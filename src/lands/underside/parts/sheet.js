@@ -3,6 +3,7 @@ import { openings } from '../../kit/paint/openings.js'
 import { seen } from '../../kit/paint/flood.js'
 import { holds } from '../../kit/world/water.js'
 import { vessel } from '../../kit/parts/water/vessel.js'
+import { minnows } from '../look/minnows.js'
 import { peach } from '../look.js'
 import { peachDepths, peachTones } from '../waters.js'
 
@@ -51,6 +52,7 @@ const glow = {
       emit(b.ctx, Math.min(x, frame.right - 8), top, 44, tint, 0.36)
       emit(b.ctx, Math.min(x, frame.right - 8), bottom, 44, tint, 0.36)
     }
+    minnows(it, b, w, t)
     submerged(b, w, t, (x, y) => pools.some((one) => holds(one, x, y)))
   },
 }

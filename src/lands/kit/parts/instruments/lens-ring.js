@@ -66,6 +66,7 @@ function handle(it, w, h, input, dt) {
 }
 
 const lensRings = {
+  touchedBy: { lens: true },
   always: true,
   stands: true,
   reach: 16,

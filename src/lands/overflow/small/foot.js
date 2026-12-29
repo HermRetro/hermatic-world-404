@@ -202,6 +202,7 @@ const hat = toy({
 // A chain comes up out of the ground, and on it hangs what keeps everything from running out.
 const plug = toy({
   id: 'plug',
+  touchedBy: { bobbin: true },
   w: 14,
   h: 20,
   word: prompts.pull,

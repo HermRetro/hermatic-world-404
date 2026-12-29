@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { launch } from '../../tools/browser.mjs'
-import { holdClock, patience, revisit, serve, visit } from './site.mjs'
+import { holdClock, patience, revisit, serve, visit } from './road-site.mjs'
 
 export async function openVoyage(t) {
   const browser = await launch()

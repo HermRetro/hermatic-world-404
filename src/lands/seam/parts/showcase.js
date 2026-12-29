@@ -8,7 +8,7 @@ import { toward } from '../../kit/numbers.js'
 import { prints } from '../texts.js'
 import { ink, paper, wood } from '../look/tones.js'
 import { across, isDry, onSide } from './sides.js'
-import { dry } from './line.js'
+import { dry, wet, windTo } from './line.js'
 import { high, slide, wide } from './slides.js'
 
 // The exhibit of the month: a glass case without a door. Whatever becomes a book inside of it is inside of it. The
@@ -45,8 +45,37 @@ const held = rest({ takes: () => false, sets: undefined, keep: true, back: true 
 const isInside = (it, one) =>
   Math.abs(one.x - it.x) < box.w / 2 + 2 && one.y > it.y - box.h && one.y - one.h / 2 < it.y
 
+// At night the cold corners of the glass show in the sea. The same
+// reflection can be found by day with the lens. A sleeping fish turns
+// the empty cushion gold, just where the book would be if the tide went.
+function afterimage(it, b, w) {
+  const [x, y] = [R(it.x), R(it.y)]
+  const near = w.awake.some((one) => one.title && one.fish && !one.gone && isInside(it, one))
+  const tone = near ? '#ffcc87' : '#9fcac2'
+  b.ctx.save()
+  b.ctx.globalAlpha = near ? 0.85 : 0.56
+  for (const u of [-1, 1]) {
+    const a = x + 23 * u
+    for (const v of [0, -box.h]) {
+      b.d(tone, a - (u > 0 ? 9 : 0), y + v, 10, 1)
+      b.d(tone, a, y + v - (v ? 0 : 10), 1, 11)
+    }
+    for (let n = 0; n < 4; n++) b.d(tone, a, y - 16 - n * 5)
+  }
+  b.d(tone, x - 12, y - 12, 24, 2)
+  b.d(tone, x - 9, y - 10, 18)
+  b.ctx.restore()
+}
+
 const kind = {
   ...held.kind,
+  touchedBy: {
+    lens(it, w) {
+      it.until = w.time + 9
+      w.noise('lens-click', it.x, it.y - 28)
+    },
+  },
+  acceptsTool: (it, w) => !isDry(w, it.x, it.y - 4),
   layer: 1,
   always: true,
   reach: 10,
@@ -57,6 +86,7 @@ const kind = {
   start(it, w) {
     held.kind.start(it)
     it.land.state.showcase = it
+    it.until = 0
     it.shows = null
     it.lit = 0
   },
@@ -85,8 +115,12 @@ const kind = {
   prompt: (it, w) => (it.has && isDry(w, it.x, it.y - 4) ? 'Take' : null),
   wants: () => null,
   use: (it, w) => w.gear.tools.carry.lift(it.has),
-  paint(it, b) {
-    onSide(b, it, dry, [it.x - 26, it.x + 26], () => glass(b.ctx, it.x, it.y))
+  paint(it, b, w) {
+    /** @type {[number, number]} */
+    const span = [it.x - 26, it.x + 26]
+    onSide(b, it, dry, span, () => glass(b.ctx, it.x, it.y))
+    if (it.until > w.time || w.on(it.land, 'night'))
+      onSide(b, it, wet, span, () => afterimage(it, b, w))
   },
 }
 
@@ -129,7 +163,15 @@ const screen = still(wide + 12, high + 22, ({ d }, w, h) => {
 
 const projector = {
   layer: -1,
-  start: (it) => (it.land.state.lantern = it),
+  // Its film spans one case. The little take-up reel shares the same
+  // thread as the big ones, but can only draw the line across this shelf.
+  toolPoint: (it) => ({ x: it.x, y: it.y - 15 }),
+  touchedBy: { key: (it, w) => windTo(it, w, it.screen + 40) },
+  acceptsTool: (it) => it.land.state.line > it.x + 10 && it.land.state.line < it.screen + 40,
+  start(it) {
+    it.land.state.lantern = it
+    it.turn = 0
+  },
   paint(it, b) {
     const { lit, shows } = it.land.state.showcase
     onSide(b, it, dry, [it.x - 50, it.x + 90], () => {
@@ -137,6 +179,16 @@ const projector = {
       const [x, top] = [R(it.screen), R(it.y) - it.hangs]
       screen(ctx, x, top + high + 22)
       lamp(ctx, it.x, it.y)
+      const spindle = R(it.x)
+      const reel = R(it.y) - 22
+      b.disk(ink, spindle, reel, 7)
+      b.disk(wood.gold, spindle, reel, 6)
+      for (let n = 0; n < 3; n++) {
+        const a = (it.turn + n / 3) * Math.PI * 2
+        b.disk(wood.dark, spindle + R(3 * Math.cos(a)), reel + R(3 * Math.sin(a)), 1)
+      }
+      const to = Math.min(it.land.state.line, it.screen - 26)
+      if (to > spindle + 6) d(wood.gold, spindle + 6, reel, to - spindle - 6, 1)
       if (lit <= 0) return
       const [left, up] = [x - wide / 2, top + 10]
       ctx.globalAlpha = lit

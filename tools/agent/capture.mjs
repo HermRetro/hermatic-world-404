@@ -1,3 +1,4 @@
+import { roadPreview } from '../road-preview.mjs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import { launch } from '../browser.mjs'
@@ -13,12 +14,13 @@ export async function screenshot(document, options, phone) {
     envDir: false,
     logLevel: 'silent',
     plugins: [
+      roadPreview,
       {
         name: 'world404-frame',
         enforce: 'pre',
         load(id) {
           if (id === path('src/trails/design.json')) return JSON.stringify(document)
-          if (id === path('src/main.js')) return "import '../tools/agent/frame.mjs'"
+          if (id === path('src/road-entry.js')) return "import '../tools/agent/frame.mjs'"
         },
       },
     ],

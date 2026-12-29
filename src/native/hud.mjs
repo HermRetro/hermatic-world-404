@@ -1,4 +1,7 @@
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
+import { brush } from '../art/brush.js'
+import { toolIcon } from '../art/tools.js'
+import { equipped } from '../game/inventory.js'
 import { regions } from '../trails/atlas.js'
 import { action } from '../game/index.js'
 import { noticeOf } from '../game/progress.js'
@@ -68,6 +71,10 @@ export function hud(ctx, g) {
     text(header, time, 523, 12)
   }
   ctx.drawImage(strip, 0, 0)
+  if (g.started && !g.wild?.paper) {
+    toolIcon(brush(ctx), 498, 296, equipped(g.wild))
+    key(ctx, 511, 288, 'ENTER')
+  }
   const prompt = action(g)
   if (!prompt && g.started) return
   const hint = [g.started, prompt].join('/')

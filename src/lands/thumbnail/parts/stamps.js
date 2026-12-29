@@ -157,6 +157,12 @@ function framed(b, x, y, wide, high, tones) {
 }
 const shown = (it, w, name) => (name === 'hall' && gone(w) ? 'hallAfterRide' : name)
 
+// The same room is visible in the hollow stone on the terrace.
+export function missingStamp(it, w) {
+  const name = Object.keys(sights).find((one) => !hasIt(it, one))
+  return name ? shown(it, w, name) : 'terrace'
+}
+
 const kind = {
   always: true,
   layer: -4,
@@ -169,6 +175,8 @@ const kind = {
     it.still = 0
     it.frame = w.add(it.land, { kind: mount, x: it.x, y: it.y, w: 100, h: 100, part: 0, open: false })
   },
+  touchedBy: { lens: true },
+  toolPoint: (it) => ({ x: it.x, y: it.y - 42 }),
   prompt: () => 'Look',
   use(it, w) {
     w.read({ look: 'postcard', leaves: leavesOf(it, w) })

@@ -155,6 +155,7 @@ const lampKind = {
     it.sways += (-it.sway * 30 - it.sways * 1.6) * dt
     it.sway += it.sways * dt
     const h = w.hero
+    if (w.gear.tools.pocket.wind(it.x, it.y)) it.sways += dt * 140 * h.dir
     if (Math.abs(h.x - it.x) < 12 && Math.abs(h.y - 20 - it.y) < 24) it.sways += h.vx * dt * 0.5
     it.clears = w.kept(it) ? 0 : 88
   },

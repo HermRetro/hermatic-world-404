@@ -7,6 +7,7 @@ const rocking = 0.9
 
 const kind = {
   reach: 22,
+  touchedBy: { key: true },
   start: (it) => (it.at = -9),
   prompt: () => 'Rock',
   wants: () => 'Rock',

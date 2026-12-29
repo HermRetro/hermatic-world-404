@@ -24,8 +24,8 @@ test('At a crowded stop only the thing that answers Use wears the key', () => {
   try {
     for (const [x, label, at] of [
       [-1540, 'Read tracks', -1540],
-      [-1340, 'Enter', -1340],
-      [-1328, 'Untie', -1290],
+      [-1375, 'Enter', -1375],
+      [-1328, 'Untie', -1297],
       [1016, 'Cut reeds', 1016],
       [1070, 'Inspect', 1070],
       [1220, 'Inspect', 1220],
@@ -132,7 +132,7 @@ function loadedAt(x, more = {}) {
   run('', 10)
   return { ...game, box: w.carried }
 }
-const pines = -1855
+const pines = -1796
 
 test('A door opens with something on her head, and the load waits outside', () => {
   const { g, h, w, run, box } = loadedAt(pines)

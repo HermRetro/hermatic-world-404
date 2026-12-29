@@ -50,8 +50,9 @@ function overshoot(b, lines) {
   for (const line of lines)
     for (const [a, z] of pairs(line)) {
       const long = Math.hypot(z[0] - a[0], z[1] - a[1])
-      // Curves are made of short pieces and have no corners.
-      if (long < 12) continue
+      // Reserve construction marks for long strokes. On small details
+      // they used to fill a gap that ink should visibly run through.
+      if (long < 27) continue
       const [u, v] = [(z[0] - a[0]) / long, (z[1] - a[1]) / long]
       for (const [[x, y], way] of [
         [a, -1],

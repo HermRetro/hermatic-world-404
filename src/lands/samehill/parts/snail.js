@@ -93,7 +93,8 @@ function watch(it, w, dt) {
   if (it.with > 0.4) it.way = h.x < it.x ? 1 : -1
   const warm = !it.shut && w.lit(it.x, it.y - 6, true) > 0.35 && !onRoad(it)
   it.basks = warm ? it.basks + dt : 0
-  const goal = it.basks > 1 || it.with > (high ? 2 : 1.4) ? 1 : 0
+  const goal =
+    it.basks > 1 || it.with > (high ? 2 : 1.4) ? 1 : it.listens > w.time && !it.shut ? 0.52 : 0
   it.out += clamp(goal - it.out, -dt * 3, dt * 1.5)
   hillOf(w).state.company = it.with > 2
 }
@@ -111,7 +112,7 @@ function creep(it, w, dt) {
   const { long } = roadOf(land)
   const { hill } = land.kept
   if (it.with < 0.4) it.way = hill === 5 ? -1 : 1
-  if (it.shut || it.out > 0.1 || it.with > 0.4) return
+  if (it.shut || it.out > 0.1 || it.with > 0.4 || it.listens > w.time) return
   const s = it.s + it.way * pace * dt
   // The road is a road again in the end. Where it would come round, it waits until nobody looks.
   const round = s >= long || s < 0
@@ -210,6 +211,17 @@ export function snail() {
     ...own.kind,
     always: true,
     ringed: true,
+    // A small answer to a whistle. It stops just long enough to
+    // approach. It still takes company or real warmth to draw it out.
+    touchedBy: {
+      ...own.kind.touchedBy,
+      flag(it, w) {
+        it.listens = w.time + 4
+        w.call('hum', it.x, it.y - 8, it, 120)
+      },
+    },
+    acceptsTool: (it, w, tool) =>
+      tool === 'flag' ? about(it) && !it.shut : own.kind.acceptsTool(it, w),
     // What it wears as a hat.
     seat: ({ x, y, facing: [nx, ny] }) => [Math.round(x + nx * 9), Math.round(y + ny * 9)],
     use(it, w, h) {

@@ -2,7 +2,7 @@ import { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { browserName, launch } from '../../tools/browser.mjs'
 import { allOpen } from '../../src/lands/road/blocks/began.js'
-import { holdClock, patience, serve, visit } from './site.mjs'
+import { holdClock, patience, serve, visit } from './road-site.mjs'
 
 let browser
 before(async () => {

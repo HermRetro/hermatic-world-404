@@ -43,7 +43,10 @@ const bright = (it) => (it.lit ? 1 - (it.cover ?? 0) : 0)
 const height = 50
 
 const kind = {
-  reach: 16,
+  reach: 11,
+  touchedBy: { bobbin: true, key: true },
+  acceptsTool: (it, w) => !!it.letter && w.time - it.pulled >= rest,
+  toolPoint: (it) => ({ x: it.x + 9, y: it.y - 20 }),
   layer: -1,
   sign: { x: 0, y: -4 },
   start(it, w) {

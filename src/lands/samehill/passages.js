@@ -15,13 +15,14 @@ const line = at(
   4,
   clothesline({
     id: 'line',
+    concealed: true,
     // It hangs on a bough of the tall tree, and the tree is small in the first two hills.
     free: true,
     sets: 'line',
     when: (w, it) => it.land.state.tree === 'tall' && (w.on(it.land, 'line') || w.hero.y < y(12)),
     to: [
       [76, 14.5, 6],
-      [84, 21],
+      [86, 22],
     ],
   }),
 )

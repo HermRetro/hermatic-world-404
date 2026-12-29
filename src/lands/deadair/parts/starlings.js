@@ -2,7 +2,8 @@ import { ink } from '../../../art/brush.js'
 import { alive } from '../../kit/screen/alive.js'
 import { living } from '../../kit/screen/effects.js'
 import { branch } from '../look/fixtures.js'
-import { slip } from '../channels.js'
+import { figure } from '../look/numerals.js'
+import { channelOf, slip } from '../channels.js'
 import { goesHome } from './belongs.js'
 import { xOf, yOf } from '../places.js'
 
@@ -145,10 +146,25 @@ const kind = {
   layer: 3,
   start(it) {
     it.up = null
-    it.full = 0
+    it.full = it.lull = 0
     it.seats = seatsOf(it, it.homeX, it.homeY)
     it.x = it.homeX
     it.y = it.homeY - Math.max(...it.arms.map(([up]) => up))
+  },
+  // Sound travels up the metal stem. She can reach the lower crossbar
+  // even if the birds themselves are out of range.
+  toolPoint: (it, w) => ({ x: it.homeX, y: Math.max(it.y, Math.min(it.homeY - 16, w.hero.y - 19)) }),
+  acceptsTool: (it, w, tool) =>
+    it.land.state.knob !== 5 && !it.full && (tool === 'flag' || it.up === null),
+  touchedBy: {
+    flag(it, w) {
+      it.lull = 0
+      fly(it, w)
+    },
+    fork(it, w) {
+      it.lull = 9
+      w.noise('starling', it.x, it.y, { soft: true })
+    },
   },
   hear(it, w, { name, by }) {
     // Whoever pulls for applause rings a very small bell. It is the hands that are too much for them.
@@ -157,6 +173,7 @@ const kind = {
   step(it, w, dt) {
     const calm = it.up === null
     it.full = Math.max(0, it.full - dt)
+    it.lull = Math.max(0, it.lull - dt)
     const crumb = calm && !it.full && w.ticks % 20 === 0 && crumbs(it, w)
     if (crumb) {
       // It is eaten to the last crumb, and there is another one where it came from.
@@ -165,7 +182,7 @@ const kind = {
       w.puff({ x: crumb.x, y: crumb.y - 4, count: 8, spread: 30, gravity: 60, colors: ['#f7f8fb'] })
       goesHome(crumb, w)
     }
-    if (w.ticks % 2 === 0 && (calm || it.up > rising) && rushed(it, w)) fly(it, w)
+    if (!it.lull && w.ticks % 2 === 0 && (calm || it.up > rising) && rushed(it, w)) fly(it, w)
     if (it.up === null) {
       if (w.ticks % 600 === 0 && Math.hypot(w.hero.x - it.x, w.hero.y - it.y) < 260)
         w.noise('starling', it.x, it.y, { soft: true })
@@ -181,10 +198,20 @@ const kind = {
     const plain = w.on(it.land, 'colour')
     if (it.hangs) aerial(b, it)
     else if (!plain) branch(b, it.homeX, it.homeY, it, alight)
+    // A dial is built into the stem, just below the birds. Which stair
+    // is carrying her changes with it, without painting over the ascent.
+    if (!it.hangs) {
+      const x = it.homeX,
+        y = it.homeY - 82
+      b.d(ink, x - 8, y - 9, 17, 18)
+      b.d('#4a506e', x - 7, y - 8, 15, 16)
+      b.d(ink, x - 6, y - 7, 13, 14)
+      figure(b, channelOf(it.land.state), x - 3, y - 5, 2, it.up !== null ? '#fff3bb' : '#8d9cc4')
+    }
     if (it.up !== null) return
     const seen = plain ? 'plain' : 'snowy'
     for (const [n, [x, y]] of it.seats.entries()) {
-      const picks = !w.reduced && (w.time * 0.7 + n * 1.37) % (it.full ? 1.6 : 5) < 0.7
+      const picks = !!it.lull || (!w.reduced && (w.time * 0.7 + n * 1.37) % (it.full ? 1.6 : 5) < 0.7)
       sitting[Number(picks)][seen](b.ctx, x, y, (n * 7) % 3 ? 1 : -1)
     }
   },

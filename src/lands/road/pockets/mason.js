@@ -11,13 +11,21 @@ const floor = 436
 const { iron, wood } = art
 
 const wall = {
+  touchedBy:{lens:true},
   layer: 0,
   sign: { x: 0, y: -8 },
   start(it) {
     it.glow = 0
   },
   prompt: () => prompts.touch,
-  use(it, w) {
+  use(it, w, h, tool) {
+    // A raking light shows the chisel marks. The hammer at the bench
+    // strikes sparks too, so the carving still works on foot.
+    if(!it.glow && !tool && !w.kept(it)){
+      w.noise('tick-stone',it.x+28,it.y)
+      it.wantsLight = w.time
+      return 'locked'
+    }
     it.glow = 1
     w.noise('stone', it.x, it.y - 20)
     done(w, it, { sets: 'mason' })
@@ -28,6 +36,7 @@ const wall = {
     it.glow = near ? 1 : Math.max(0, it.glow - dt / 9)
   },
   paint(it, b, w) {
+    if(w.time-it.wantsLight < 2) b.d(peach,it.x+25,it.y-22,6,3)
     const lit = it.glow > 0.5 ? 2 : it.glow > 0.15 ? 1 : 0
     if (it.glow > 0.05) emit(b.ctx, it.x, it.y - 24, 46, undefined, it.glow)
     b.d('#13203b', it.x - 19, it.y - 48, 38, 44)
@@ -43,11 +52,13 @@ const wall = {
 }
 
 const bench = {
+  touchedBy:{bobbin:true,fork:true},
   layer: 1,
   sign: { x: 0, y: -8 },
   prompt: () => prompts.tap,
   use(it, w) {
     it.hit = w.time
+    it.land.things.find((one)=>one.kind===wall).glow=1
     w.noise('tick-stone', it.x, it.y)
     w.puff({ x: it.x, y: it.y - 14, count: 4, spread: 24, gravity: 260, colors: ['#8993ae', '#dffcf4'] })
     return 'operate'

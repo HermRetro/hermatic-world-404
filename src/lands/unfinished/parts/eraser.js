@@ -91,6 +91,8 @@ function slip(it, w) {
 // Where the line is that she waits beside, or null.
 function wished(it, w, dt) {
   const h = w.hero
+  const called = pencils(it.land).find((one) => one.spring > w.time && waits(one, w))
+  if (called) return roundAt(called.x, called.y)
   const line =
     h.ground &&
     h.ground !== it &&

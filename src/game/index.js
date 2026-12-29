@@ -5,7 +5,7 @@ import { sail } from '../stream/crossing.js'
 import { worldState, advanceWorld } from '../nature/simulation.js'
 import { deviceFor, operate, search, createMachines } from '../trails/hollow/play.js'
 import { hollow, chamber, bridge } from '../trails/regions/lantern-hollow.js'
-import { bellRope } from '../trails/bells.js'
+import { bellAt, bellRope } from '../trails/bells.js'
 import { moveOnTerrain } from './physics.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 import {
@@ -25,6 +25,8 @@ import {
 } from '../trails/atlas.js'
 
 import { entrance, fixture, combination } from '../interiors/places.js'
+import { settle } from '../interiors/mechanisms.js'
+import { observe } from '../nature/trials.js'
 import { enter, useFixture, panScope } from '../interiors/visit.js'
 
 export const step = 1 / 120
@@ -202,21 +204,25 @@ function outdoorAction(g, input) {
   if (work) return work
   const p = h.ground
   // On a crate, a cart or the rock of a land she is not at any of these places.
-  if (!p || p.land || p.x === undefined || Math.abs(h.x - p.x) > 32 || !here(p.x)) return
-  if (p === summit && g.carts.size < 3) return check(g, p, 'Cartridges ' + g.carts.size + '/3')
-  if (p.requiresBells && g.bells !== 3) return check(g, p, 'Bells ' + Number(!!g.bells) + '/2')
-  if (p === summit && !g.restored) return { tower: p, label: 'Restore', run: () => restore(g) }
-  if (p.bell && !(g.bells & p.bell))
+  if (!p || p.land || p.x === undefined) return
+  const bell = bellAt(h.x, p.trail)
+  const rope = bell && bellRope(bell, h.x)
+  if (rope && !(g.bells & bell.bell) && here(rope.x)) {
     return {
-      rope: bellRope(p),
+      rope,
       label: 'Ring',
       run() {
-        g.bells |= p.bell
-        h.dir = Math.sign(bellRope(p).x - h.x) || h.dir
+        g.bells |= bell.bell
+        h.dir = Math.sign(rope.x - h.x) || h.dir
         announce(g, g.bells === 3 ? 'Bell Tower open' : 'Bells 1/2')
         return 'bell'
       },
     }
+  }
+  if (Math.abs(h.x - p.x) > 32 || !here(p.x)) return
+  if (p === summit && g.carts.size < 3) return check(g, p, 'Cartridges ' + g.carts.size + '/3')
+  if (p.requiresBells && g.bells !== 3) return check(g, p, 'Bells ' + Number(!!g.bells) + '/2')
+  if (p === summit && !g.restored) return { tower: p, label: 'Restore', run: () => restore(g) }
   if (p.door !== null && !input.use) return board(g, p)
 }
 
@@ -354,7 +360,7 @@ export function advance(g, input) {
   const target = !g.room && !g.away && !g.land && requested ? outdoorAction(g, input) : null
   if (!g.started) {
     const moving = input.left || input.right || input.jump || input.drop || input.upTap || input.up
-    if (!moving && !(input.use && (g.room ? fixture(g) : target))) return
+    if (!moving && !input.tool && !(input.use && (g.room ? fixture(g) : target))) return
     g.started = true
   }
   advanceWorld(g)
@@ -372,13 +378,15 @@ export function advance(g, input) {
   if (g.land) return lands().explore(g, input, step)
   if (g.room) {
     if (g.room.scope !== null) return panScope(g, input, step) ?? lands()?.looking(g, step)
-    if (input.use || input.upTap || input.drop) {
+    if (input.use || input.upTap || input.drop || input.tool) {
       const event = useFixture(g, input)
       if (event === 'scope') lands()?.lookAt(g)
       if (event) return event
     }
+    const falling = !g.hero.ground && !g.hero.climbing && g.hero.vy > 0
     move(g, input)
-    return
+    const landed = falling && !!g.hero.ground
+    return g.room.trial ? observe(g, landed, step) : settle(g, landed, step)
   }
   const event = target?.run?.()
   // Down that has already opened something is neither a tap nor a seat.

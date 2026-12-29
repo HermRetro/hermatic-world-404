@@ -56,7 +56,7 @@ function home(b, s, c, r) {
   for (const u of [x, x + w - 2]) b.d(ink, u, y, 2, h)
   b.d('#b9b4b0', x + 2, y + 1, w - 4, 1)
   // The door, a little narrow, with a round top.
-  const [u, v] = [x + 11, y + 48]
+  const [u, v] = [x + 5, y + 48]
   b.d(ink, u, v + 4, 1, h - 52)
   b.d(ink, u + 25, v + 4, 1, h - 52)
   for (const [a, z, long] of [

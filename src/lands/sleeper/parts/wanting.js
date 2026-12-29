@@ -33,6 +33,13 @@ const patience = 12
 const within = 24
 const silence = 8
 
+/** Answer a guard's whistle now, or the children's question in due course. */
+export function ask(land) {
+  const guard = land.things.find(one=>one.name==='wanting')
+  guard.stood=patience+2.6
+  guard.asked=1
+}
+
 const named = (land, name) => land.things.find((one) => one.name === name && !one.away && !one.gone)
 const speak = (it, w, who, text) => w.say(text, named(it.land, who) ?? it)
 

@@ -2,6 +2,7 @@ import { entrust, holderOf } from '../../kit/parts/loads/holders.js'
 import { load } from '../../kit/parts/loads/load.js'
 import * as look from '../look/cabinet.js'
 import { places, ways } from './arrow.js'
+import { rub, rubbing } from '../look/margin.js'
 
 // The cabinet in the Margin: six saucers, a crumb, a sock and a tin. What lies where is remembered; the mouse
 // makes something of it, and the Arrow makes the same of it outside.
@@ -65,6 +66,7 @@ export function roll(w, land, from) {
 }
 
 const cabinet = {
+  touchedBy: { lens: rub },
   always: true,
   layer: -3,
   // While it rolls nobody catches it.
@@ -113,15 +115,34 @@ const cabinet = {
     b.ctx.drawImage(it.image, x - look.inset, y - look.inset)
     const [u, v] = inCabinet(places[1])
     look.tin(b, x + Math.round(u) + 11, y + Math.round(v))
-    for (const [from, w] of drawers) look.drawer(b, x + from, y + tall - high, w, high)
+    for (const [from, length] of drawers) look.drawer(b, x + from, y + tall - high, length, high)
+    rubbing(it, b, w, x, y, inCabinet)
   },
 }
 const inCabinet = ({ x, y }) => [(x - corner.x) / scale, (y - corner.y) / scale]
 
 const saucer = {
+  acceptsTool: (it, w) => !!w.carried && !!saucer.wants(it, w, w.carried),
+  touchedBy: { bobbin: (it, w) => saucer.use(it, w) },
   layer: -2,
   reach: 12,
   seat: (it) => [it.x, it.y],
+  paint(it, b, w) {
+    // The occupied shelf shudders at the same moment as the giant.
+    const no = it.land.state.refused
+    const lately = no?.n === it.n && w.time - no.at < 2.5
+    const shown = w.carried && saucer.wants(it, w, w.carried)
+    if (!shown && !lately) return
+    const tone = lately ? '#ff8866' : '#fff3bb'
+    const [x,y] = [Math.round(it.x), Math.round(it.y)]
+    b.d(tone, x - 7, y, 15, 2)
+    b.d(tone, x - 8, y - 3, 2, 4)
+    b.d(tone, x + 6, y - 3, 2, 4)
+    if (lately) {
+      b.line(tone,x-3,y-8,x+3,y-2,2)
+      b.line(tone,x+3,y-8,x-3,y-2,2)
+    }
+  },
   start: (it) => (it.has = null),
   wants: (it, w, one) => (!it.has && (one.what === 'crumb' || one.what === 'sock') ? 'Place' : null),
   prompt: () => null,

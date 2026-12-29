@@ -122,6 +122,13 @@ export const comedy = (options) => ({
 
 // The door on the canvas. It opens to nobody, and everybody in the house believes in it.
 const painted = {
+  touchedBy: {bobbin: (it,w)=>{
+    const stage=it.land.things.find(one=>one.name===it.for)
+    if(stage && !w.kept(stage)) act(stage,w,'knocks')
+    it.hit=w.time
+    w.call('knock',it.x,it.y-20,it,200)
+    return 'operate'
+  }},
   layer: -1,
   reach: 4,
   start: (it) => (it.hit = -9),

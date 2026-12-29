@@ -4,6 +4,7 @@ import { toy } from '../../kit/parts/toy.js'
 
 // A family on the warm heap, all asleep and all of them pointing at the middle of it. The smallest looks who it is.
 const R = Math.round
+/** @type {[number,number,number,number,string][]} */
 const family = [
   [-34, 0, 9, 1, '#a45658'],
   [-20, -3, 6, 1, '#d48a59'],
@@ -29,10 +30,20 @@ export const snails = at(
   69,
   toy({
     id: 'snail-family',
-    w: 60,
+    w: 36,
     h: 18,
     layer: 1,
-    reach: 30,
+    reach: 4,
+    lives(it,w) {
+      // Their feet follow the curve of the heap, including the two on
+      // the far side. Only the shells move when the sleepers breathe.
+      it.feet ??= family.map(([dx])=>{
+        const x=it.x+dx
+        let y=it.y-12
+        while(y<it.y+36 && !w.plane.filled(x,y,y+1)) y++
+        return y
+      })
+    },
     lasts: 3,
     does: (it, w) => void w.noise('snail', it.x, it.y),
     paint(b, x, y, u, it, t) {
@@ -41,8 +52,8 @@ export const snails = at(
         snail(
           b,
           x + p,
-          y + q + 1 - breath,
-          size,
+          it.feet?.[n] ?? y+q,
+          size - breath*0.5,
           dir,
           tone,
           n === 4 && u ? R(2 * Math.sin(u * Math.PI)) : 0,

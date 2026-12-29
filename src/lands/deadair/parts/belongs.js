@@ -66,12 +66,24 @@ export function goesHome(it, w) {
 export function belongs(load, { from, fixed = () => false }) {
   const { kind } = load
   const page = from ? programmes[from - 1] : undefined
+  // A tossed prop travels across channels just like one she carries. The
+  // handoff happens on release, before a second dial can turn underneath it.
+  const toss = (it, w, h, tool) => {
+    const result = kind.touchedBy[tool](it, w, h, tool)
+    if (result === 'throw') {
+      it.moved = it.flying = true
+      settle(it, 0, w)
+    }
+    return result
+  }
   return {
     ...load,
     page,
     kind: {
       ...kind,
       returns: false,
+      touchedBy: kind.touchedBy && { bobbin: toss, umbrella: toss },
+      acceptsTool: (it, w, tool) => !fixed(it, w) && kind.acceptsTool(it, w, tool),
       start(it, w) {
         it.moved = false
         it.channel = from

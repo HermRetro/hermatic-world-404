@@ -39,6 +39,7 @@ const rail = decor({
 // Its paint has come off a little at the beak, and it has a peg for a tail.
 const peg = {
   layer: 3,
+  touchedBy: { bobbin: true },
   reach: 13,
   start: (it, w) => void ((it.open = w.kept(it) ? 1 : 0), (it.pulled = -9)),
   prompt: (it, w) => (w.time - it.pulled > 1 ? prompts.pull : null),
@@ -145,9 +146,9 @@ export const street = [
   balcony,
   at(145, 35, { kind: post, w: 10, h: 46, dx: 6 }),
   at(145, 35, note({ id: 'page:nell-4', lies: 'pinned', dx: 6 })),
-  at(117, 35, sign({ id: 'notice', text: broken(signs.notice), look: 'board' })),
+  at(117, 35, sign({ id: 'notice', text: broken(signs.notice), width:84, up:32, look: 'board' })),
   at(130, 35, { kind: stamp, id: 'stamp', w: 12, h: 14, free: true }),
-  at(109, 35, sign({ id: 'menu', text: prints.menu, stuff: 'pale', up: 20, layer: 2, dx: 6 })),
+  at(109, 35, sign({ id: 'menu', text: prints.menu, stuff: 'pale', up: 27, dx: -37 })),
   at(
     4,
     4,
@@ -159,7 +160,7 @@ export const street = [
       lies: 'pinned',
     }),
   ),
-  at(100, 32, note({ id: 'hat-shop', ...papers.hatShop, leaves: pages.hatShop, look: 'torn', lies: 'flat', dx: -6 })), // prettier-ignore
+  at(100, 32, note({ id: 'hat-shop', ...papers.hatShop, leaves: pages.hatShop, look: 'torn', lies: 'flat', dx: -7 })), // prettier-ignore
   // The middle of the nest lies two squares below its rim.
   at(136, 8, sign({ id: 'high-street', text: signs.nest, dx: 4, up: 49 })),
   at(186, 45, label({ id: 'boot-tag', text: labels.boot, look: 'tag', up: 14, free: true, dx: 10 })),

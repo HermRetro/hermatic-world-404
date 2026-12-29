@@ -9,6 +9,7 @@ import { box, brass, ink, knob, letterTones, out, part, R, red, slate, wobble } 
 // A horn without its gramophone. The record must lie farther down.
 const horn = toy({
   id: 'horn',
+  reach: 6,
   w: 24,
   h: 26,
   word: prompts.listen,
@@ -76,6 +77,7 @@ const toaster = toy({
 const steps = 7
 const stairSwitch = toy({
   id: 'stair-switch',
+  touchedBy: { bobbin: true, key: true },
   w: 10,
   h: 34,
   word: prompts.press,
@@ -198,5 +200,5 @@ const telephone = toy({
   },
 })
 
-export const heap = [at(102, 54, horn), at(110, 55, toaster)]
+export const heap = [at(81, 50, { ...horn, dx: 6 }), at(110, 55, toaster)]
 export const tunnel = [at(136, 57, stairSwitch), at(144, 56, tap), at(148, 54, telephone)]

@@ -60,6 +60,7 @@ export const lineOf = (land) =>
     pace: paceOf(land),
     // How many times faster it goes for a while, and where it will come to rest.
     rush: 1,
+    hailed: 0,
     rest: null,
     slow: usual / braking,
     // What hangs on every hook as it goes by now. An exchange on the board shows at the front first.
@@ -69,7 +70,7 @@ export const lineOf = (land) =>
 const turned = (n) => ((n % around) + around) % around
 
 /** How far the left edge of the piece on a hook (0 to 12) has come from the front, 0 to 8319. */
-const goneOf = (line, hook) => turned(line.phi - wide * hook)
+const goneOf = (line, hook) => hook < 0 ? around : turned(line.phi - wide * hook)
 
 /** The left edge of the piece on a hook, in world pixels. */
 export const leftOf = (land, hook) => land.left + long - goneOf(lineOf(land), hook)
@@ -91,7 +92,7 @@ export function pieceAt(land, x) {
   const { hooks } = lineOf(land)
   for (let hook = 0; hook < hooks.length; hook++) {
     const left = leftOf(land, hook)
-    if (x >= left && x < left + wide) return { letter: hooks[hook], hook, left }
+    if (x >= left && x < left + wide) return { letter: hooks[hook] || 'x', hook, left }
   }
   return null
 }
@@ -130,10 +131,29 @@ export function go(land) {
   land.state.stop = null
 }
 
+// A hook can come round before the piece that belongs on it. Leave the back
+// showing for this pass. Otherwise two identical platforms can cross the sky,
+// only one of them solid. The slat carrying a passenger must come out intact.
+function rehang(land, {hooks}) {
+  const order = land.kept.order ?? printed
+  const occupied = land.state.round?.part?.hook
+  for (let hook = 0; hook < hooks.length; hook++) {
+    if (hook === occupied || hooks[hook] === order[hook] || !gone(land,hook)) continue
+    const other = hooks.indexOf(order[hook])
+    if (other >= 0 && (other === occupied || !gone(land, other))) {
+      hooks[hook]=''
+    } else {
+      if (other>=0) hooks[other]=''
+      hooks[hook]=order[hook]
+    }
+  }
+}
+
 export function stepLine(land, dt) {
   const line = lineOf(land)
+  line.hailed = Math.max(0, line.hailed - dt)
   if (line.rest === null) {
-    const full = line.pace * line.rush
+    const full = line.hailed > 0 && !land.state.round ? 42 : line.pace * line.rush
     line.speed = Math.min(full, line.speed + (full * dt) / braking)
     if (line.speed > full * 0.999) line.speed = full
   } else {
@@ -149,8 +169,6 @@ export function stepLine(land, dt) {
     Object.assign(line, { phi: line.rest, part: 0 })
   else Object.assign(line, { phi: line.phi + whole, part: line.part - whole })
   // Pieces beside the train and on the roller stay what they are. Below they are hung in their new order.
-  const order = land.kept.order ?? printed
-  for (let hook = 0; hook < 13; hook++)
-    if (line.hooks[hook] !== order[hook] && gone(land, hook)) line.hooks[hook] = order[hook]
+  rehang(land, line)
   if (line.phi >= 8 * around && line.rest === null) line.phi -= around
 }

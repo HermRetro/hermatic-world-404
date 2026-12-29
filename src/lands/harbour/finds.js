@@ -31,9 +31,9 @@ const kitsTin = { layer: -4, paint: (it, b) => tin(b.ctx, Math.round(it.x), Math
 /** Whatever can be found here: loose squares and their holes, leaves, and every secret with what it is about. */
 export const finds = [
   // Grey snow that has come down from the mast, among the pegged kites.
-  at(232, 32, square({ art: 'harbour-3', roam: 60 })),
+  at(233, 32, square({ art: 'harbour-3', roam: 60 })),
   // On the sewing table of the loft.
-  at(85, 36, note({ id: 'page:nell-5', dy: -22 })),
+  at(85, 36, note({ id: 'page:nell-5', dx: 20, dy: -24, free: true })),
   at(160, 30, { kind: kitsTin, w: 30, h: 14 }),
   row,
   crane,

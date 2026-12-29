@@ -17,18 +17,18 @@ const run = [
 ]
 const reach = redraw(run, 7, '..KRKVVVVKRK....', '...KK....KK.....')
 const sit = [
-  '.......KKK......',
-  '......KRRgKKK...',
-  '......KRRggsK...',
-  '.....KKggggKwK..',
-  '....KsgggggssR..',
+  '......KKKK......',
+  '.....KsRRgKKK...',
+  '.....KgRRKgsK...',
+  '.....KKgggKKwK..',
+  '....KsgggggssRK.',
   '...KssgggggsK...',
   '...KsgggggwwRK..',
   '...KsggggwwwRK..',
   '...KVgggVwwwK...',
   '....KRRKKRRK....',
 ]
-const nibble = redraw(sit, 6, '...KsggggwwRK...', '...KsgggwwwRK...')
+const nibble = redraw(sit, 5, '...KssgggwwRK...', '...KsgggwwRRK...', '...KsgggVwwwK...')
 const crouch = [
   '................',
   '........KKKK....',
@@ -40,7 +40,7 @@ const crouch = [
 ]
 // Two for running, sitting, washing or eating, and ducking.
 export const mousePoses = [run, reach, sit, nibble, crouch].map((rows) => pose(rows, { foot: 8 }))
-const shut = pose(redraw(sit, 3, '.....KKggggKKK..'), { foot: 8 })
+const shut = pose(redraw(sit, 3, '.....KKggggggK..'), { foot: 8 })
 
 const kind = animal('mouse', {
   layer: 2,
@@ -84,6 +84,7 @@ const kind = animal('mouse', {
     const busy = !w.reduced && Math.sin(t * 2 + it.homeX) > 0.2 && Math.floor(t * 9) % 2
     const draw = blinks(it, t) ? shut : mousePoses[busy ? 3 : 2]
     draw(b, it.x, it.y, it.dir, it.dye)
+    if (draw === shut) d('#11172f', 2, -6, 2)
   },
 })
 

@@ -63,19 +63,21 @@ const kind = {
     }
     it.there = Math.max(0, Math.min(1, (it.there ?? 0) + (flies && on ? dt : -dt / 2.5)))
   },
+  hear(it, w, call) {
+    if (it.host.mode === 'flies' && (call.name === 'whistle' || call.name === 'gust')) scare(it, w)
+  },
   paint(it, b, w, t) {
     if (!it.there || !it.centre) return
     for (const [n, one] of it.birds.entries()) {
       const sat = [it.host.x + seat(it, n), it.host.y - 16]
       if (one.sits) {
-        const low = w.reduced ? 0 : Math.max(0, R(2 * it.host.lean * it.side))
         swallow.draw(
           it,
           b,
           w,
           n,
           R(sat[0]),
-          R(sat[1]) + low,
+          R(sat[1]),
           -it.side,
           S(t * 3 + n * 2) > 0.93 ? 'peck' : 'sit',
         )

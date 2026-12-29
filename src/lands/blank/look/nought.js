@@ -162,8 +162,8 @@ const backFour = still(...size, raw(four, ['#6d3945', '#472a3c', '#35213a', '#24
 // Two long struts lean from the deck against its back. The four beside it stands on poles.
 const strut = still(160, 460, (b) => {
   for (const [x, y, X, Y] of [
-    [36, 20, 112, 456],
-    [124, 20, 48, 456],
+    [24, 48, 97, 459],
+    [136, 48, 63, 459],
   ]) {
     b.line('#1b1430', x - 1, y, X - 1, Y, 7)
     b.line(boards[2], x, y, X, Y, 5)
@@ -214,6 +214,8 @@ const darkening = dissolve(['#080b18', '#0b0f2288', '#0e153044'], edges.left, -1
  * Everything of it, from the farthest to the nearest: `col` is the middle and `row` the line it stands on,
  * in squares of the land.
  */
+export const signPieces = { gilded, nearFour, strut, stilts }
+
 export const nought = {
   behind: [
     { col: 170 + edges.right / 2, row: 57, draw: paling, w: edges.right * 16, h: 57 * 16 },

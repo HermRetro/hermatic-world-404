@@ -2,7 +2,7 @@ import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { span } from '../../kit/parts/movers/machinery.js'
 import { backbone, paintKey, socket, tooth } from '../look/comb.js'
-import { drawLetter, heightOf, highOf, wide, wordOf } from './words.js'
+import { drawLetter, heightOf, highOf, slip, turn, wide, wordOf } from './words.js'
 
 // The lock of the Address: a gap for a row of words, and over it a comb. Each of its teeth hangs down as far
 // as the letter below it allows. Tall letters want a short tooth, low ones a long one, a gap the longest, and
@@ -195,6 +195,7 @@ const lock = {
     it.born = [...it.text].map(() => -9)
     it.lit = w.kept(it) ? slots : ends(it.text)
     it.lift = restOf(it, w)
+    it.lamp = -9
     it.jolt = it.full = 0
     begin(it, 'rest')
   },
@@ -232,6 +233,14 @@ const lock = {
     for (const [n, height] of teeth.entries()) {
       const x = left + n * wide + wide / 2 + jolt
       tooth(b, x, top, long[height], height)
+      // Raking light casts the negative of the teeth onto the empty track.
+      if (w.time - it.lamp < 4 && n >= it.lit && height !== 'gap') {
+        const y = foot - 80 + long[height]
+        b.d('#7ea6e6', x - wide / 2 + 2, y, wide - 4, 2)
+        b.d('#9cc0f2', x - wide / 2 + 2, y, 2, 7)
+        b.d('#9cc0f2', x + wide / 2 - 4, y, 2, 7)
+        if (height === 'dot') b.disk('#c4d3e4', x, y - 9, 5)
+      }
       const on = n < it.lit
       socket(b, x, top - 7, on)
       if (on) emit(b.ctx, x, top - 7, 22, '#fff3bb', 0.35)
@@ -282,13 +291,26 @@ export const address = ({ slot, ...more }) => ({
 })
 
 const key = {
+  acceptsTool: (it, w, tool) =>
+    !w.kept(it.lock) && (tool !== 'ink' || it.does === 'enter'),
+  touchedBy: {
+    bobbin: true,
+    key: true,
+    ink: turn,
+    lens(it, w) {
+      it.lock.lamp = w.time
+      w.noise('lens-click', it.x, it.y)
+      w.glance(it.lock.x, R(it.lock.y) - 90, 3)
+      return 'operate'
+    },
+  },
   layer: -1,
-  reach: 15,
+  reach: 1,
   start(it) {
     it.lock = it.land.things.find((one) => one.name === it.of)
     it.down = 0
   },
-  prompt: () => 'Press',
+  prompt: (it,w) => (w.kept(it.lock) ? null : 'Press'),
   use(it, w) {
     it.down = 1
     const came = press(it.lock, w, it.does)
@@ -300,6 +322,7 @@ const key = {
     it.down = Math.max(0, it.down - dt * 5)
   },
   paint(it, b, w) {
+    if (it.does === 'enter') slip(it, b, R(it.x), R(it.y) - 85)
     paintKey(b, it, { press: it.down > 0.3 ? 3 : 0, word: it.does === 'enter' ? wordOf(it.land) : '' })
   },
 }

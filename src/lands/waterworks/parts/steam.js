@@ -87,6 +87,14 @@ const breathed = still(
 )
 const perLetter = 0.16
 const written = {
+  acceptsTool:(it,w)=>w.meets(it) && !w.kept(it),
+  touchedBy:{
+    lens(it,w) {
+      it.focus=w.time+5
+      w.noise('glass-tap',it.x,it.y)
+      return 'operate'
+    }
+  },
   layer: -3,
   start(it, w) {
     it.at = w.kept(it) ? 99 : 0
@@ -98,7 +106,8 @@ const written = {
     const here = Math.abs(h.x - it.x) < it.w / 2 + 30 && h.y > it.y && h.y < it.y + 120
     const before = Math.floor(it.at / perLetter)
     // The finger only writes while somebody is there to read it.
-    if (here && it.at < it.count * perLetter + 1) it.at += dt
+    const focused = it.focus>w.time
+    if ((here || focused) && it.at < it.count * perLetter + 1) it.at += dt*(focused ? 4:1)
     const now = Math.floor(it.at / perLetter)
     if (now !== before && now < it.count && now % 3 === 0)
       w.noise('glass-tap', it.x, it.y - 20, { soft: true })

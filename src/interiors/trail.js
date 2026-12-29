@@ -21,7 +21,7 @@ export function marker(b, x, y, t, active, opening = false) {
 }
 
 // At the pool the highest note of the singing bridge rises above the other door signs.
-const over = (gate) => Math.round(gate.altitude) - (gate.place.kind === 'tide' ? 104 : 76)
+const over = (gate) => Math.round(gate.altitude) - (gate.place.kind === 'tide' ? 104 : gate.place.id==='ruins'?96:76)
 
 export function trailDoors(ctx, g, t, ox, oy, W) {
   hiddenDoors(ctx, g, t, ox, oy, W)

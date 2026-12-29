@@ -26,7 +26,7 @@ function lit(trip, w, n) {
 
 function piece(b, land, hook, x, y, share) {
   const letter = lineOf(land).hooks[hook]
-  if (letter === 'x') return
+  if (!letter || letter === 'x') return
   const { ctx } = b
   if (!below(land, hook)) {
     const left = x + Math.round((leftOf(land, hook) - land.left) * scale)

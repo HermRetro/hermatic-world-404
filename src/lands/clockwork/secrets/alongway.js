@@ -243,10 +243,10 @@ const powder = small({
 })
 
 export const alongTheWay = [
-  at(113, 37, oilCan),
+  at(92, 37, { ...oilCan, dx: 6 }),
   at(86, 29, { ...mouse(), id: 'balcony-mouse', nest: -40 }),
   at(89, 29, { ...broom, id: 'balcony-broom' }),
-  at(150, 17, earMuffs),
+  at(151, 17, earMuffs),
   at(57, 71, { ...oneOfForty, dx: 6 }),
   at(96, 75, broom),
   at(152, 75, stringKey),

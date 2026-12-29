@@ -80,6 +80,18 @@ export const sliding = (shake = 0) => ({
   legs: [boot(31 + shake, false), boot(33, true)],
 })
 
+/** Both palms on the crossbar. The boots trail freely in the slipstream. */
+export const hanging = (sway = 0) => ({
+  ...body(0, 1),
+  face: 'down',
+  tilt: 1,
+  arms: [reach(19, true, 0, -3), reach(20, false, 0, -5)],
+  legs: [
+    leg([20, 29], [19, 32], [22 + sway, 35], 'flat', true),
+    leg([17, 29], [15, 32], [17 + sway, 36], 'flat', true),
+  ],
+})
+
 /**
  * On a ladder, which she faces. A hand is on each rail and both her boots are on the rungs, one side after the
  * other. `u` runs once around for `pull` pixels.

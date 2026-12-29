@@ -4,7 +4,7 @@ import { done } from '../../kit/parts/finds/done.js'
 import { still } from '../../kit/paint/decor.js'
 import { emit } from '../../../lighting/lights.js'
 import { prompts } from '../../words.js'
-import { plankAt } from '../bridge.js'
+import { plankAt, planks, sounds } from '../bridge.js'
 import { at, between, near } from '../secrets/watch.js'
 
 // 9. For an hour and a half each evening five birds sit on the wires of the Star Rail, always on the same places.
@@ -135,6 +135,7 @@ function lands(it, w, plank) {
 // ---- the horn that was in the post
 
 const horn = {
+  touchedBy:{umbrella:true,flag:true},
   sign: { x: 0, y: -34 },
   reach: 11,
   start: (it) => (it.blown = -9),
@@ -178,8 +179,23 @@ const post = {
   },
 }
 
+// A blow sounds the same plank as a landing, even before the birds arrive.
+function beat(it,w) {
+  const whole=it.land.things.find(({kind}) => kind===plays)
+  sounds(w,it.x,{by:w.hero})
+  if (!whole.open) lands(whole,w,it.n+1)
+  it.hit=w.time
+}
+const nail = {
+  touchedBy:{bobbin:beat,fork:beat},
+  atop(it,b,w) {
+    if (w.time-it.hit < .55) b.d(cream,it.x-7,it.y-3,14,2)
+  },
+}
+
 export const birds = [
   { kind: wires, id: 'wires', x: 8092, y: at(8092, 'Star Rail'), w: 250, h: 190 },
+  ...planks.map((x,n)=>({kind:nail,id:'sounding-'+n,x,y:at(x),w:14,h:8,n})),
   { kind: plays, id: 'birds', sets: 'birds-horn', x: 350, y: at(350), w: 200, h: 60 },
   { kind: post, id: 'birds-post', x: 162, y: at(162), w: 12, h: 24 },
   { kind: horn, id: 'birds-horn', when: 'birds-horn', x: 48, y: at(48), w: 18, h: 32 },

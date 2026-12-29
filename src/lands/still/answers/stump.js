@@ -1,22 +1,12 @@
 import { at } from '../../kit/place.js'
 import { mod } from '../../kit/numbers.js'
 import { mousePoses } from '../../kit/parts/creatures/mouse.js'
+import { inlay, sustain } from '../parts/restnote.js'
 import { answer } from '../parts/answer.js'
-import { block, face, gold, ink, light, linen, R, rim, wood, worn } from '../look/tones.js'
+import { block, face, ink, light, linen, R, rim, wood, worn } from '../look/tones.js'
 import { burst, drifts, rings, wisp } from './draw.js'
 
 // The inn in the stump, the cellar under it, and the mice, who have never moved out.
-
-const pillow = answer({
-  w: 24,
-  h: 30,
-  reach: 10,
-  dx: -20,
-  says: 'Shake',
-  voice: 'cloth',
-  draw: (b, x, y, age) =>
-    drifts(b, x, y - 18, age, { n: 11, up: 34, wide: 60, tones: [linen, rim], long: 4 }),
-})
 
 // The book on the night table lies on its face. She may turn a page, and the page takes its time.
 const book = answer({
@@ -90,9 +80,13 @@ const desk = answer({
   h: 40,
   dx: -8,
   says: 'Ring',
+  id: 'desk-bell',
+  busy: (it, w) => w.hero.y < it.y - 30,
+  touchedBy: { fork: sustain, bobbin: true },
   voice: 'handbell',
   // Nobody comes. Far below somebody drops a spoon.
-  draw(b, x, y, age, it) {
+  draw(b, x, y, age, it, w) {
+    inlay(it, b, w, x - 2, y - 40)
     rings(b, x - 2, y - 32, age, { r: 9 })
     if (age > 1 && it.told !== it.times) it.told = it.times
   },
@@ -100,29 +94,6 @@ const desk = answer({
     if (it.touched === null || it.answered === it.times || w.time - it.real < 1.1) return
     it.answered = it.times
     w.noise('spoon', it.x, it.y + 120, { quiet: true })
-  },
-})
-
-const keys = answer({
-  w: 18,
-  h: 60,
-  dx: 12,
-  reach: 10,
-  says: 'Touch',
-  voice: ['coin', 'chain'],
-  draw({ d }, x, y, age, it, w) {
-    if (age < 0) return
-    const sway = w.reduced ? 2 : R(4 * Math.exp(-age * 0.5) * Math.sin(age * 7))
-    for (const [u, v] of [
-      [-10, -66],
-      [-1, -66],
-      [-10, -56],
-      [8, -56],
-    ]) {
-      d(ink, x + u + sway - 2, y + v + 1, 5, 8)
-      d(light, x + u + sway - 1, y + v + 2, 3, 2)
-      d(gold, x + u + sway, y + v + 4, 1, 4)
-    }
   },
 })
 
@@ -150,8 +121,9 @@ const cask = (n, voice) =>
 
 // Every bottle has its own note, and she always blows on the next one.
 const bottles = answer({
-  w: 50,
+  w: 46,
   h: 50,
+  reach: 6,
   dx: 8,
   says: 'Blow',
   does: (it, w) => w.play(it, [0, 2, 4, 5, 7][(it.times - 1) % 5], { name: 'pluck', up: 30, range: 60 }),
@@ -191,7 +163,7 @@ const wick = answer({
 
 // They run backwards as everything runs backwards here, tail first, and stand in the middle of a step while she does.
 const lap = 6
-export const runner = (from, to, off = 0) =>
+const runner = (from, to, off = 0) =>
   answer({
     w: 12,
     h: 9,
@@ -231,17 +203,15 @@ const crate = answer({
 })
 
 export const underTheTower = [
-  at(30, 55, pillow),
   at(33, 55, book),
   at(28, 55, sleeper),
   at(28, 65, stand),
-  at(45, 65, desk, keys),
+  at(45, 65, desk),
   at(49, 74, cask(0, 'hollow')),
   at(58, 74, cask(1, 'heave')),
   at(31, 73, bottles),
-  at(28, 73, apron),
+  at(26, 73, { ...apron, reach: 6 }),
   at(35, 73, wick),
-  at(41, 65, runner(41, 47)),
   at(40, 73, { ...runner(40, 44, 3), cheese: true }),
   at(61, 73, crate),
 ]

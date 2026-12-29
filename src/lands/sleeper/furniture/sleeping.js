@@ -38,8 +38,7 @@ export const sleeping = [
   set(253, 28, 92, 118, drawn, { dx: 8, layer: 1 }),
   set(260, 28, 74, 34, berth('#4a6a72', '#a9d3d8'), { top: [21, 2], dx: 8 }),
   set(273, 28, 68, 34, berth('#7a4260', '#c57351', true), { top: [21, 2], dx: 0 }),
-  heating(249, 8),
-  heating(265),
+  heating(265, 8),
 ]
 
 // ---- Baggage
@@ -89,6 +88,6 @@ const seat = ({ d }, w, h) => {
 
 export const baggage = [
   set(294, 18, 50, 46, tuba),
-  set(308, 18, 84, 40, carpet, { top: [17, 8], dx: 0 }),
+  set(307, 17, 48, 36, carpet, { top: [30, 10] }),
   set(293, 28, 26, 32, seat, { top: [16, 1], dx: 0 }),
 ]

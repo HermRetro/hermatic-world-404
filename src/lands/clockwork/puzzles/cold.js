@@ -64,7 +64,7 @@ export const letTheColdIn = [
 
   // Warm as far as the pipes go: down in the Case as well.
   at(86, 51, blowoff({ nth: 0 })),
-  at(106, 76, blowoff({ nth: 1 })),
-  at(134, 76, blowoff({ nth: 3 })),
+  at(106, 75, blowoff({ nth: 1 })),
+  at(134, 75, blowoff({ nth: 3 })),
   at(156, 51, blowoff({ nth: 2 })),
 ]

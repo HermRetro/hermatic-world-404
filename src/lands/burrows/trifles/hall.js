@@ -29,6 +29,9 @@ const east = [
 function hum() {
   return echo({
     id: 'knot',
+    dx:16,
+    reach:9,
+    touchedBy:{fork:true},
     word: 'Listen',
     noise: 'hush',
     back: 'hum',
@@ -37,6 +40,10 @@ function hum() {
     pitch: 0.5,
     up: 20,
     art(b, x, y, { since, calm }) {
+      x-=16
+      // A worn place to stand beside the ear in the wood.
+      b.d('#b57352',x+11,y-2,10,2)
+      b.d('#e0ac68',x+14,y-2,4)
       const r = calm || since > 3 ? 0 : R(Math.sin(since * 5))
       b.disk(ink, x, y - 22, 6 + r, 8 + r)
       b.disk('#8d4c47', x, y - 22, 5 + r, 7 + r)

@@ -1,3 +1,5 @@
+import { linksIn } from './mechanisms.js'
+import { handles } from '../nature/trials.js'
 import { sanctuaries, nearbySecret } from '../nature/secrets.js'
 import { byKey, cabinX, floorAt, summit } from '../trails/atlas.js'
 
@@ -44,7 +46,7 @@ export const places = [
     links: [passage(attic, home, 376, '', 60), passage(home, cellar, 86, 'bookcase', 80)],
     devices: [
       switchAt(home, 86, 'Pull', 'bookcase'),
-      lookAt(home, 236, 'picture'),
+      lookAt(home, 252, 'picture'),
       lookAt(cellar, 327, 'board'),
     ],
   },
@@ -58,7 +60,7 @@ export const places = [
   {
     id: 'pines',
     floors: [grove, nest],
-    doors: [door(-1855, grove, 60), door(-1100, grove, 598)],
+    doors: [door(-1796, grove, 60), door(-1100, grove, 598)],
     links: [passage(nest, grove, 388)],
     devices: [switchAt(nest, 504, 'Light', 'beacon')],
   },
@@ -115,7 +117,13 @@ export function fixtures(g) {
   const items = [...place.doors, ...place.devices].filter(
     (p) => p.floor === floor && (!p.unlock || !g.discoveries.has(p.unlock)),
   )
-  for (const link of place.links) {
+  const q = g.room.trial
+  if (q && !q.ready && floor === place.floors[1]) {
+    const i = items.indexOf(place.devices[0])
+    if (i !== -1) items[i] = { ...items[i], label: 'Touch' }
+    items.push(...handles(g.room))
+  }
+  for (const link of linksIn(g.room)) {
     if (!open(g, link)) continue
     const { top, bottom, x, run } = link
     if (floor === top) items.push({ x, goal: bottom, end: x + run, label: 'Down' })

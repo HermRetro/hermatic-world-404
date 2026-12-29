@@ -10,10 +10,10 @@ import {
   stairs,
   stars,
 } from './look/fixtures.js'
+import { constellation } from './parts/alcove.js'
 import { summit } from './look/summit.js'
-import { develop } from './look/develop.js'
 import { materials } from './look/materials.js'
-import { numeral, rims, step } from './look/numerals.js'
+import { rims, step } from './look/numerals.js'
 import { noise } from './look/screen.js'
 import { papered, wall } from './look/walls.js'
 import { xOf, yOf } from './places.js'
@@ -23,8 +23,8 @@ const lamps = [4, 22, 40, 64, 84].map((row) => [xOf(140), yOf(row)])
 
 function life(ctx, scene) {
   const { ox, oy, W, H, w } = scene
-  develop(ctx, scene)
   summit(ctx, scene)
+  constellation(ctx, scene)
   for (const [x, y] of lamps) {
     if (x < ox - 90 || x > ox + W + 90 || y < oy - 90 || y > oy + H + 90) continue
     ctx.fillStyle = '#c57351'
@@ -35,7 +35,6 @@ function life(ctx, scene) {
     const breath = w.reduced ? 0.8 : 0.8 + 0.2 * Math.sin(w.time * 0.8)
     emit(ctx, x, y, 84, '#c4503c', 0.55 * breath)
   }
-  numeral(ctx, scene)
 }
 
 function edges(ctx, scene) {

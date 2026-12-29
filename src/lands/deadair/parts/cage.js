@@ -134,6 +134,7 @@ export const cage = ({ floors, ...more }) => ({ kind, floors, w: 4 * size, h: 56
 export const bellpull = (options) => ({
   kind: {
     reach: 12,
+    touchedBy: { bobbin: true, key: true },
     layer: -2,
     prompt: (it, w) => {
       const lift = liftOf(it)

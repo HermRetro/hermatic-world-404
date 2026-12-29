@@ -136,6 +136,7 @@ function broadsheet({ d }, torn) {
     d(ink, u + 1, y + 2, 8, 2)
     for (let v = 6; v < 20; v += 2) d('#857d96', u + 1, y + v, n || v < 14 ? 8 : 5)
   }
+  d('#c57351', x + 8, y, torn ? 3 : 6, 2)
   // Where the next column was there is an edge that somebody tore in a hurry.
   if (torn)
     for (let v = 0; v < 22; v++) if ((v * 5) % 7 < 3) d(cream, x + 11, y + v, 1 + ((v * 3) % 2), 1)

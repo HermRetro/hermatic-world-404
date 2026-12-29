@@ -5,6 +5,7 @@ const lead = '#c9d4e8'
 const kind = {
   layer: 1,
   reach: 12,
+  touchedBy: { fork: true },
   start: (it) => Object.assign(it, { woken: -9, dir: 1 }),
   prompt: () => 'Touch',
   use(it, w) {

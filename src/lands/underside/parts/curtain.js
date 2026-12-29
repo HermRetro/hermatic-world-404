@@ -22,22 +22,65 @@ function crossed(it, one, y) {
   // Whole pixels, or somebody could stand on the line and be on neither side.
   const now = R(one.x)
   it.last.set(one, now)
-  if (last === undefined || !within(it, y) || Math.abs(now - last) > stride) return false
+  if (last === undefined || !within(it, y) || !wet(it, y) || Math.abs(now - last) > stride) return false
   return last < it.x !== now < it.x
+}
+
+// A snap of canvas parts just one band, at the height of her hands.
+// Both the little falls and the shower still turn things above and below it.
+function part(it, w, h) {
+  const { y } = mouth(it, w)
+  it.gust = { y, way: h.dir, until: w.time + 1.25 }
+  w.call('splash', it.x, y, it, 180)
+}
+const mouth = (it, w) => ({
+  x: it.x,
+  y: Math.max(it.y - it.h + 12, Math.min(it.y - 12, middleOf(w.hero))),
+})
+const wet = (it, y) => it.flow > 0.5 && (!it.gap || Math.abs(it.gust.y - y) > it.gap)
+
+// Keep both drains wet. The gap narrows just before the strands meet.
+function cut(it, ctx, x, top) {
+  if (!it.gap) return
+  const a = Math.max(top + 4, it.gust.y - it.gap)
+  const z = Math.min(it.y - 4, it.gust.y + it.gap)
+  ctx.beginPath()
+  ctx.rect(x - 6, top, it.w + 12, a - top)
+  ctx.rect(x - 6, z, it.w + 12, it.y - z)
+  ctx.clip()
+}
+
+function spray(it, b, left, top, t) {
+  const { y, way } = it.gust
+  for (const s of [-1, 1]) {
+    const edge = Math.min(it.y - 4, Math.max(top + 4, y + it.gap * s))
+    for (let n = 0; n < it.w; n += 4) {
+      const u = (t * 2.3 + n * 0.27) % 1
+      const x = left + n + way * R(16 * u)
+      b.d(tones[1 + ((n / 4) % 3)], x, edge - s * R(4 * u ** 2), 4, 1)
+      b.d(tones[2], left + n, edge - 1, 3, 2)
+    }
+  }
 }
 
 const kind = {
   overturns: true,
   // A bucket carried through it is full.
-  wets: (it) => it.flow > 0.5,
+  wets: wet,
+  touchedBy: { umbrella: part },
+  toolPoint: mouth,
+  acceptsTool: (it) => it.flow > 0.5,
   layer: 5,
   start(it, w) {
     it.last = new WeakMap()
+    it.gust = null
+    it.gap = 0
     it.flow = w.meets(it) ? 1 : 0
   },
   step(it, w, dt) {
     const goal = w.meets(it) ? 1 : 0
     it.flow += Math.max(-dt * 4, Math.min(dt * 4, goal - it.flow))
+    it.gap = it.gust ? R(32 * Math.max(0, Math.min(1, (it.gust.until - w.time) * 4))) : 0
     if (it.flow)
       w.hold('water', {
         id: it.id,
@@ -48,12 +91,12 @@ const kind = {
         range: 380,
       })
     for (const one of w.awake)
-      if (one !== w.carried && loose(one) && crossed(it, one, one.y - one.h / 2) && it.flow > 0.5)
+      if (one !== w.carried && loose(one) && crossed(it, one, one.y - one.h / 2))
         w.turn(one)
   },
   push(it, w, h) {
     const through = crossed(it, h, middleOf({ y: h.y, turned: h.turned }))
-    if (!through || it.flow <= 0.5 || h.looking || h.ride || h.hold) return
+    if (!through || h.looking || h.ride || h.hold) return
     if (somersault(w, h)) w.noise('splash', h.x, h.y, { volume: 0.5 })
     // Where the turn has moved her aside she is not to be turned back for it.
     it.last.set(h, R(h.x))
@@ -70,6 +113,7 @@ const kind = {
     }
     if (it.flow <= 0) return
     ctx.save()
+    cut(it, ctx, left, top)
     ctx.globalAlpha = 0.82 * it.flow
     b.d(tones[0], left, top, it.w, it.h)
     b.d(tones[1], left + 3, top, it.w - 6, it.h)
@@ -84,6 +128,7 @@ const kind = {
     const half = it.w / 2
     const tall = it.h
     ctx.save()
+    cut(it, ctx, left, top)
     ctx.globalAlpha = 0.2 * it.flow
     b.d(tones[1], left, top, it.w, tall)
     const time = w.reduced ? 0 : t
@@ -113,7 +158,9 @@ const kind = {
       b.d(cream, left + u, top, 3, 2 + lift)
     }
     ctx.restore()
-    for (let y = top + 24; y < top + tall; y += 72) emit(ctx, it.x, y, 50, 0xffb07a, 0.4 * it.flow)
+    if (it.gap) spray(it, b, left, top, time)
+    for (let y = top + 24; y < top + tall; y += 72)
+      if (wet(it, y)) emit(ctx, it.x, y, 50, 0xffb07a, 0.4 * it.flow)
   },
 }
 

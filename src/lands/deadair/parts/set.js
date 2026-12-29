@@ -50,7 +50,18 @@ const showing = 4
 // the land, and pushed in again for the snow.
 const pulls = (it, w) => !!w.on(it.land, 'knock') && !!it.land.state.up
 
+// A loop around the knob draws it back one notch. The spring turns forward
+// when it runs out, long enough to be somewhere else as a staircase returns.
+function turn(it, w, backwards = false) {
+  const last = w.on(it.land, 'fifth') ? 5 : 4
+  const back = it.land.state.knob - 1 || last
+  if (!tune(it.land, w, backwards ? back : null)) return 'locked'
+  w.noise('key-ratchet', it.x + 14, it.y - 38, { volume: 0.7 })
+  return 'operate'
+}
+
 const kind = {
+  touchedBy: { bobbin: (it, w) => turn(it, w, true), key: (it, w) => turn(it, w) },
   reach: 18,
   layer: -3,
   sign: { y: -4 },
@@ -59,11 +70,7 @@ const kind = {
   },
   prompt: (it, w) => (pulls(it, w) ? (w.on(it.land, 'colour') ? 'Push' : 'Pull') : 'Turn'),
   use(it, w) {
-    if (!pulls(it, w)) {
-      if (!tune(it.land, w)) return
-      w.noise('key-ratchet', it.x + 14, it.y - 38, { volume: 0.7 })
-      return 'operate'
-    }
+    if (!pulls(it, w)) return turn(it, w)
     w.set(it.land, 'colour', !w.on(it.land, 'colour'), true)
     w.noise('switch', it.x + 14, it.y - 38)
     return 'operate'

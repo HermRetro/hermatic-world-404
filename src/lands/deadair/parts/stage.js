@@ -98,12 +98,11 @@ const stand = {
     it.told = upon
     // Somebody whom one does not see lies down beside her, and that is on the stand.
     const dog = named(land, 'dot-dog')
-    const nobody =
-      !upon &&
-      h.sit > 0.5 &&
-      dog?.lies &&
-      Math.abs(dog.x - it.x) < half + long &&
-      Math.abs(dog.y - it.y) < 10
+    const print = w.gear.tools.pocket.print
+    const emptyShoes = print && Math.abs(print.x - it.x) < half && Math.abs(print.y - it.y) < 6
+    const asleep =
+      h.sit > 0.5 && dog?.lies && Math.abs(dog.x - it.x) < half + long && Math.abs(dog.y - it.y) < 10
+    const nobody = !upon && !!(emptyShoes || asleep)
     if (nobody && !it.nobody) {
       w.call('step', it.x, it.y, it, 160)
       w.noise('land', it.x, it.y, { material: 'wood', weight: 0.55, volume: 0.55, range: 160 })
@@ -170,6 +169,30 @@ const drawn = still(56, 34, ({ d }) => {
   d('#fff3bb', 1, 3, 54, 1)
 })
 
+// Three cut-outs in the brass fascia. Before a correct answer the
+// filament shows a dull silhouette, after it the whole shape glows.
+function panel({ d, disk }, x, y, which, on) {
+  const lit = on ? '#fff3bb' : '#917485'
+  d(ink, x - 7, y - 7, 15, 15)
+  if (which === 0) {
+    d(lit, x - 4, y - 5, 2, 10)
+    d(lit, x - 4, y, 9, 2)
+    d(lit, x + 3, y + 2, 2, 3)
+  } else if (which === 1) {
+    disk(lit, x, y, 3)
+    for (const n of [-5, 4]) {
+      d(lit, x + n, y - 1, 2, 2)
+      d(lit, x - 1, y + n, 2, 2)
+    }
+  } else {
+    // Two prints under the empty bulb.
+    for (const n of [-1, 1]) {
+      d(lit, x + n * 3 - 1, y + n - 3, 3, 4)
+      d(lit, x + n * 3 - 1, y + n + 2, 3, 2)
+    }
+  }
+}
+
 const table = {
   layer: -1,
   start(it, w) {
@@ -190,10 +213,7 @@ const table = {
     drawn(b.ctx, x, y)
     // Three small lamps on its front, one for every answer that was given.
     const given = [...answers.map((name) => w.on(it.land, 'quiz-' + name)), w.on(it.land, 'answer')]
-    for (const [n, on] of given.entries()) {
-      b.d(ink, x - 14 + n * 11, y - 22, 7, 7)
-      b.d(on ? '#fff3bb' : '#121a45', x - 13 + n * 11, y - 21, 5, 5)
-    }
+    for (const [n, on] of given.entries()) panel(b, x - 17 + n * 17, y - 14, n, on)
   },
   near(it, b) {
     glass(b, R(it.x) - 14, R(it.y) - 32, it.lid)

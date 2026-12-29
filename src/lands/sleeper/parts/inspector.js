@@ -119,9 +119,8 @@ const tasks = {
 
 function called(it, w) {
   const { stop } = it.land.state
-  if (!stop || stop === it.known) return
+  if (!stop || stop === it.known || it.naps) return
   it.known = stop
-  if (it.naps) return
   if (stop.carriage >= beyond) return remark(it, w, it.lines.doubtful)
   it.before = it.task === 'cord' ? it.before : it.task
   it.goal = stop
@@ -161,9 +160,11 @@ export function inspector({ id, lines, ...more }) {
     step(it, w, dt) {
       it.spent += dt
       const napped = it.naps
-      it.naps = false
       const flying = it.flies
+      // Check the occupied desk before clearing last frame's pose. The bell
+      // waits to be heard if the light goes out during a stop.
       called(it, w)
+      it.naps = false
       tasks[it.task](it, w, dt)
       if (!flying && it.flies) w.noise('wings', it.x, it.y - 24, { volume: 0.45 })
       if (napped && !it.naps) w.noise('owl', it.x, it.y - 24, { volume: 0.5 })

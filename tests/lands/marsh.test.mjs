@@ -129,7 +129,7 @@ test('What later parts are built on has its exact place and size', () => {
 const kept = {
   'square:marsh-1, in the nook of the hill': [348, 28],
   'square:marsh-2, under its hook': [258, 48],
-  'square:marsh-3, in the nest': [222, 9],
+  'square:marsh-3, on the lip of the nest': [216, 8],
   'square:marsh-4, on the Needle': [177, 14],
   'hole:marsh-1, beside the gap in the boards at column 324': [323, 28],
   'hole:samehill-2': [8, 24],

@@ -10,6 +10,7 @@ const R = Math.round
 
 const kind = {
   layer: -1,
+  touchedBy: {bobbin:true, key:true},
   start(it) {
     it.lean = it.land.kept.express ? 1 : -1
     it.leanV = 0

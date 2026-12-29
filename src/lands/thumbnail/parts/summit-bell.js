@@ -11,6 +11,7 @@ const kind = {
   reach: 12,
   sign: { x: 0, y: -8 },
   start: (it) => (it.lean = it.leanV = 0),
+  touchedBy: { fork: true, bobbin: true },
   prompt: () => 'Ring',
   use(it, w) {
     it.leanV = (w.hero.x < it.x ? 1 : -1) * 26

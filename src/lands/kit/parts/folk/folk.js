@@ -7,8 +7,6 @@ const frames = new Map()
 const limit = 320
 let looks = 0
 const foot = 6
-// What an own drawing knows how to do. Everything else is done by everybody in the same way.
-const usual = new Set(['idle', 'ask', 'walk', 'work'])
 
 /**
  * Makes a look out of a drawing. Every frame is drawn once and then only copied.
@@ -24,7 +22,7 @@ const usual = new Set(['idle', 'ask', 'walk', 'work'])
  */
 export function folk({ size = [72, 64], steps = 8, pace = 6, tall = 36, draw, parts, ...look }) {
   const mine = ++looks + '/'
-  const own = (p) => draw && (!parts || (usual.has(p.act) && !p.job && !p.seat && !p.holds))
+  const own = (p) => draw && (!parts || (p.act === 'work' && !p.job && p.seat === undefined && !p.holds))
   function frame(p, dir) {
     const key =
       mine +

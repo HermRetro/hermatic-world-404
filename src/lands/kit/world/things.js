@@ -189,6 +189,7 @@ export function things(w) {
     litter.clear()
     w.found = new Set(found)
     w.remember(values)
+    w.gear.tools.pocket.drop()
     w.signals.clear()
     w.carried = null
     w.rewinding = null

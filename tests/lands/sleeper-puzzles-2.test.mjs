@@ -56,7 +56,16 @@ test('A slat hung on another hook changes places with what was there, and the co
   // Beside the train nothing has changed, and there is chalk until it has.
   const line = lineOf(land)
   line.rush = 20
-  run('', 500)
+  // An occupied hook must pass the roller before its piece can return.
+  // In the meantime there is one real platform and at most one of each landscape.
+  let waited = false
+  assert.ok(run('', 900, () => {
+    const hung = line.hooks.filter(Boolean)
+    assert.equal(hung.length, new Set(hung).size)
+    waited ||= hung.length < 13
+    return line.hooks.join('') === land.kept.order
+  }))
+  assert.ok(waited)
   assert.equal(line.hooks.join(''), 'rswpatomhcgfx')
 })
 

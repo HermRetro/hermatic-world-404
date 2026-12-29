@@ -114,8 +114,8 @@ function impact(b, x, y) {
     [230, 36, ink],
     [222, 34, scar],
     [210, 32, dark],
-    [194, 28, '#94485f'],
-    [181, 26, '#e66e68'],
+    [194, 28, '#643654'],
+    [181, 26, '#ac6069'],
     [173, 24, '#65395c'],
     [168, 22, '#322944'],
   ])
@@ -125,10 +125,12 @@ function impact(b, x, y) {
     d(j % 2 ? '#d68173' : violet, x + 188 * C(a) - 6, y + 29 * S(a), 3 + rnd() * 19)
   }
   for (let j = 0; j < 66; j++) d('#f6838a55', x + rnd() * 112 - 59, y + 3 + rnd() * 17, 4 + rnd() * 24)
-  glow(b, x, y - 69, 95, '#f15784')
+  glow(b, x, y - 42, 59, '#8a457a')
+  const low = (v) => R(v * 0.57)
   // An impact split the meteor in two. A seam of incandescent glass
   // shows between the charred faces, mirrored in the shallow pool.
-  for (const [c, facet] of [
+  /** @type {[string, number[]][]} */
+  const facets = [
     [ink, [-48, 0, -79, -45, -57, -61, -79, -123, -39, -113, -1, -88, 23, -36, 35, 0]],
     ['#ad4662', [-46, -1, -75, -45, -54, -62, -76, -120, -14, -78, 20, -29, 28, -1]],
     ['#723258', [-43, -1, -73, -43, -45, -53, -71, -112, -30, -73, 25, -1]],
@@ -139,8 +141,15 @@ function impact(b, x, y) {
     ['#723052', [11, -12, 13, -48, 56, -81, 44, -41, 24, -15]],
     ['#aa425c', [16, -48, 56, -81, 40, -61, 18, -32]],
     ['#442949', [27, -7, 50, -45, 58, -78, 62, -52, 46, -15, 38, -5]],
-  ])
-    shape(b, c, x, y, facet)
+  ]
+  for (const [c, facet] of facets)
+    shape(
+      b,
+      c,
+      x,
+      y,
+      facet.map((v, i) => (i % 2 ? low(v) : v)),
+    )
   for (const path of [
     [
       [-76, -120],
@@ -173,8 +182,8 @@ function impact(b, x, y) {
     for (let i = 1; i < path.length; i++) {
       const [u, v] = path[i - 1],
         [a, z] = path[i]
-      line('#d45264', x + u - 1, y + v - 1, x + a - 1, y + z - 1, 4)
-      line(peach, x + u, y + v, x + a, y + z)
+      line('#9d485e', x + u - 1, y + low(v) - 1, x + a - 1, y + low(z) - 1, 3)
+      line('#ce7871', x + u, y + low(v), x + a, y + low(z))
     }
   }
   for (const [u, v] of [
@@ -186,11 +195,10 @@ function impact(b, x, y) {
     [34, -39],
     [-14, -61],
   ]) {
-    disk(ink, x + u, y + v, 4, 3)
-    d('#d46268', x + u - 2, y + v + 2, 4)
+    disk(ink, x + u, y + low(v), 4, 3)
+    d('#b15c68', x + u - 2, y + low(v) + 2, 4)
   }
-  glow(b, x - 7, y - 41, 34, '#ff804f')
-  spark(b, x - 7, y - 41)
+  glow(b, x - 7, y + low(-41), 25, '#c55850')
   for (const dx of [-61, -45, -18, 9, 26, 54])
     b.rock(x + dx, y + 3, 9 + rnd() * 12, 5 + rnd() * 14, [ink, dark, scar, fire])
 }
@@ -325,10 +333,6 @@ export function crater(b, f) {
     [462, 65, 26],
     [483, 55, 33],
     [521, 27, 32],
-    [621, 14, 24],
-    [644, 31, 27],
-    [772, 18, 34],
-    [813, 35, 23],
     [921, 27, 33],
     [950, 50, 26],
     [978, 18, 22],
@@ -354,14 +358,32 @@ export function crater(b, f) {
 
 export function starshine(b, f) {
   const { ox, t, W } = f
-  for (let i = 0; i < 38; i++) {
+  // Light follows the actual elliptic scar in the pool. Each completed
+  // column opens one section of the rim and casts it into the water.
+  for (const [i, lit] of (f.lights ?? []).entries()) {
+    if (!lit) continue
+    const angle = 4.025 + i * 0.75
+    for (let k = -38; k <= 38; k++) {
+      const a = angle + k * 0.01
+      const x = 705 - ox + 181 * C(a),
+        y = 222 + 26 * S(a)
+      const pulse = Math.abs(S(3 * a - t * 1.4))
+      b.d('#78e4e344', x - 1, y - 2, 4, 6)
+      b.d(pulse > 0.92 ? '#c0fff5' : '#65bbce', x, y, 3)
+      if (k % 6 === 0) {
+        b.d('#a5f1ec80', x - 2, y + 3 + S(k + t), 5)
+        b.d('#79efed52', x - 2, y + 6 + S(k + t), 3)
+      }
+    }
+  }
+  for (let i = 0; i < 17; i++) {
     const dx = 705 - ox + ((i * 83) % 226) - 114
     if (dx < 0 || dx > W) continue
     const a = (t * 0.16 + i * 0.173) % 1
     const x = dx + S(i + t * 0.7) * 13
     const y = 225 - a * (56 + ((i * 23) % 112))
     b.d(a > 0.66 ? '#f3b2c277' : fire, x, y, 1, 2)
-    if (i % 8 === 0 && a < 0.5) spark(b, x, y)
+    if (f.restored && i % 8 === 0 && a < 0.5) spark(b, x, y)
   }
   const x = mount - 103 - ox,
     y = f.ground(1120) - 176

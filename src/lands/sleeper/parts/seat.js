@@ -37,6 +37,7 @@ const kind = {
   both: true,
   layer: -2,
   reach: 12,
+  acceptsTool: (it)=>!it.away,
   sign: { x: 0, y: -4 },
   step(it, w) {
     follow(it)

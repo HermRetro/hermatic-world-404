@@ -9,14 +9,14 @@ const R = Math.round
 const brass = wood.gold
 
 /** Newspapers over sticks, one below the other, each with its head to the room. */
-const rack = onWall(92, 112, (b, w, h) => {
+const rack = onWall(92, 60, (b, w, h) => {
   const { d } = b
   for (const x of [3, w - 7]) {
     d(ink, x - 1, 0, 6, h - 4)
     d('#5d3a40', x, 1, 4, h - 6)
     d('#7a4d47', x, 1, 1, h - 6)
   }
-  for (const [n, title] of prints.periodicals.entries()) {
+  for (const [n, title] of prints.periodicals.slice(0, 3).entries()) {
     const y = 4 + n * 17
     d(ink, 0, y - 1, w, 4)
     d(wood.light, 1, y, w - 2, 2)
@@ -158,10 +158,10 @@ const trunk = onDry(56, 34, ({ d }, w, h) => {
 })
 
 export const east = [
-  shelf(prints.poems)(148, 34),
+  shelf(prints.poems.slice(0, 3))(146, 34),
   rolls(139, 37),
   ship(136, 29, { dy: -4 }),
-  rack(181, 15, { dx: 14 }),
+  rack(183, 13),
   trunk(172, 17),
   model(177, 37),
   rope(177, 37),

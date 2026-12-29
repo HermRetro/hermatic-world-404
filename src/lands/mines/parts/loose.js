@@ -146,7 +146,20 @@ const kind = {
     if (!it.fallen) {
       const trembling = !w.reduced && it.shaken && w.time > it.shaken
       const aside = trembling ? ((w.ticks >> 2) % 3) - 1 : 0
-      return (it.clean ? smooth : draw)(b, R(it.x - it.w / 2) + aside, it.y - it.h, it.w, it.h)
+      const left = R(it.x - it.w / 2) + aside
+      const top = it.y - it.h
+      ;(it.clean ? smooth : draw)(b, left, top, it.w, it.h)
+      if (!it.shakes || !it.shaken || w.time < it.shaken) return
+      // Dust shakes out of the split before the two faces part. It
+      // catches the same violet as the low stone, even on a still screen.
+      const yard = Math.max(it.w,it.h)
+      const wide = it.w > it.h
+      for(let i=0;i<yard;i+=2) {
+        const zig = Math.abs((i % 22) - 11) - 5
+        const across = R(Math.min(it.w,it.h)/2 + zig*0.9)
+        b.d('#d9b8f2', left+(wide?i:across),top+(wide?across:i),2,2)
+      }
+      return
     }
     for (const one of it.pieces) {
       const y = R(one.y + downOf(it, w, one) - one.h / 2)

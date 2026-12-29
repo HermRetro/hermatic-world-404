@@ -347,29 +347,22 @@ const crystals = [
   [77, 7, 32, 8],
   [176, 15, 71, 18],
   [200, 10, 38, 17],
-  [326, 9, 27, -5],
   [414, 12, 49, 11],
   [454, 17, 91, 19],
   [476, 9, 43, 18],
-  [646, 9, 40, -11],
-  [666, 6, 20, 3],
-  [782, 10, 52, 8],
-  [801, 6, 26, 9],
-  [922, 14, 61, 12],
-  [947, 8, 35, -4],
+  [947, 13, 98, 20],
   [1251, 10, 53, -8],
   [1266, 6, 26, 8],
-  [1364, 16, 76, 21],
   [1396, 8, 35, 8],
 ]
 
 function land(b, { ground, restored }) {
   const { d, line } = b
   // Only two tilted gateposts remain above the drifts.
-  pillar(b, 297, Math.round(ground(297)), 11, 43, 7, restored)
+  pillar(b, 276, Math.round(ground(276)), 11, 43, 7, restored)
   pillar(b, 369, Math.round(ground(369)), 13, 81, -14, restored)
   for (const [x, w, h, lean] of crystals) shard(b, x, Math.round(ground(x)) + 2, w, h, lean, restored)
-  for (const x of [19, 118, 146, 257, 384, 489, 638, 743, 905, 992, 1232, 1320, 1419]) {
+  for (const x of [19, 118, 146, 384, 489, 992, 1232, 1419]) {
     const y = ground(x)
     for (let i = -3; i <= 3; i++) {
       const h = 7 + b.rnd() * 18 - Math.abs(i)
@@ -380,10 +373,9 @@ function land(b, { ground, restored }) {
   }
   engine(b, restored)
   for (const x of [
-    26, 72, 109, 172, 267, 284, 341, 377, 397, 441, 469, 486, 521, 609, 638, 662, 755, 790, 837, 912,
-    944, 971, 1002, 1046, 1194, 1241, 1268, 1315, 1370, 1404,
+    26, 72, 109, 172, 267, 341, 377, 441, 486, 521, 662, 790, 944, 971, 1046, 1194, 1241, 1315, 1404,
   ]) {
-    for (let j = -2; j < 3; j++) {
+    for (let j = -1; j < 2; j++) {
       const u = x + j * 5
       const w = 3 + Math.round(b.rnd() * 6)
       const y = Math.round(ground(u))

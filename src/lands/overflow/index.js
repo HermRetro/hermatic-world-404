@@ -31,14 +31,17 @@ export default withBackdrop(
     things: [passages, furniture, puzzles, people, finds, small],
     fresh: {
       word: prints.words.first,
+      carbon: '',
       crumb: 1,
       sock: 2,
       thumb: 0,
+      pinned: false,
       address: '',
       // The great counter, whether it is whole and counts people, and whether nobody has helped it down.
       counter: '000403',
       counts: false,
       gold: false,
+      divided: false,
       // The saucer whose place the Window stands at.
       window: 6,
     },

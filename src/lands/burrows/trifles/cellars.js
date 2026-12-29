@@ -11,8 +11,8 @@ const R = Math.round
 const drops = ['#a5f3ee', '#7fb6bd', '#dfeee0']
 
 const drip = [
-  at(53, 75, notes({ id: 'ladles', word: 'Touch', noise: 'spoon', count: 5, wide: 36, up: 52, dx: 6, w: 30, h: 54 })), // prettier-ignore
-  at(51, 73, notes({ id: 'plates', noise: 'porcelain', count: 6, wide: 54, base: 0.9, up: 52, dx: -10, w: 24, h: 40 })), // prettier-ignore
+  at(53, 75, notes({ id: 'ladles',reach:6, word: 'Touch', noise: 'spoon', count: 5, wide: 36, up: 52, dx: 6, w: 30, h: 54 })), // prettier-ignore
+  at(51, 73, notes({ id: 'plates',reach:5, noise: 'porcelain', count: 6, wide: 54, base: 0.9, up: 52, dx: -10, w: 24, h: 40 })), // prettier-ignore
   at(77, 69, peek({ id: 'mop', word: 'Touch', noise: 'splash', n: 2, up: 12, side: 6 })),
   at(51, 75, shake({ id: 'grey-flap', noise: 'flap', up: 14, colors: ['#a59cb4', '#c4c8d4'], count: 5, vy: 0, gravity: 0 })), // prettier-ignore
   // It has been squashed for as long as anybody can remember, and says so.
@@ -103,7 +103,8 @@ function caps() {
     id: 'small-caps',
     word: 'Touch',
     up: 10,
-    dx: 22,
+    dx: 15,
+    reach: 6,
     // Whoever it was, for Fen it was a mole.
     answer(it, w) {
       const fen = it.land.things.find((one) => one.name === 'fen')

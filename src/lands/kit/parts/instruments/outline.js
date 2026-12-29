@@ -167,7 +167,7 @@ export const outlined = {
   near: inHand,
 }
 /** @type {any} */
-const kind = { ...outlined, wants: outlined.prompt }
+const kind = { ...outlined, wants: outlined.prompt, touchedBy: { ink: true } }
 
 // The small ring with a cross where ink goes in. The cross turns when there is ink near.
 function mouth(it, b, w) {

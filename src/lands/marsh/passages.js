@@ -34,7 +34,7 @@ const well = at(248, 28, { ...hatch({ id: 'well', wide: 2, when: fromBelow('well
 const mill = [
   at(268, 21, hatch({ id: 'trapdoor', wide: 3, when: 'hoist' })),
   at(272, 20, lever({ id: 'bolt', sets: 'hoist', keep: true, style: 'wood' })),
-  at(268, 27, bucket({ id: 'hoist', to: [0, -7], when: 'hoist' })),
+  at(268, 27, bucket({ id: 'hoist', concealed:true, to: [0, -7], when: 'hoist' })),
   at(
     261,
     13,

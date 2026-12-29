@@ -1,7 +1,9 @@
 import { ink, cream } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { emit } from '../../../lighting/lights.js'
-import { leftOf, lineOf, wide } from '../line.js'
+import { equipped } from '../../../game/inventory.js'
+import { copy, tag } from './postcard.js'
+import { leftOf, lineOf, pieceAt, wide } from '../line.js'
 import { asleep, owlOf } from './inspector.js'
 
 // The enamel strip: ten little boxes for the ten carriages, and below them whatever is beside them now, one
@@ -66,11 +68,22 @@ const tiles = Object.fromEntries(
 
 const kind = {
   layer: -1,
+  toolPoint: it=>({x:it.x, y:it.y+5}),
+  touchedBy: {
+    ink(it,w) {
+      const middle = it.land.left + (it.carriage+0.5)*wide
+      return copy(it,w,pieceAt(it.land,middle)?.letter)
+    },
+  },
   paint(it, b, world) {
     const { land } = it
     const { d, ctx } = b
     const line = lineOf(land)
     const [x, y] = [Math.round(it.x - w / 2), Math.round(it.y - h)]
+    // Read the strip up close. From the aisle it's dark enamel.
+    const before = ctx.globalAlpha
+    if (line.rest === null && Math.abs(world.hero.x - it.x) > 70)
+      ctx.globalAlpha = before * 0.54
     plate(ctx, x, y)
     const tile = (at) => x + 4 + Math.round(((at - land.left) * cell) / wide)
     ctx.save()
@@ -79,9 +92,13 @@ const kind = {
     ctx.clip()
     for (const [hook, letter] of line.hooks.entries()) {
       const u = tile(leftOf(land, hook))
-      if (letter !== 'x' && u > x - cell && u < x + w) tiles[letter](ctx, u, y + 10)
+      if (letter && letter !== 'x' && u > x - cell && u < x + w) tiles[letter](ctx, u, y + 10)
     }
     ctx.restore()
+    // A lip that dispenses a little ticket. It hangs clear of the beam.
+    d(ink,it.x-7,it.y-1,14,4)
+    d('#d4b28a',it.x-4,it.y,8,6)
+    d(ink,it.x-3,it.y+2,5,1)
     // Where the reader is, and where the Inspector.
     const here = x + 4 + it.carriage * cell
     d('#ffcc87', here, y + 3, cell - 1, 1)
@@ -93,6 +110,9 @@ const kind = {
       d(asleep(land) ? '#77708c' : '#efa855', u, y + 4, 3, 3)
       d(ink, u + 1, y + 5, 1, 1)
     }
+    ctx.globalAlpha = before
+    if (land.state.card && (world.time-it.pressed<2 || (Math.abs(world.hero.x-it.x)<90 && equipped(world)==='ink')))
+      tag(b, it.x, it.y + 23, land.state.card, true)
     const stands = line.rest !== null
     const lamp = x + w - 1
     d(ink, lamp, y + 6, 8, 10)

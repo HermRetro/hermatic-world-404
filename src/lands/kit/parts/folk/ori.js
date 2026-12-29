@@ -1,3 +1,4 @@
+import { bodyRise } from './poses.js'
 import { cream, ink, peach } from '../../../../art/brush.js'
 import { sewn, sleeveOf } from './clothes.js'
 import { dyes, hairs, head, pattern, skins } from './figure.js'
@@ -81,15 +82,16 @@ export const ori = folk({
   // The scarf is longer than he is, and always knows more about the wind.
   live({ d }, p, t, w) {
     if (p.act === 'lie') return
-    const top = -25 + (p.seat === undefined ? 0 : 11 - p.seat)
+    const top = -25 + bodyRise(p, -11)
     d(ink, -5, top - 1, 13, 5)
     d('#e8843c', -4, top, 11, 3)
     d(peach, -4, top, 11)
     for (let i = 0; i < 28; i++) {
       const wave = w.reduced ? Math.sin(i * 0.3) * 1.5 : Math.sin(t * 4 - i * 0.35) * i * 0.1
       const y = Math.round(top + 1 + i * 0.22 + wave)
-      d(ink, -6 - i, y - 1, 1, 6)
-      d(i > 23 ? cream : i % 9 < 2 ? '#ba4e5d' : '#e8843c', -6 - i, y, 1, 4)
+      const hem = i > 22 && i % 3 === 1 ? 2 : 4
+      d(ink, -6 - i, y - 1, 1, hem + 2)
+      d(i > 23 ? cream : i % 9 < 2 ? '#ba4e5d' : '#e8843c', -6 - i, y, 1, hem)
       d(peach, -6 - i, y)
     }
   },

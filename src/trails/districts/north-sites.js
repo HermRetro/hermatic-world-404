@@ -8,7 +8,7 @@ export const sites = [
     requires: 'prism-vein',
     hint: 'A lens from the cave depths.',
     notice: 'The ridge mirror glints back.',
-    after: 'Follow the glint uphill.',
+    after: 'A glint high on the ridge.',
   },
   {
     id: 'prism-mirror',

@@ -1,4 +1,5 @@
 import { ink } from '../../../art/brush.js'
+import { prompts } from '../../words.js'
 import { gnome } from '../../kit/parts/loads/gnome.js'
 import { entrust, hand, holderOf } from '../../kit/parts/loads/holders.js'
 import { load } from '../../kit/parts/loads/load.js'
@@ -50,6 +51,7 @@ const clapper = load({
     disk('#4a4450', 6, 17, 5)
     disk('#6d6262', 5, 16, 3)
     d('#c9b48c', 3, 14, 2, 1)
+    for (const y of [7,10]) d('#f9e4ad',4,y,4,1)
     d(ink, 4, 22, 4, 2)
   },
   start(it, w) {
@@ -174,6 +176,7 @@ export const scraper = (options) => ({
       }
       d(ink, 3, 4, 10, 3)
       d('#978677', 3, 5, 10, 1)
+      for (const x of [5,9]) d('#f9e4ad',x,4,1,3)
       d('#6d4a3a', 5, 7, 3, 2)
     },
   }),
@@ -210,6 +213,14 @@ function trade(it) {
 }
 
 const place = rest({ sets: null, keep: true, back: true, takes: () => true })
+// The matching brass bands are a pair. Trade in one movement,
+// without ever leaving the heron an empty hollow to fill.
+function takeInExchange(it, w, one) {
+  if (it.of !== 'clapper' || it.has || one.what !== 'boot-scraper') return null
+  const owned = lyingIn(it,w)
+  return owned?.name === it.of && !holderOf(owned) ? owned : null
+}
+
 const hollow = {
   ...place.kind,
   layer: 3,
@@ -217,9 +228,23 @@ const hollow = {
   fast: false,
   seat: (it) => [R(it.x), R(it.y)],
   prompt: () => null,
-  wants: (it, w, one) => (lyingIn(it, w) || one.what === 'reeds' ? null : 'Place'),
+  wants(it,w,one) {
+    if (takeInExchange(it,w,one)) return prompts.swap
+    return lyingIn(it,w) || one.what==='reeds' ? null : prompts.place
+  },
   use(it, w, h) {
     const one = w.carried
+    const clapper=one && takeInExchange(it,w,one)
+    if (clapper) {
+      w.carried=null
+      const result=w.gear.tools.carry.lift(clapper)
+      if (result==='locked') w.carried=one
+      else {
+        layIn(it,w,one)
+        w.call('knock',it.x,it.y-10,it,160)
+      }
+      return result
+    }
     if (!one?.treasure) {
       trade(it)
       return place.kind.use(it, w)
@@ -233,6 +258,13 @@ const hollow = {
     const [x, y] = [R(it.x), R(it.y)]
     const half = it.wide / 2
     // Pressed into the twigs, and lined with moss and down. Its near rim covers the foot of what lies in it.
+    if (it.of==='clapper' && !it.has && w.carried?.name==='boot-scraper') {
+      for (const u of [-3,2]) b.d('#f9e4ad',x+u,y+5,2,3)
+    }
+    if (it.has && it.of) {
+      b.d('#f9e4ad',x-4,y+5,8,2)
+      b.d('#d89b53',x-1,y+4,2,4)
+    }
     if (!lyingIn(it, w)) {
       b.d('#1b1a2a', x - half + 2, y - 1, 2 * half - 4, 4)
       b.d('#2d2c3d', x - half + 4, y, 2 * half - 8, 2)
@@ -258,7 +290,7 @@ export const collection = [
   [217, 8, 'hollow-gnome', mine(ownGnome, 'nest-gnome', 'hollow-gnome')],
   [219, 0, 'hollow-clapper', mine(clapper, 'clapper', 'hollow-clapper')],
   [220, 8, 'hollow-door', mine(door, 'blue-door', 'hollow-door')],
-  [223, 8, 'hollow-trumpet', mine(trumpet, 'trumpet', 'hollow-trumpet')],
-  [225, 0, 'hollow-costume', mine(costume, 'ghost-costume', 'hollow-costume')],
+  [223, 5, 'hollow-trumpet', mine(trumpet, 'trumpet', 'hollow-trumpet')],
+  [225, 4, 'hollow-costume', mine(costume, 'ghost-costume', 'hollow-costume')],
   [227, 0, 'hollow-hers', null],
 ].map(([col, dx, id, thing]) => ({ col, dx, thing, dent: dent(id, thing?.id ?? null, thing ? 22 : 40) }))

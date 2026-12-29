@@ -4,7 +4,7 @@
 import { animal } from '../../kit/parts/creatures/manners.js'
 import { cat as tom } from '../../kit/parts/creatures/cat.js'
 import { mood } from '../../kit/parts/creatures/being.js'
-import { footing } from '../../kit/steer.js'
+import { footing, stand } from '../../kit/steer.js'
 import { across, down, fold, house, wire } from '../look/places.js'
 import { falling } from './line/strokes.js'
 import { prompts } from '../../words.js'
@@ -81,8 +81,10 @@ function moveOver(it, w) {
   const to = haunt(it, w)
   if (!to || (Math.abs(to.x - it.x) < 20 && Math.abs(to.y - it.y) < 20)) return
   if (!far(it, w.hero) || !far(to, w.hero)) return
+  const y = holding(w, it, to.x, to.y, 10)
+  if (y === null) return
   it.x = to.x
-  it.y = holding(w, it, to.x, to.y, 10) ?? to.y
+  it.y = y
   it.loose = to !== spots.wire
 }
 
@@ -124,6 +126,8 @@ function live(it, w, dt) {
   it.fond = Math.max(0, it.fond - dt)
   moveIn(it, w)
   if (it.in) return Object.assign(it, { x: it.in.x, y: it.in.y })
+  // She may have taken the chair or moved the hat out from under it.
+  if (it.loose && !stand(w, it, dt)) return
   const hat = hatOf(it)
   const level = Math.abs(h.y - it.y) < 60
   // What she has on her head there is a good place for a cat.
@@ -134,15 +138,25 @@ function live(it, w, dt) {
     return
   }
   // Sits she still, it comes and sits down a square away, and looks the other way.
-  if (h.sit > 1 && level && Math.abs(h.x - it.x) < 220) {
+  if ((h.sit > 1 || w.time < it.called) && level && Math.abs(h.x - it.x) < 220) {
     const side = Math.sign(it.x - h.x) || 1
     const goal = h.x + side * 24
     if (Math.abs(goal - it.x) > 3) go(it, w, goal, dt)
     if (!it.pace) it.dir = side
     return
   }
+  // On a narrow line she can step right onto it. Leave enough room
+  // for the two silhouettes without slipping out of reach of her hand.
+  if (h.ground && Math.abs(h.vx) < 4 && Math.abs(it.x - h.x) < 18 && Math.abs(it.y - h.y) < 10) {
+    const side = Math.sign(it.x - h.x) || -h.dir
+    for (const way of [side, -side]) {
+      const x = h.x + way * 19
+      if (holding(w, it, x, h.y, 6) === null) continue
+      go(it, w, x, dt)
+      if (it.pace) return
+    }
+  }
   it.dir = it.fond > 0 ? it.dir : h.x < it.x ? -1 : 1
-  if (it.loose && !footing(w, it)) it.y = holding(w, it, it.x, it.y, 40) ?? it.y
   if (w.ticks % 30 === 0) moveOver(it, w)
 }
 
@@ -150,8 +164,15 @@ const { paint } = tom().kind
 const kind = animal('cat', {
   always: true,
   reach: 16,
+  acceptsTool: (it, w) => !it.in && !w.hero.old && (!it.way || it.way >= whole),
+  touchedBy: {
+    flag(it, w) {
+      it.called = w.time + 4
+      if (it.way >= whole) w.noise('cat', it.x, it.y - 8)
+    },
+  },
   start(it, w) {
-    Object.assign(it, { dir: 1, pace: 0, fond: 0, in: null, wants: false, loose: false })
+    Object.assign(it, { dir: 1, pace: 0, fond: 0, called: 0, in: null, wants: false, loose: false })
     mood(it, 'sit')
     settle(it, w.on(it.land, 'cat-up') ? whole : 0)
   },
@@ -174,7 +195,8 @@ const kind = animal('cat', {
     const near = Math.abs(h.x - it.x) < wary && Math.abs(h.y - it.y) < wary
     if (it.way >= whole) return live(it, w, dt)
     if (it.way === 0 && !it.pace) {
-      if (!near) return
+      if (!near && w.time >= it.called) return
+      it.called = 0
       w.noise('cat', it.x, it.y - 8)
       it.pace = pace
       it.dir = -1
@@ -189,6 +211,18 @@ const kind = animal('cat', {
     w.set(it.land, 'cat-up', true, true)
   },
   paint(it, b, w, t) {
+    // The first few prints outlast the cat. They are on the stroke it
+    // actually drew, so a traveller arriving late still sees the turn.
+    if (it.way > 0 && !w.on(it.land, 'wind')) {
+      for (let step = 20; step < Math.min(140, it.way - 9); step += 36) {
+        const x = startX - step,
+          y = startY - step
+        b.d('#a27b67', x + 3, y - 6, 3, 3)
+        b.d('#a27b67', x + 1, y - 7, 1, 2)
+        b.d('#a27b67', x + 3, y - 9, 2, 2)
+        b.d('#a27b67', x + 6, y - 8, 1, 2)
+      }
+    }
     if (it.in) return ears(it, b, w, t)
     const leans = it.fond > 1.4 && !w.reduced ? it.dir * 2 : 0
     it.x += leans

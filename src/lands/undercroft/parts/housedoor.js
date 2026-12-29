@@ -121,6 +121,12 @@ const lasts = 0.24
 const kind = {
   layer: -1,
   reach: 10,
+  touchedBy: { bobbin:true },
+  toolPoint(it) {
+    if(it.flat) return {x:it.x-11,y:it.y-14}
+    const [ux,uy]=lies[it.way]
+    return {x:it.x+it.foot[0]+ux*16,y:it.y+it.foot[1]+uy*16}
+  },
   start(it) {
     silence(it)
     it.hit = it.tried = -9
@@ -162,10 +168,11 @@ const kind = {
     // The ring on the door goes up and falls.
     const up = w.time - it.hit < lasts ? 2 : 0
     if (it.flat) {
-      d(ink, x + dx + 11, y + dy - 26 - up, 12, 7)
-      d(brass[3], x + dx + 12, y + dy - 25 - up, 10, 2)
-      d(brass[1], x + dx + 12, y + dy - 23 - up, 2, 3)
-      d(brass[1], x + dx + 20, y + dy - 23 - up, 2, 3)
+      // The sill in the cached picture starts 28 pixels left of its centre.
+      d(ink, x + dx - 17, y + dy - 26 - up, 12, 7)
+      d(brass[3], x + dx - 16, y + dy - 25 - up, 10, 2)
+      d(brass[1], x + dx - 16, y + dy - 23 - up, 2, 3)
+      d(brass[1], x + dx - 8, y + dy - 23 - up, 2, 3)
     } else {
       const r = turner(d, x + dx, y + dy, it.way)
       r(ink, -5, 13 + up, 7, 7)
@@ -175,6 +182,17 @@ const kind = {
       r(brass[2], 0, 14 + up, 1, 5)
     }
     lamp(it, b, w, x + it.lampAt[0], y + it.lampAt[1])
+    // The dents in the bracket count the postman's stops. He comes
+    // back down the even side. A double gap separates each group of three.
+    if(it.stop && w.time-it.hit<3) {
+      const u=x+it.lampAt[0]+(it.flat?12:0), v=y+it.lampAt[1]-8
+      const left=u-Math.floor(it.stop/2)*3-Math.floor((it.stop-1)/3)
+      const len=(it.stop-1)*3+Math.floor((it.stop-1)/3)*2+2
+      b.line(iron[2],x+it.lampAt[0],v+3,u,v+1,2)
+      d(ink,left-2,v-2,len+4,6)
+      d(iron[1],left-1,v-1,len+2,4)
+      for(let i=0;i<it.stop;i++) d(it.lit(it,w)?brass[4]:iron[4],left+i*3+Math.floor(i/3)*2,v,2,2)
+    }
   },
   near: showKnocks,
 }
@@ -226,7 +244,7 @@ export function houseDoor({
   ...more
 }) {
   const at = flat
-    ? { foot: [0, 0], lampAt: [17, -26], arm: [0, 6], w: 56, h: 32 }
+    ? { foot: [0, 0], lampAt: [15, -25], arm: [0, 7], w: 46, h: 24, reach: 6 }
     : way === 'down'
       ? { foot: [0, -high * 16], lampAt: [23, 34 - high * 16], arm: [-7, 0], w: 34, h: high * 16 }
       : stands[way]

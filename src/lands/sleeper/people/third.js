@@ -4,6 +4,7 @@ import { withFog } from '../parts/boots.js'
 import { aboard } from '../parts/counting.js'
 import { plays } from '../parts/duet.js'
 import { errands } from '../parts/errands.js'
+import { studying } from '../parts/postcard.js'
 import { about } from '../parts/leaves.js'
 import { family } from '../parts/family.js'
 import { murmurs, people, talks } from '../texts.js'
@@ -56,8 +57,9 @@ const burl = person({
   // Here he goes to his leak, there in out of the rain; and over to the bass for the Moon.
   route: errands(
     (w, land) => {
-      if (!w.on(land, 'moved')) return Number(about(land, 'a', 1))
-      return about(land, 'a', 4) ? 2 : plays(land, w) ? 3 : 0
+      const picture = studying(w, land, 'burl')
+      if (!w.on(land, 'moved')) return Number(picture || about(land, 'a', 1))
+      return picture || about(land, 'a', 4) ? 2 : plays(land, w) ? 3 : 0
     },
     { act: 'sit', seat: 17, face: 1 },
     [

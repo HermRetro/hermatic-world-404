@@ -20,7 +20,21 @@ const first = [
   mine.reduce((sum, one) => sum + one.map[1], 0) / mine.length,
 ]
 
+const hidden = mine.find((star) => star.name === nobodys)
+function sight(it, w) {
+  it.land.state.afterimage = true
+  w.noise('lens-click', it.x, it.y - 24)
+}
+
 const kind = {
+  touchedBy: {
+    lens(it, w, h) {
+      // With two lenses the last few pixels come into focus together.
+      it.aim = [...hidden.map]
+      return kind.use(it, w, h)
+    },
+  },
+  acceptsTool: (it, w) => !it.looks && !w.carried,
   layer: 1,
   reach: 18,
   both: true,
@@ -58,6 +72,9 @@ const kind = {
   step(it, w, dt) {
     if (it.looks && w.hero.hold?.kind !== 'glass') it.looks = false
     it.open = clamp(it.open + (it.looks ? 5 : -7) * dt, 0, 1)
+    if (!it.looks || it.open < 1 || it.land.state.afterimage) return
+    const [x, y] = hidden.map
+    if (Math.hypot(it.aim[0] - x, it.aim[1] - y) < 5) sight(it, w)
   },
   paint(it, b) {
     const [x, y] = [R(it.x), R(it.y)]

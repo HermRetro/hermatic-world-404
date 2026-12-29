@@ -7,7 +7,11 @@ import { scenery } from '../dotted.js'
 const [wood, pale, deep] = ['#84614f', '#b0805a', '#5a3d45']
 const iron = { dark: '#343c58', face: '#4f5a72', light: '#8da0c0' }
 /** @param {{ w: number, h: number, layer?: number, paint: (b: any) => void, live?: any }} plan */
-const stands = ({ w, h, layer = -4, ...plan }) => ({ w, h, kind: scenery({ w, h, layer, ...plan }) })
+const stands = ({ w, h, layer = -4, ...plan }) => ({
+  w,
+  h,
+  kind: scenery({ w, h, layer, n: 3, ...plan }),
+})
 
 /** A frame of posts under the roof of the tunnel. */
 export const prop = stands({
@@ -67,20 +71,20 @@ export const barrow = stands({
   },
 })
 
-/** Six small frames for moths. The pins are still there. */
+/** Three small frames for moths. The pins are still there. */
 export const mothFrames = stands({
   w: 90,
-  h: 56,
+  h: 28,
   layer: -7,
   paint({ d }) {
-    for (let n = 0; n < 6; n++) {
-      const [x, y] = [(n % 3) * 31, Math.floor(n / 3) * 28 + (n % 3 === 1 ? 5 : 0)]
+    for (let n = 0; n < 3; n++) {
+      const [x, y] = [n * 31, n === 1 ? 5 : 0]
       d(ink, x, y, 27, 23)
       d(pale, x + 1, y + 1, 25, 21)
       d(peach, x + 1, y + 1, 25, 1)
       d('#e9dfc4', x + 4, y + 4, 19, 15)
       // Paler where something with four wings used to be.
-      if (n !== 4)
+      if (n !== 1)
         for (const [u, v, w, h] of [
           [6, 6, 6, 6],
           [15, 6, 6, 6],
@@ -90,7 +94,7 @@ export const mothFrames = stands({
           d('#fffdf2', x + u, y + v, w, h)
       d(ink, x + 13, y + 7, 1, 5)
       d('#c57351', x + 12, y + 6, 3, 2)
-      if (n === 4) {
+      if (n === 1) {
         // One has come back to sleep in its own.
         d('#5d4a55', x + 7, y + 7, 13, 6)
         d('#84614f', x + 9, y + 12, 9, 3)
@@ -168,29 +172,5 @@ export const coats = stands({
     coat(64, 56, '#5b6b4c', '#92a06a', 2)
     d(ink, 28, 2, 3, 9)
     d(ink, 57, 2, 3, 9)
-  },
-})
-
-/** Wet umbrellas in a drain-pipe. */
-export const umbrellas = stands({
-  w: 26,
-  h: 46,
-  paint({ d }) {
-    for (const [x, y, tone] of /** @type {[number, number, string][]} */ ([
-      [6, 6, '#c57351'],
-      [13, 0, '#2f7f97'],
-      [18, 9, '#5d4a55'],
-    ])) {
-      d(ink, x - 1, y, 4, 22)
-      d(tone, x, y + 7, 2, 18)
-      d(ink, x + 1, y - 0, 5, 2)
-      d(ink, x + 5, y, 2, 5)
-    }
-    d(ink, 3, 22, 20, 24)
-    d(iron.face, 4, 23, 18, 22)
-    d(iron.light, 5, 23, 3, 22)
-    d(iron.dark, 16, 23, 5, 22)
-    d(ink, 1, 21, 24, 4)
-    d(iron.light, 2, 22, 22, 1)
   },
 })

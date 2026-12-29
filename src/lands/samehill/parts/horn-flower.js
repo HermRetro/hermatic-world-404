@@ -30,6 +30,7 @@ const warm = (it, w) => w.on(it.land, 'warm') || w.on(it.land, 'evergreen')
 const kind = {
   ...base,
   first: () => -4,
+  touchedBy: { fork: true },
   start(it, w) {
     base.start(it, w)
     it.shook = -9

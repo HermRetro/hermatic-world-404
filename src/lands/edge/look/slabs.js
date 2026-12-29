@@ -1,8 +1,8 @@
 import { speck } from '../../kit/paint/raster.js'
 import { bench, elbow, pipe, trestles, washing } from './terrace.js'
 
-// How ground looks that can leave: a block of chalk for every square, each a little lower than the one before
-// towards the heavy side, and round all of it a dark line. That line is what one learns to look for.
+// There is a dark line around the ground that can leave. Tilt the
+// lower hem. The top remains exactly where her boots and any cargo sit.
 const R = Math.round
 const line = '#2b2b48'
 const chalk = ['#fff3e2', '#ead9d3', '#cfbcc2', '#a998ab', '#7c7290']
@@ -24,7 +24,7 @@ function bold(it, w) {
 }
 
 const shaken = (it, w) =>
-  it.shaking > 0 && !w.reduced ? R(it.shaking / it.after + Math.sin(w.time * 60) * 0.6) : 0
+  it.mode === 'home' && it.shaking > 0 && !w.reduced ? R(it.shaking / it.after + Math.sin(w.time * 60) * 0.6) : 0
 
 function block({ d }, it, n, x, y) {
   const tones = it.like === 'cave' || it.like === 'key' ? cave : chalk
@@ -56,23 +56,25 @@ function block({ d }, it, n, x, y) {
   }
 }
 
-function hem({ d }, it, x, y, first, last, thick) {
-  d(line, x, y + 16 - thick, 16, thick)
+function hem({ d }, it, x, y, first, last, thick, shift = 0) {
+  if (shift > 0) d(chalk[4], x, y + 16 - thick, 16, shift)
+  d(line, x, y + 16 - thick + shift, 16, thick)
   d(line, x, y + 3, 16, 1)
-  if (first) d(line, x, y, thick, 16)
-  if (last) d(line, x + 16 - thick, y, thick, 16)
+  if (first) d(line, x, y, thick, 16 + shift)
+  if (last) d(line, x + 16 - thick, y, thick, 16 + shift)
 }
 
 /** A plain slab, square by square. */
 export function drawSlab(it, b, w) {
   const wide = it.w / 16
   const left = R(it.x) - it.w / 2
-  const top = R(it.y) - it.h + shaken(it, w)
+  const top = R(it.y) - it.h
   const thick = bold(it, w) ? 2 : 1
   for (let n = 0; n < wide; n++) {
-    const y = top + dip(it, n, wide, w)
-    block(b, it, n, left + n * 16, y)
-    if (it.marked) hem(b, it, left + n * 16, y, !n, n === wide - 1, thick)
+    const x = left + n * 16
+    const shift = dip(it, n, wide, w) + shaken(it, w)
+    block(b, it, n, x, top)
+    if (it.marked) hem(b, it, x, top, !n, n === wide - 1, thick, shift)
   }
 }
 

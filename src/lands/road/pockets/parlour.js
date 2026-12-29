@@ -22,13 +22,21 @@ const gasping = pose(
 )
 
 const pool = {
+  touchedBy:{bobbin:true,key:true},
   layer: 0,
   sign: { x: 0, y: -6 },
-  start(it) {
+  start(it,w) {
+    it.slack=w.kept(it)
     it.pulled = -99
   },
   prompt: (it, w) => (w.time - it.pulled > all ? prompts.pull : null),
-  use(it, w) {
+  use(it, w, h, tool) {
+    if(!it.slack && !tool){
+      it.tugged=w.time
+      w.noise('clank',it.x,it.y)
+      return 'locked'
+    }
+    it.slack=true
     it.pulled = w.time
     w.noise('drain', it.x, it.y)
     done(w, it, { x: it.x, y: it.y - 24 })
@@ -38,6 +46,10 @@ const pool = {
     const { x } = it
     const y = floor - 40
     const since = w.time - it.pulled
+    if(!it.slack) {
+      b.line(ink,x-22,floor-12,x,y+18,3)
+      b.line(w.time-it.tugged<2?cream:peach,x-22,floor-11,x,y+19)
+    }
     const full =
       since > all ? 1 : since > empty ? (since - empty) / (all - empty) : Math.max(0, 1 - since / out)
     // A tank with a window in it, let into the rock.
@@ -75,6 +87,7 @@ const armchair = {
   prompt: () => prompts.poke,
   use(it, w) {
     it.poked = w.time
+    it.land.things.find((one)=>one.kind===pool).slack=true
     w.noise('splash', it.x, it.y - 10, { volume: 0.4 })
     w.puff({
       x: it.x,

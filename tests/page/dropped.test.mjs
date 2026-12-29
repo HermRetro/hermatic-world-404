@@ -5,17 +5,17 @@ import { createServer } from 'node:http'
 import { extname } from 'node:path'
 import { test } from 'node:test'
 import { launch } from '../../tools/browser.mjs'
-import { arrive, holdClock, patience } from '../helpers/site.mjs'
+import { arrive, holdClock, patience, roadBuild } from '../helpers/road-site.mjs'
 
 const folder = '/assets/world-404/'
 const types = { '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png' }
-const read = (name) => readFileSync('dist' + folder + name, 'utf8')
+const read = (name) => readFileSync(roadBuild + folder + name, 'utf8')
 const code = new Map(
-  readdirSync('dist' + folder)
+  readdirSync(roadBuild + folder)
     .filter((name) => name.endsWith('.js'))
     .map((name) => [name, read(name)]),
 )
-const html = readFileSync('dist/404.html', 'utf8')
+const html = readFileSync(roadBuild + '/404.html', 'utf8')
 /** The page and its first files, which name all that the game begins with. */
 const start = html + [...code].filter(([name]) => html.includes(name)).map(([, text]) => text)
 /** Whether a file comes after the beginning and several others are built on it. */
@@ -34,10 +34,10 @@ async function website(t, drops) {
   const told = { asked, dropped: '' }
   const site = createServer((request, response) => {
     const { pathname } = new URL(request.url, 'http://world.test')
-    const path = 'dist' + pathname
+    const path = roadBuild + pathname
     const file = extname(path) && existsSync(path)
     if (file && request.method === 'GET') asked.push(pathname)
-    const body = readFileSync(file ? path : 'dist/404.html')
+    const body = readFileSync(file ? path : roadBuild + '/404.html')
     response.writeHead(file ? 200 : 404, {
       'Content-Type': types[extname(path)] ?? 'text/html',
       'Content-Length': body.length,

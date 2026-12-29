@@ -34,6 +34,15 @@ const boxes = (it) => [
 const house = {
   always: true,
   layer: -2,
+  // Thread snags on the first riser. Water shaken off the boards
+  // marks the next three, one after another.
+  toolPoint: (it) => ({ x:X(it, 88)+2, y:Y(it,27)-2 }),
+  acceptsTool: (it,w) => w.hero.ground !== it && !it.land.kept.house && w.hero.x < X(it,89),
+  touchedBy:{bobbin(it,w) {
+    it.shaken=w.time
+    w.noise('creak',X(it,88),Y(it,27))
+    return 'operate'
+  }},
   start(it, w) {
     it.x = (X(it, body.from) + X(it, body.to + 1)) / 2
     it.y = Y(it, 28)
@@ -53,6 +62,17 @@ const house = {
   },
   paint(it, b, w, t) {
     if (it.land.kept.house) return
+    if (it.shaken !== undefined) {
+      for (const [i,[col,row]] of steps.entries()) {
+        const age=w.time-it.shaken-(w.reduced ? 0 : i*0.16)
+        if (age<0 || age>=3.2) continue
+        const x=X(it,col)
+        const y=Y(it,row)
+        b.d(age<1.5?'#a9cfc4':'#5f7a80',x,y,14,1)
+        b.d('#5f7a80',x+1,y+1,1,3)
+        b.d('#8fc7b4',x+11,y+1,2,2)
+      }
+    }
     // Under her feet the step shows for a breath, as wet wood does.
     if (it.felt) {
       const { x, y, at } = it.felt
@@ -146,10 +166,19 @@ export const unseenHouse = {
 
 // ---- its door
 
+function knock(it,w) {
+  it.knocked=w.time
+  it.raps=0
+  return 'operate'
+}
+
 const door = {
   always: true,
   layer: 5,
   reach: 12,
+  toolPoint:it=>({x:it.x-9,y:it.y-20}),
+  acceptsTool:(it,w)=>!it.land.kept.house && it.knocked===null && w.hero.ground?.name==='unseen-house',
+  touchedBy:{bobbin:knock, key:knock},
   start(it) {
     it.knocked = null
     it.flew = null
@@ -158,9 +187,7 @@ const door = {
   prompt: (it, w) => (it.land.kept.house || it.knocked !== null || !before(it, w.hero) ? null : 'Knock'),
   use(it, w, h) {
     if (it.land.kept.house || it.knocked !== null || !before(it, h)) return
-    it.knocked = w.time
-    it.raps = 0
-    return 'operate'
+    return knock(it,w)
   },
   step(it, w) {
     if (it.knocked === null || it.land.kept.house) return

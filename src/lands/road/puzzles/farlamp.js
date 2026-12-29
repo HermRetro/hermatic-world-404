@@ -37,7 +37,8 @@ const signal = {
   start: (it, w) =>
     Object.assign(it, { n: 0, given: '', from: w.time + 1, last: -9, held: false, lit: 0 }),
   prompt: (it, w) => (awake(it, w) ? prints.pull : null),
-  use(it, w, h) {
+  touchedBy:{ bobbin:true, lens:true },
+  use(it, w, h, tool) {
     const since = w.time
     h.vx = 0
     it.held = true
@@ -48,7 +49,7 @@ const signal = {
       turn: 0,
       prompt: () => null,
       step(her, input) {
-        if (input.holdUse) return
+        if (tool ? input.holdTool : input.holdUse) return
         her.hold = null
         it.held = false
         it.last = w.time
@@ -104,6 +105,11 @@ const signal = {
     d(ink, x + 6, y - 16 + (it.held ? 2 : 0), 6, 4)
     d(rose, x + 7, y - 15 + (it.held ? 2 : 0), 4, 2)
     if (it.held) emit(b.ctx, x, y - 30, 62, undefined, 1.2)
+    // The hot marks stay on the shutter so that the reply can be read back.
+    for(let n=0;n<it.given.length;n++){
+      d(ink,x-11+n*6,y-43,6,4)
+      d(cream,x-10+n*6,y-42,it.given[n]==='L'?4:2,2)
+    }
   },
 }
 function again(it, w, after) {

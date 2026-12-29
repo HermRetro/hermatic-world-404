@@ -71,10 +71,10 @@ const face = head({
 function grinds(n, at) {
   if (n > 8)
     return {
-      near: [7, -2, 11, -11],
+      near: [8, -7],
       gaze: 1,
       front(b) {
-        const [x, y] = at(12, -13)
+        const [x, y] = at(9, -9)
         b.disk(ink, x, y - 3, 5)
         b.disk('#4a9392', x, y - 3, 4)
         b.disk('#99e3ca', x - 1, y - 4, 2)
@@ -82,17 +82,17 @@ function grinds(n, at) {
       },
     }
   const [u, v] = [
-    [9, 6],
-    [11, 5],
-    [13, 6],
-    [11, 7],
+    [6, 5],
+    [7, 4],
+    [9, 5],
+    [7, 6],
   ][n % 4]
   return {
-    near: [6, 4, u, v],
-    far: [-2, 7, u - 5, v + 1],
+    near: [u, v],
+    far: [u - 5, v + 1],
     gaze: -1,
     prop(b) {
-      const [x, y] = at(8, 9)
+      const [x, y] = at(5, 8)
       b.d(ink, x - 5, y - 1, 16, 5)
       b.d('#656985', x - 4, y, 14, 3)
       b.d('#efc49a', x - 4, y, 14, 1)

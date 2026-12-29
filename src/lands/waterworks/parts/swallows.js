@@ -56,7 +56,9 @@ const kind = {
   step(it, w, dt) {
     const h = w.hero
     const beside = Math.abs(h.x - it.x - 34) < 70 && Math.abs(h.y - it.y) < 6
-    it.sat = beside && h.sit > 0.2 ? it.sat + dt : 0
+    const print=w.gear.tools.pocket.print
+    const empty=print && Math.abs(print.x-it.x-34)<48 && Math.abs(print.y-it.y)<6 && !beside
+    it.sat = empty || (beside && h.sit > 0.2) ? it.sat + dt : 0
     if (it.off !== null && w.time - it.off > round) {
       it.off = null
       w.noise('flap', it.x, it.y, { soft: true })

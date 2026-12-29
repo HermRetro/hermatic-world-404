@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { equip } from '../../src/game/inventory.js'
 import { heroSize } from '@hermretro/hermatic-engine/physics/collision'
 import { advance, action, newGame, respawn, percent } from '../../src/game/index.js'
 import { loadProgress, saveProgress } from '../../src/game/progress.js'
@@ -57,6 +58,43 @@ function descend() {
   assert.equal(g.trail, hollow)
   return g
 }
+
+test('The thread catches the boards, and cold light cannot pass the shut sluice', () => {
+  const g = descend()
+  walk(g,634)
+  assert.equal(advance(g,{tool:true}),'operate')
+  assert.ok(g.discoveries.has(boards.id))
+  walk(g,-365)
+  g.wild.found.add('gear:umbrella')
+  assert.ok(equip(g.wild,'umbrella'))
+  advance(g,{tool:true})
+  run(g,75)
+  assert.ok(g.machines.counterweight.x < -438)
+  for(let i=0;i<2;i++) {
+    walk(g,g.machines.counterweight.x+48)
+    advance(g,{tool:true})
+    run(g,75)
+  }
+  assert.ok(g.discoveries.has(plate.id))
+  const shut = descend()
+  walk(shut,-370)
+  shut.wild.found.add('item:lens')
+  assert.ok(equip(shut.wild,'lens'))
+  // Jump over the weight, without touching its plate.
+  walk(shut,-471,{held:true})
+  run(shut,120)
+  walk(shut,-536)
+  assert.ok(!shut.discoveries.has(plate.id))
+  advance(shut,{tool:true})
+  assert.ok(!shut.discoveries.has(lamp.id))
+  assert.ok(shut.wild.gear.tools.pocket.last.x >= -574)
+  g.wild.found.add('item:lens')
+  assert.ok(equip(g.wild,'lens'))
+  walk(g,-536,{held:true})
+  run(g,120)
+  advance(g,{tool:true})
+  assert.ok(g.discoveries.has(lamp.id))
+})
 
 test('Bridge, waterfall and Sunken Wharf connect through the hollow without warps or stray rewards', () => {
   const g = descend()

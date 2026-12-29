@@ -32,7 +32,8 @@ const beside = (it, w) => {
 }
 // Whoever has flown the Round with them need not even sit down.
 const still = (it, w) =>
-  (w.quiet === 1 || (w.on(it.land, 'round') && Math.abs(w.hero.vx) < 8)) && !w.carried
+  !w.carried && (w.quiet===1 || (Math.abs(w.hero.vx)<8 &&
+    (w.on(it.land,'round') || seatOf(it).invited>w.time)))
 
 // In the wind one of them tries all the same, and is blown past.
 const trying = 4.2

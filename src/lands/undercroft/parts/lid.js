@@ -16,6 +16,19 @@ const pushed = (w, it) => {
  */
 const ring = {
   layer: 1,
+  touchedBy:{bobbin:true},
+  toolPoint:it=>({x:it.x,y:it.y-4}),
+  start(it) { it.hit=-99 },
+  step(it,w) {
+    if(it.opens!=='front-door'||w.on(it.land,it.opens))return
+    const h=w.hero
+    if(h.landing<=0.06||h.impact<140||!h.ground||Math.abs(h.x-it.x)>it.w/2||Math.abs(h.y-it.y)>3)return
+    const age=w.time-it.hit
+    if(age<0.18)return
+    if(age < 2.2) ring.use(it,w)
+    else w.noise('creak',it.x,it.y)
+    it.hit=w.time
+  },
   reach: 12,
   // Only for whoever stands on the lid: her head is within reach of it when she jumps up from below.
   prompt: (it, w) => (w.on(it.land, it.opens) || w.hero.y > it.y + 4 ? null : it.word),
@@ -27,6 +40,13 @@ const ring = {
   paint(it, b, w) {
     if (w.on(it.land, it.opens)) return
     const { x, y } = it
+    if(it.opens==='front-door') {
+      for(const side of [-1,1]){
+        const a=x+side*13
+        b.d(ink,a-3,y,6,5)
+        b.d(side<0 && w.time-it.hit<2.2?'#ffe29c':'#b9743f',a-2,y+1,4,3)
+      }
+    }
     b.d(ink, x - 5, y - 5, 10, 6)
     b.d('#a9a0bd', x - 4, y - 4, 8, 1)
     b.d('#6f6680', x - 4, y - 4, 1, 4)

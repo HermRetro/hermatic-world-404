@@ -22,7 +22,7 @@ export const trap = ({ sets, ...more }) => ({
   sets,
   kind: {
     ...flaps.kind,
-    reach: 22,
+    reach: 14,
     prompt: (it, w) => (w.meets(it) ? null : 'Open'),
     use(it, w) {
       open(it, w)

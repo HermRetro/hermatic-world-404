@@ -19,7 +19,7 @@ const kind = {
     it.waits = []
     it.spoke = it.heard = -99
   },
-  prompt: () => 'Shout',
+  prompt: (it,w) => Math.abs(w.hero.x - it.x) <= 29 ? 'Shout' : null,
   // Whatever stands before it comes first.
   first: () => -20,
   use(it, w, h) {
@@ -90,6 +90,16 @@ function drop(it, b, w, y) {
   const past = grooves - (it.waits[0].at - w.time)
   const gone = Math.floor(past)
   const wide = it.w * it.comb
+  // A different colour and number of cuts for each queued echo. The two
+  // grooves give a very literal two-second head start across the room.
+  for (const [i, one] of it.waits.entries()) {
+    if (!one.call.voice) continue
+    const {voice} = one.call
+    const cuts = {low:1, middle:2, high:3}[voice]
+    const hue = {low:'#d9b8f2', middle:'#7fdbe6', high:'#f3bcd6'}[voice]
+    for (let k=0; k<cuts; k++)
+      b.d(hue, it.x - 12 + i*10 + k*2, y-3, 1, 3)
+  }
   const placeOf = (n) => R(it.x - wide / 2 + (wide * n) / (grooves - 1)) + 1
   for (let n = 0; n <= Math.min(gone, grooves - 1); n++) b.d('#7fdbe6', placeOf(n) - 1, y + 2, 2, 3)
   // It gathers for most of the second and then falls.

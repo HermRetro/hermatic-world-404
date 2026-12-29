@@ -69,5 +69,6 @@ export const handBell = (options) => ({
     live: bell.live,
     onLand: ring,
   }),
+  touchedBy: {key: ring, fork: ring},
   ...options,
 })

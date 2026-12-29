@@ -91,8 +91,9 @@ const small = (n, dx) => ({ ...hull(n), dx, dy: -25, free: true })
 // A trough in which she tries whether a thing floats. In it swims a bucket, and in the bucket stands a mug.
 const trough = toy({
   id: 'trough',
-  w: 50,
+  w: 36,
   h: 24,
+  reach: 7,
   layer: -1,
   word: prompts.poke,
   lasts: 2.4,
@@ -147,7 +148,7 @@ const ballast = decor({
 })
 
 export const yard = [
-  at(265, 27, trough),
+  at(265, 27, { ...trough, dx:-9 }),
   at(271, 27, { kind: sill, w: 46, h: 26 }),
   at(271, 27, small(0, -15), small(1, -3), small(2, 11)),
   at(273, 27, hull(3, -1)),

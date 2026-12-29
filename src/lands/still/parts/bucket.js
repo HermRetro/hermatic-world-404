@@ -27,6 +27,7 @@ export const bucket = () => [
   { kind, w: 8, h: high },
   answer({
     says: 'Knock',
+    touchedBy: { bobbin: true },
     voice: 'cup',
     w: 24,
     h: 18,

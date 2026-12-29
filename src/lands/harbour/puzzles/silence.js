@@ -56,5 +56,5 @@ export const silence = [
     }),
   ),
   at(19, 32, tibb({ id: 'tibb', mast: 'west', lays: 'fence', sets: 'planks' })),
-  at(28, 34, label({ text: signs.tibb, look: 'stake' })),
+  at(28, 34, label({ text: signs.tibb, look: 'stake', up: 30 })),
 ]

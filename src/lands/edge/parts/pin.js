@@ -82,6 +82,12 @@ const kind = {
     d(ink, x + lean - 9, y + long - 8, 18, 7)
     d(tones[2], x + lean - 8, y + long - 7, 16, 5)
     d(tones[1], x + lean - 8, y + long - 7, 16, 1)
+    // The four teeth in the rust fill with brass as it works loose.
+    if (!it.fallen)
+      for (let n = 0; n < swings; n++) {
+        d(ink, x - 3, y + 14 + 6 * n, 6, 4)
+        d(it.halves >= 2 * n + 2 ? '#ffcc87' : tones[2], x - 2, y + 15 + 6 * n, 4, 2)
+      }
     if (!it.fallen) hook.kind.paint({ ...it, y: it.y + it.out }, b, w)
   },
 }

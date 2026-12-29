@@ -8,6 +8,7 @@ const close = (it, h) => Math.abs(h.x - it.x) < 130 && Math.abs(h.y - it.y) < 80
 const kind = {
   layer: -1,
   reach: 12,
+  touchedBy: { bobbin: true },
   start(it, w) {
     it.up = w.kept(it) ? 1 : 0
     it.jolt = 0

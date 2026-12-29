@@ -32,6 +32,8 @@ function onFits(it, w) {
 }
 
 const bell = {
+  touchedBy:{bobbin:true, key:true},
+  toolPoint:it=>({x:it.x+36,y:it.y-19}),
   layer: 0,
   reach: 5,
   start: (it) => (it.rung = 9),

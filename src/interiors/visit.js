@@ -1,3 +1,6 @@
+import { allowed, catches, echo, mechanism } from './mechanisms.js'
+import { equipped } from '../game/inventory.js'
+import { contacts, trialFor, turnPart } from '../nature/trials.js'
 import { landNamed } from '../lands/places.js'
 import { east, hollow } from '../trails/regions/lantern-hollow.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
@@ -13,16 +16,34 @@ function throughDoor(g, x, ground, y = ground.y) {
 
 export function enter(g, gate) {
   const { place, floor, x, outside, altitude } = gate
-  g.room = { place, outside, altitude, floor, scope: null, slope: 0 }
+  g.room = { place, outside, altitude, floor, scope: null, slope: 0, trial: trialFor(g, place), mechanism: mechanism(g, place.id) }
   g.discoveries.add(floor.id)
   throughDoor(g, x, floor)
   return place.id
 }
 
-export function useFixture(g, input) {
-  const p = fixture(g)
-  if (!p) return
+function cast(g, tool) {
   const { room, hero: h } = g
+  const available = [...contacts(room, tool), ...catches(room, tool)]
+  const reach = tool === 'fork' ? 132 : tool === 'lens' ? 108 : tool === 'umbrella' ? 92 : 112
+  if (!room.place.kind)
+    for (const p of room.place.devices) {
+      if (!p.unlock || p.floor !== room.floor || g.discoveries.has(p.unlock)) continue
+      if (p.unlock === 'beacon' ? tool === 'lens' : tool === 'bobbin') available.push(p)
+    }
+  const dx = (p) => (p.x - h.x) * h.dir
+  const hit = available.filter((p) => dx(p) >= -10 && dx(p) <= reach)
+    .sort((a, b) => Math.abs(dx(a)) - Math.abs(dx(b)))[0]
+  const x = hit?.x ?? clamp(h.x + h.dir * reach, room.floor.left, room.floor.right)
+  room.cast = { x, y: h.y - 22, tool, tick: g.world.ticks, hit: !!hit }
+  return hit
+}
+
+export function useFixture(g, input) {
+  const { room, hero: h } = g
+  const tool = input.tool && h.ground && !input.use && !input.upTap && equipped(g.wild)
+  const p = tool ? cast(g, tool) : fixture(g)
+  if (!p) return
   if (p.goal) {
     const down = p.goal.y > h.y
     if (!input.use && !(down ? input.drop : input.upTap)) return
@@ -35,7 +56,16 @@ export function useFixture(g, input) {
     if (room.slope) h.dir = Math.sign(p.end - p.x)
     return 'climb'
   }
-  if (!input.use && !input.upTap) return
+  if (!input.use && !input.upTap && !tool) return
+  if (p.effect === 'echo') return echo(g)
+  if (p.effect === 'mill') {
+    room.mechanism.wound = 1
+    return 'chime'
+  }
+  if (p.part !== undefined) {
+    room.reach = tool ? h.x + h.dir * 13 : p.x
+    return turnPart(room, p.part, tool)
+  }
   if (p.outside !== undefined) {
     g.room = null
     g.trail = p.trail
@@ -44,12 +74,23 @@ export function useFixture(g, input) {
   }
   if (p.unlock) {
     // The last turn takes the mechanism out of the list of usable fixtures.
-    room.reach = p.x
+    room.reach = tool ? h.x + h.dir * 13 : p.x
     h.dir = Math.sign(p.x - h.x) || h.dir
+    if (room.trial && !room.trial.ready) {
+      room.trial.pulse = 1
+      return 'turn'
+    }
+    if (!allowed(room, p.unlock, tool)) {
+      room.mechanism.tug = g.world.ticks
+      return 'turn'
+    }
     if (p.dial !== undefined) {
       g.dials[p.dial] = (g.dials[p.dial] + 1) % 3
+      // A hand moves the belt one seat along. A thread can slip under the rim.
+      if (!tool && p.dial < 2) g.dials[p.dial + 1] = (g.dials[p.dial + 1] + 1) % 3
       if (!combination.every((v, i) => g.dials[i] === v)) return 'turn'
     }
+    room.trial = null
     g.discoveries.add(p.unlock)
     return 'unlock'
   }

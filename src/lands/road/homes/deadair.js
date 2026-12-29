@@ -61,7 +61,7 @@ const flowers = fires
     }),
   )
 
-const plate = { x: 3168, y: 79, r: 9 }
+const plate = { x: 3176, y: ground(3210)-31, r: 9 }
 const dial = landmark('deadair', {
   id: 'moondial',
   x: plate.x,

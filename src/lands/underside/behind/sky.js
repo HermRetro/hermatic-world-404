@@ -6,6 +6,7 @@ import { size } from '../../kit/tiles.js'
 import { covered, homes } from '../look/peaks.js'
 import { fireStars } from '../look/firemap.js'
 import { leaves } from '../look/goldfish.js'
+import { ferry } from './ferry.js'
 import { waters } from '../waters.js'
 
 // The stars under this land are not painted into the picture: they are lit every time, so that something can pass
@@ -66,6 +67,7 @@ export function lights(b, s) {
       b.d(late || (shone && n % 3) ? '#4a4a68' : '#e8b09a', from + x, s.foot + y, 2, 3)
     }
   }
+  if (out < 0.4) ferry(b,s)
   if (swims) flank(swims, b, s)
   fireStars(b, s, out > 0.5)
 }

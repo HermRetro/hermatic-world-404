@@ -51,6 +51,8 @@ const street = {
 // soles of her boots. When she has gone the little square of light stays on.
 const counter = {
   layer: 3,
+  touchedBy:{ bobbin:true, key:true },
+  acceptsTool:(it,w)=>w.hero.ground?.name==='rain-street',
   reach: 12,
   sign: { x: -46 },
   start(it) {

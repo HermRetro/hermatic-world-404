@@ -1,10 +1,11 @@
 import { ink } from '../../../art/brush.js'
 import { size } from '../../kit/tiles.js'
 
-// A name on a stick in a pot. Its pot stands on the ceiling, so the stick hangs, and the name with it.
+// A name written directly on porcelain. Every plant has a clear place
+// to stand beside it, facing the ceiling.
 const kind = {
   layer: 1,
-  reach: 8,
+  reach: 6,
   prompt: () => 'Read',
   use(it, w) {
     w.say(it.words, it)
@@ -12,22 +13,15 @@ const kind = {
   },
   paint(it, b) {
     const [x, y] = [Math.round(it.x), Math.round(it.y - it.h)]
-    b.d(ink, x - 1, y, 2, 15)
-    b.d('#b34a5f', x - 1, y, 1, 14)
-    b.d(ink, x - 7, y + 12, 15, 9)
-    b.d('#fff3bb', x - 6, y + 13, 13, 7)
-    b.d('#dd9a70', x - 6, y + 13, 13, 1)
-    if (!it.arrow) {
-      b.d('#41234b', x - 4, y + 15, 8, 1)
-      b.d('#41234b', x - 4, y + 17, 5, 1)
-      return
+    b.d(ink, x - 4, y + 1, 9, 7)
+    b.d('#fff3bb', x - 3, y + 2, 7, 5)
+    if (it.arrow) {
+      b.d('#b34a5f', x, y + 3, 1, 3)
+      b.d('#b34a5f', x - 1, y + 4, 3, 1)
+    } else {
+      b.d('#8f4d63', x - 2, y + 3, 5, 1)
+      b.d('#8f4d63', x - 2, y + 5, 3, 1)
     }
-    // Up is that way. No: that way. No.
-    b.d('#dd9a70', x - 4, y + 16, 4, 1)
-    b.d('#dd9a70', x - 5, y + 15, 2, 3)
-    b.d('#b34a5f', x - 4, y + 15, 3, 3)
-    b.d('#41234b', x + 3, y + 14, 1, 5)
-    b.d('#41234b', x + 2, y + 15, 3, 1)
   },
 }
 

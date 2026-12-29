@@ -47,7 +47,28 @@ test('all eight solutions survive a campfire after each move and reward only the
   for (const id of Object.keys(solutions)) assert.ok(p.solved(id))
 })
 
-test('no shortcuts or dead ends, including after a wrong press and reload at any station', () => {
+// A held brake can be followed by a normal turn, a spring or a pull.
+// Test every direction, including a latch placed before a different
+// setting is reached. A played echo behaves like its recorded bell.
+function* alternatives(id, i) {
+  yield ['bobbin']
+  if (id === 'root') {
+    for (let j = 0; j < 3; j++) if (i !== j) yield ['cable', j]
+  }
+  if (id === 'amber') yield ['umbrella']
+  if (id === 'drowned') yield ['fork']
+  if (['amber', 'silent', 'basin'].includes(id)) yield ['key']
+  if (id === 'silent' || id === 'glass') {
+    for (let j = 0; j < 3; j++) {
+      if (id === 'silent' ? j <= i : j !== i - 1) continue
+      yield ['hand', j]
+      yield ['bobbin', j]
+      if (id === 'silent') yield ['key', j]
+    }
+  }
+}
+
+test('the hand route can recover every legal state and every possible tool move, even after a reload', () => {
   // Enumerate the whole state graph breadth first. A single terminal state
   // must be reachable from every vertex, including every non-optimal branch.
   const expected = {
@@ -98,6 +119,23 @@ test('no shortcuts or dead ends, including after a wrong press and reload at any
     assert.equal(depth.get([...solved][0]), path.length, id)
     for (const key of solved) for (const previous of edges.get(key)) solved.add(previous)
     assert.deepEqual(solved, new Set(edges.keys()), id)
+    // Every alternate move must leave us in the hand-solvable set.
+    // A reload must preserve the exact result, never a reset or bonus.
+    for (const key of edges.keys()) {
+      const record = { ...fresh, [id]: key.split(',').map(Number) }
+      for (let i = 0; i < 3; i++)
+        for (const [tool, brake] of alternatives(id, i)) {
+          const p = createPuzzles(record)
+          const done = p.solved(id),
+            notice = p.act(id, i, tool, brake)
+          assert.equal(notice === reward, !done && p.solved(id), id)
+          const next = p.save()[id].join()
+          if (done) assert.equal(next, key)
+          assert.ok(solved.has(next), [id, key, tool, brake, i, next].join(' / '))
+          assert.deepEqual(reload(p).save(), p.save())
+          assert.equal(reload(p).solved(id), p.solved(id))
+        }
+    }
   }
 })
 

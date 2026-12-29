@@ -114,10 +114,9 @@ export const kin = (it, w, name, reach) => nearest(it, w, reach, (other) => othe
 /** Whether the eyes are shut for a moment. */
 export const blinks = (it, t, every = 3.4) => {
   const u = t + (it.homeX % 97) * 0.13
-  return (
-    u % every < 0.13 ||
-    (speck(Math.floor(u / every), it.homeX | 0) < 0.3 && u % every < 0.4 && u % every > 0.27)
-  )
+  const cycle = Math.floor(u / every)
+  const phase = u - every * cycle
+  return phase < 0.13 || (speck(cycle, it.homeX | 0) < 0.3 && phase < 0.4 && phase > 0.27)
 }
 
 /** One pixel of breath, up and down. */

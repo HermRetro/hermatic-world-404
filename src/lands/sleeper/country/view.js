@@ -1,4 +1,5 @@
 import { brush } from '../../../art/brush.js'
+import { wires } from '../behind/wire.js'
 import { folk } from '../behind/folk.js'
 import { cowHat } from '../parts/cow-hat.js'
 import { farLamp } from '../parts/far-lamp.js'
@@ -55,6 +56,7 @@ export const backdrop = (far) => (ctx, scene) => {
     stills(ctx, land, [Math.max(ox, land.left), to])
   }
   const b = brush(ctx)
+  wires(b, scene)
   farLamp(ctx, land)
   cowHat(ctx, land, ox, ox + W, w.reduced)
   folk(b, scene)
