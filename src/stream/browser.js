@@ -9,8 +9,8 @@ import { patience } from './patience.js'
 
 /** @type {Record<string,()=>Promise<unknown>>} */
 const catalog = {
-  paths: () => import('../trails/branches/index.js'),
-  lake: () => import('../trails/districts/lake.js'),
+  paths: async () => (await import('./country.js')).paths,
+  lake: async () => (await import('./country.js')).lake,
   west: () => import('../trails/districts/west.js'),
   east: () => import('../trails/districts/east.js'),
   north: () => import('../trails/districts/north.js'),
