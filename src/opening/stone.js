@@ -1,21 +1,20 @@
 import { pixels } from '@hermretro/hermatic-engine/core/pixels'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { gapOf, title } from '../scene/title.js'
+import { gapOf } from '../scene/title.js'
 import { chance } from './squares.js'
 
 const R = Math.round
-// The last stone of the zero, in seconds after the sun's ring has closed: it works loose, falls out of the figure,
+// The last stone of the zero, in drawing time: it works loose, falls out of the figure,
 // comes down in the grass, hops once and lies still before she is there.
-const loosens = 2.2,
-  falls = 2.62,
-  lands = 3.12,
-  rests = 3.5
+const loosens = 3.2,
+  falls = 3.62,
+  lands = 4.12,
+  rests = 4.5
 const side = 16
 
 /** The stone that does not stay in the zero, for as long as it is on its way into the grass. */
-export function stone(layout) {
+export function stone(layout, whole) {
   const { x, y, w, h } = gapOf(layout)
-  const whole = title(layout, true)
   // By itself, larger where it comes nearer, on any of its sides.
   function show(ctx, u, v, size, turn) {
     ctx.save()
@@ -42,7 +41,6 @@ export function stone(layout) {
   }
 
   return {
-    hold,
     /** @param {{ x: number, y: number, picture: HTMLCanvasElement }} block where it lies in the grass, and how */
     fall(ctx, b, block) {
       if (b < loosens) return hold(ctx)

@@ -1,221 +1,196 @@
 import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
-import { clamp, ease } from '@hermretro/hermatic-engine/core/math'
-import { chance, cut, legible, pieces, plan, size } from './squares.js'
+import { chance, cut, edge, legible, size } from './squares.js'
+import { burst, glow, spark } from './sun.js'
+import { between } from './time.js'
 
 const R = Math.round
-// When each part of the world begins, in seconds after the sun's ring has closed.
-const begin = {
-  sky: 0.3,
-  far: 0.7,
-  near: 0.92,
-  water: 1.05,
-  land: 1.3,
-  plants: 1.75,
-  things: 2.2,
-  life: 3.1,
-  girl: 3.4,
-}
-const end = 4.2
-// A square is first a line, then a plain colour, then itself.
-const lined = 0.1,
-  plain = 0.24
 
-// Past the goal by a tenth and back again.
-function spring(u) {
-  if (u >= 1) return 1
-  const v = u - 1
-  return Math.max(0, 1 + 2.7 * v * v * v + 1.7 * v * v)
+function combine(...layers) {
+  const sheet = canvas(layers[0].width, layers[0].height)
+  const ctx = sheet.getContext('2d')
+  for (const layer of layers) ctx.drawImage(layer, 0, 0)
+  return sheet
 }
 
-/** Everything above the line of the ground on one sheet, everything below it on another. */
-function split(sheet, floor) {
-  const { width, height } = sheet
-  const [above, below] = [0, 1].map(() => {
-    const copy = canvas(width, height)
-    const ctx = copy.getContext('2d')
-    ctx.drawImage(sheet, 0, 0)
-    return ctx
-  })
-  for (let x = 0; x < width; x++) {
-    const y = R(floor(x))
-    above.clearRect(x, y, 1, height - y)
-    below.clearRect(x, 0, 1, y)
+// Trace both the outer edge and strong changes inside it (planks, windows, etc.).
+// Keep a separate sheet of lines to catch the light as each square comes up.
+function trace(shore) {
+  const { width, height } = shore
+  const ink = canvas(width, height)
+  const ctx = ink.getContext('2d')
+  const data = shore.getContext('2d').getImageData(0, 0, width, height).data
+  const row = width * 4
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const i = y * row + x * 4
+      if (data[i + 3] < 128) continue
+      const rim =
+        data[i - 1] < 96 || data[i + 7] < 96 || data[i - row + 3] < 96 || data[i + row + 3] < 96
+      if (!rim && Math.abs(data[i] - data[i - 4]) + Math.abs(data[i] - data[i - row]) <= 91) continue
+      ctx.fillStyle = rim ? '#79b7ff' : '#4164b2'
+      ctx.fillRect(x, y, 1, 1)
+    }
   }
-  return { above: above.canvas, below: below.canvas }
+  const sketch = combine(shore)
+  const shade = sketch.getContext('2d')
+  shade.globalCompositeOperation = 'source-in'
+  shade.fillStyle = '#132049'
+  shade.fillRect(0, 0, width, height)
+  shade.globalCompositeOperation = 'source-over'
+  shade.drawImage(ink, 0, 0)
+  return { ink, sketch }
 }
 
-function tinted(sheet, color) {
-  const copy = canvas(sheet.width, sheet.height)
-  const ctx = copy.getContext('2d')
-  ctx.drawImage(sheet, 0, 0)
-  ctx.globalCompositeOperation = 'source-in'
-  ctx.fillStyle = color
-  ctx.fillRect(0, 0, copy.width, copy.height)
-  return copy
+function frame(ctx, x, y, color) {
+  ctx.strokeStyle = color
+  ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1)
 }
 
-/**
- * Makes the first picture of the game out of its layers. Nothing moves for whoever does not like that,
- * nor where a browser will not tell what is on a sheet.
- * @param {Record<string, HTMLCanvasElement>} sheets
- */
-export function build(sheets, options) {
-  const way = options.calm || !legible(sheets.sky) ? appear : assemble
-  return { floor: options.floor, from: options.girl.x, ...way(sheets, options) }
+// First the corners meet, then a swatch of colour, then the actual sky behind it.
+function light(ctx, sky, { x, y, color, glint }, age) {
+  if (age >= 1) {
+    ctx.drawImage(sky, x, y, size, size, x, y, size, size)
+    return
+  }
+  if (age <= 0) {
+    ctx.globalAlpha = 1 + age / 0.39
+    frame(ctx, x, y, '#8aacff')
+    ctx.globalAlpha = 1
+    return
+  }
+  const dot = pixels(ctx)
+  if (age < 0.22) {
+    const length = R((size * age) / 0.22)
+    dot(edge, x, y, length)
+    dot(edge, x, y, 1, length)
+    dot(edge, x + size - 1, y + size - length, 1, length)
+    dot(edge, x + size - length, y + size - 1, length)
+  } else if (age < 0.58) {
+    dot(color, x, y, size, size)
+    frame(ctx, x, y, '#ffc3768c')
+    dot('#fff7ca', x, y, size)
+  } else {
+    ctx.drawImage(sky, x, y, size, size, x, y, size, size)
+    ctx.globalAlpha = 1 - age
+    dot('#ffe19c6e', x, y, size, size)
+    frame(ctx, x, y, '#ffe2a0')
+    ctx.globalAlpha = 1
+  }
+  if (glint && age > 0.17 && age < 0.4) spark(ctx, x, y, 2)
 }
 
-/** Every layer comes out of the paper where it belongs. */
-function appear(sheets, { draft, girl, block }) {
-  function fade(ctx, sheet, b, from) {
-    ctx.globalAlpha = clamp((b - from) / 0.45, 0, 1)
+// The avatar has its own canvas, already facing the right way over her landing.
+function arrive(ctx, picture, t) {
+  const age = t - 4.63
+  if (age <= 0) return
+  ctx.clearRect(0, 0, picture.width, picture.height)
+  if (age >= 0.6) return ctx.drawImage(picture, 0, 0)
+  const dot = pixels(ctx)
+  for (let y = 0; y < picture.height; y += 8) {
+    const at = (picture.height - y) * 0.003
+    if (age <= at) continue
+    const left = 1 - between(age, at, at + 0.28)
+    const x = R((chance(30 + y) > 0.5 ? 1 : -1) * 32 * left)
+    ctx.drawImage(picture, 0, y, picture.width, 8, x, y - R(16 * left), picture.width, 8)
+    if (left > 0.05) dot('#ffeab3a8', picture.width / 2 + x - 18, y, 36, 2)
+  }
+  glow(ctx, picture.width / 2, 94 - age * 128, 38, '#badfff', 0.33 * (1 - between(age, 0.4, 0.6)))
+}
+
+/** Build from the actual first frame, including the player's saved position and lighting. */
+export function build(sheets, { layout, draft, girl, floor, block, calm }) {
+  const { W, H } = layout
+  const sky = combine(sheets.sky, sheets.far, sheets.near, sheets.water)
+  const shore = combine(sheets.ground, sheets.things)
+  if (calm || !legible(sky)) return appear(sheets, sky, shore, draft, girl, block)
+
+  const { sun } = draft
+  const { ink, sketch } = trace(shore)
+  // Reach the farthest corner in the same time, even on a panoramic display.
+  const radius = Math.hypot(Math.max(sun.x, W - sun.x), Math.max(sun.y, H - sun.y))
+  const speed = 246 * (radius / 470)
+  const along = 0.00216 * Math.min(1, 320 / Math.max(girl.x, W - girl.x))
+  const cells = cut(combine(sky, shore)).map((cell, i) => {
+    const x = cell.x + size / 2
+    const y = cell.y + size / 2
+    const noise = chance(i + 789)
+    return {
+      ...cell,
+      distance: Math.hypot(x - sun.x, y - sun.y) - noise * 26,
+      glint: noise < 0.13,
+      at: 3.09 + Math.abs(x - girl.x) * along + Math.abs(y - floor(x)) * 0.0029 + noise * 0.095,
+    }
+  })
+
+  function skyward(ctx, t, progress, waiting) {
+    const reach = (t - 1.66) * speed
+    if (reach >= radius + 79) return ctx.drawImage(sky, 0, 0)
+    draft.paper(ctx, t, progress, waiting, floor)
+    for (const cell of cells) {
+      const age = (reach - cell.distance) / 79
+      if (age > -0.39) light(ctx, sky, cell, age)
+    }
+    burst(ctx, sun, t, reach)
+  }
+
+  function shoreline(ctx, t) {
+    if (t < 2.35) return
+    if (t >= 4.75) return ctx.drawImage(shore, 0, 0)
+    const top = R((H / 2) * (1 - between(t, 2.36, 3.52)))
+    ctx.globalAlpha = between(t, 2.35, 2.8) * (1 - between(t, 3.73, 4.54))
+    ctx.drawImage(sketch, 0, top, W, H - top, 0, top, W, H - top)
+    ctx.globalAlpha = 1
+    for (const { x, y, at } of cells) {
+      const age = t - at
+      if (age <= 0) continue
+      if (age < 0.18) {
+        ctx.globalAlpha = 0.45
+        ctx.drawImage(ink, x, y, size, size, x, y, size, size)
+        ctx.globalAlpha = 1
+      }
+      const h = R(size * between(age, 0.079, 0.34))
+      if (h) ctx.drawImage(shore, x, y, size, size, x, y + size - h, size, h)
+    }
+  }
+
+  return {
+    floor,
+    still: false,
+    light: 4.32,
+    paint(ctx, avatar, t, progress, waiting) {
+      skyward(ctx, t, progress, waiting)
+      if (t < 1.53) draft.title(ctx, t)
+      else ctx.drawImage(sheets.title, 0, 0)
+      shoreline(ctx, t)
+      if (block && t >= 1.53) draft.stone.fall(ctx, t, block)
+      ctx.globalAlpha = between(t, 4.32, 4.77)
+      ctx.drawImage(sheets.life, 0, 0)
+      ctx.globalAlpha = 1
+      arrive(avatar, girl.picture, t)
+    },
+  }
+}
+
+// No travelling light or moving pieces with reduced motion or unreadable canvases.
+function appear(sheets, sky, shore, draft, girl, block) {
+  function fade(ctx, sheet, t, from) {
+    ctx.globalAlpha = between(t, from, from + 0.45)
     ctx.drawImage(sheet, 0, 0)
     ctx.globalAlpha = 1
   }
   return {
-    end: 1.9,
+    floor: undefined,
+    still: true,
     light: 1.2,
-    paint(ctx, b, t) {
-      draft.paper(ctx, t)
-      draft.land(ctx, () => b < 0.8)
-      if (b < 0.4) draft.ring(ctx, t)
-      fade(ctx, sheets.sky, b, 0)
-      fade(ctx, sheets.far, b, 0.2)
-      fade(ctx, sheets.near, b, 0.2)
-      fade(ctx, sheets.water, b, 0.3)
+    paint(ctx, avatar, t) {
+      if (t < 0.45) draft.paper(ctx, 0, 1, 0, null)
+      fade(ctx, sky, t, 0)
       ctx.drawImage(sheets.title, 0, 0)
-      fade(ctx, sheets.ground, b, 0.55)
-      fade(ctx, sheets.things, b, 0.9)
-      if (block && b > 1.1) draft.stone.lie(ctx, block)
-      fade(ctx, sheets.life, b, 1.1)
-    },
-    girl(ctx, b) {
-      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      fade(ctx, girl.picture, b, 1.3)
-    },
-  }
-}
-
-/** Light, sky, hills, water, land, everything that stands on it, and at last her. */
-function assemble(sheets, { layout, draft, girl, floor, block }) {
-  const { W, H, y0 } = layout
-  const { sun } = draft
-  const near = (cell) => Math.hypot(cell.x + 8 - sun.x, cell.y + 8 - sun.y) / size
-  const sky = cut(sheets.sky).map((cell, n) => ({
-    ...cell,
-    at: begin.sky + near(cell) * 0.027 + chance(n) * 0.1,
-  }))
-  const water = cut(sheets.water).map((cell, n) => ({
-    ...cell,
-    at: begin.water + ((cell.y - y0) / size) * 0.05 + Math.abs(cell.x - sun.x) / 900 + chance(n) * 0.08,
-  }))
-  // The land spreads from where she will stand, first along its surface, then down.
-  const { above, below } = split(sheets.ground, floor)
-  const land = cut(below).map((cell, n) => {
-    const top = Math.floor((H - floor(cell.x + 8)) / size) - 1
-    const along = Math.abs(cell.x + 8 - girl.x) / size
-    const off = Math.abs(top - cell.r) * 0.06
-    return { ...cell, at: begin.land + along * 0.042 + off + chance(n) * 0.07 }
-  })
-  const built = new Map(land.map((cell) => [cell.c + ' ' + cell.r, cell.at + lined]))
-  const standing = (sheet, from, spread, strip) => ({
-    sheet,
-    shade: tinted(sheet, plan.idea),
-    list: pieces(sheet, strip)
-      .map((one, n) => ({
-        ...one,
-        at: from + (Math.abs(one.x + one.w / 2 - girl.x) / W) * spread + chance(n + 7) * 0.06,
-      }))
-      .sort((a, b) => a.at - b.at),
-  })
-  const plants = standing(above, begin.plants, 1.5, 8)
-  const things = standing(sheets.things, begin.things, 1.3)
-  const life = standing(sheets.life, begin.life, 0.5)
-  const parts = cut(girl.picture).map((part, n) => ({
-    ...part,
-    at: begin.girl + part.r * 0.055 + chance(n + 31) * 0.06,
-    side: chance(n) < 0.5 ? -1 : 1,
-  }))
-
-  function lay(ctx, sheet, cells, b, drop = 0) {
-    for (const { x, y, color, share, at } of cells) {
-      const age = b - at
-      if (age < 0) continue
-      if (age < lined) {
-        ctx.strokeStyle = plan.edge
-        ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1)
-      } else if (age < plain && share > 0.6) {
-        ctx.fillStyle = color
-        ctx.fillRect(x, y, size, size)
-        ctx.fillStyle = '#ffffff1c'
-        ctx.fillRect(x, y, size, 1)
-        ctx.fillRect(x, y, 1, size)
-      } else ctx.drawImage(sheet, x, y, size, size, x, y - (age < plain + 0.05 ? drop : 0), size, size)
-    }
-  }
-  // Hills come up out of the horizon, those behind the sun first.
-  function rise(ctx, sheet, age) {
-    if (age < 0) return
-    const wide = 8
-    const foot = y0 + 2
-    for (let x = 0; x < W; x += wide) {
-      const u = ease(clamp((age - (Math.abs(x - sun.x) / W) * 0.45) / 0.45, 0, 1))
-      if (!u) continue
-      const down = R((1 - u) * 70)
-      ctx.drawImage(sheet, x, 0, wide, foot - down, x, down, wide, foot - down)
-    }
-  }
-  function grow(ctx, { sheet, shade, list }, b) {
-    for (const { x, y, w, h, at } of list) {
-      for (const [picture, late] of [
-        [shade, 0],
-        [sheet, 0.12],
-      ]) {
-        const u = (b - at - late) / 0.3
-        if (u <= 0 || (picture === shade && u > 1.4)) continue
-        const tall = Math.max(1, R(h * spring(u)))
-        ctx.drawImage(picture, x, y, w, h, x, y + h - tall, w, tall)
-      }
-    }
-  }
-  function disc(ctx, b) {
-    const dot = pixels(ctx)
-    const { x, y, r } = sun
-    const reach = R(r * ease(clamp(b / 0.32, 0, 1)))
-    for (let i = -reach; i <= reach; i++) {
-      const w = R(Math.sqrt(reach * reach - i * i))
-      dot(i > r * 0.52 ? '#ffb678' : '#ffdb91', x - w, y + i, 2 * w + 1)
-    }
-  }
-
-  return {
-    end,
-    /** From here on lamps may shine. */
-    light: begin.life,
-    paint(ctx, b, t) {
-      draft.paper(ctx, t)
-      if (b < begin.sky + 0.2) draft.ring(ctx, t)
-      disc(ctx, b)
-      lay(ctx, sheets.sky, sky, b)
-      rise(ctx, sheets.far, b - begin.far)
-      rise(ctx, sheets.near, b - begin.near)
-      lay(ctx, sheets.water, water, b)
-      draft.sketches(ctx)
-      draft.land(ctx, (c, r) => !(b > (built.get(c + ' ' + r) ?? begin.land + 1)))
-      ctx.drawImage(sheets.title, 0, 0)
-      lay(ctx, below, land, b, 1)
-      grow(ctx, plants, b)
-      grow(ctx, things, b)
-      if (block) draft.stone.fall(ctx, b, block)
-      grow(ctx, life, b)
-    },
-    /** She comes last, from her boots up. */
-    girl(ctx, b) {
-      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      for (const { x, y, at, side } of parts) {
-        if (b <= at) continue
-        const off = R((1 - ease(clamp((b - at) / 0.22, 0, 1))) * 26) * side
-        ctx.drawImage(girl.picture, x, y, size, size, x + off, y - Math.abs(off) / 2, size, size)
-      }
+      fade(ctx, shore, t, 0.55)
+      if (block && t > 1.1) draft.stone.lie(ctx, block)
+      fade(ctx, sheets.life, t, 1.1)
+      avatar.clearRect(0, 0, girl.picture.width, girl.picture.height)
+      fade(avatar, girl.picture, t, 1.3)
     },
   }
 }

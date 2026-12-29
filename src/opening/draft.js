@@ -1,201 +1,113 @@
-import { pixels } from '@hermretro/hermatic-engine/core/pixels'
-import { stones, title } from '../scene/title.js'
+import { canvas, pixels } from '@hermretro/hermatic-engine/core/pixels'
+import { lerp } from '@hermretro/hermatic-engine/core/math'
+import { gapOf, stones, title } from '../scene/title.js'
 import { bodyAt, sunsetHour } from '../nature/sun.js'
-import { chance, plan, size } from './squares.js'
+import { chance, edge, paper, size } from './squares.js'
 import { stone } from './stone.js'
+import { dial } from './sun.js'
+import { between } from './time.js'
 
 const R = Math.round
-const turn = 1.15
 
-// What can be seen before the game itself is there: squared paper, the stones of the 404 falling into
-// place, the ring of a sun that closes as far as the game has arrived, and one idea for the land after
-// the other.
-export function draft(layout, calm) {
-  const { W, H, phone } = layout
-  const sun = bodyAt(sunsetHour, layout)
-  const picture = title(layout)
-  const blocks = stones(layout).map((one, n) => ({
-    ...one,
-    at: calm ? 0 : one.k * 0.13 + (8 - one.j) * 0.06 + chance(n) * 0.1,
-  }))
-  // One comes later than all the others, and will not stay.
-  const last = stone(layout)
-  const late = Math.max(...blocks.map(({ at }) => at)) + 0.5
-  const landed = late + 0.36
-  const cols = Math.ceil(W / size)
-  const middle = Math.floor(cols / 2)
-  // How many squares high the land stands in every column, and how high it wants to.
-  const heights = new Array(cols).fill(calm ? 5 : 0)
-  const wait = new Array(cols).fill(0)
-  let aim = heights.slice()
-  // Whatever an idea wants to put on the land: a column each, and how far it has grown.
-  let sketches = []
-  let round = 0,
-    next = 0.15,
-    drawn = 0,
-    settled = false
-
-  function idea(n) {
-    const base = phone ? 6 : 4.6
-    return heights.map((_, c) => {
-      const wave = 2.1 * Math.sin(c * 0.29 + n * 2.3) + 1.7 * Math.sin(c * 0.12 + n * 4.1)
-      return Math.max(2, Math.min(phone ? 11 : 8, R(base + wave + (chance(c + n * 131) - 0.5) * 1.8)))
-    })
-  }
-  function dreams(n) {
-    const list = []
-    for (let c = 1; c < cols - 1; c++) {
-      if (chance(c * 7 + n * 57) < 0.76 || list.at(-1)?.c === c - 1) continue
-      const kind = chance(c * 13 + n * 31)
-      list.push({ c, grown: 0, tall: R(26 + kind * 40), house: kind > 0.7 })
+function graph(W, H) {
+  const sheet = canvas(W, H)
+  const dot = pixels(sheet.getContext('2d'))
+  dot(paper, 0, 0, W, H)
+  for (let x = 0; x < W; x += size) dot(x % 64 ? '#34478910' : '#4765be17', x, 0, 1, H)
+  for (let y = H; y >= 0; y -= size) {
+    dot((H - y) % 64 ? '#34478910' : '#4765be17', 0, y, W)
+    for (let x = 0; x < W; x += size) {
+      if (x % 64 === 0 && (H - y) % 64 === 0) {
+        dot('#2d427e', x - 1, y, 3)
+        dot('#2d427e', x, y - 1, 1, 3)
+      }
+      dot('#455d9c', x, y)
     }
-    return list
   }
-  // Every change runs outwards from one column like a ring in water.
-  function ripple(to, from) {
-    aim = to
-    for (let c = 0; c < cols; c++) wait[c] = Math.abs(c - from) * 0.024
-  }
+  return sheet
+}
 
+function pine(dot, x, y, height) {
+  dot('#557acb', x, y - height * 0.18, 1, height * 0.18)
+  for (let j = 0; j < 3; j++) {
+    const foot = y - height * (0.15 + 0.226 * j)
+    const w = height * (0.227 - 0.058 * j)
+    dot('#496bc1', x - w, foot, 2 * w + 1)
+    for (let i = 1; i <= height * 0.4; i++) {
+      const dx = w * (1 - i / (height * 0.4))
+      dot('#496bc1', x - dx, foot - i)
+      dot('#496bc1', x + dx, foot - i)
+    }
+  }
+}
+
+// The first hills grow from the middle outwards. If the download takes longer,
+// let the pencil keep moving until we know the real line of the shore.
+function hills(ctx, t, waiting, floor, calm) {
+  const { width, height } = ctx.canvas
+  const dot = pixels(ctx)
+  let before = height
+  for (let x = 0; x < width; x += size) {
+    const i = x / size
+    const mid = x + size / 2
+    const noise = chance(i + 61)
+    const age = t - Math.abs(mid - width / 2) / Math.max(480, width / 1.2)
+    const rise = 5 + 2 * Math.sin(i * 0.43 + waiting) + Math.cos(i * 0.19 - waiting)
+    const sketch = R(rise + 1.25 * noise)
+    const real = floor ? R((height - floor(mid)) / size) : sketch
+    const count = R(lerp(sketch, real, between(t, 1.17 + noise * 0.23, 1.97 + noise * 0.14)))
+    const rows = calm ? 5 : R(count * between(age, 0, 0.33 + noise * 0.13))
+    const y = height - rows * size
+    if (rows > 0) {
+      dot('#14214e', x, y, size, height - y)
+      dot('#2b4484', x, y, 1, height - y)
+      for (let j = y; j < height; j += size) dot('#253d79', x, j, size)
+      dot(!calm && age < 0.44 ? '#95ddff' : edge, x, y, size + 1)
+      dot(edge, x, Math.min(y, before), 1, Math.abs(y - before) + 1)
+      if (!calm && [2, 4, 7, 11, 12, 24, 29, 31, 34].includes(i % 36)) {
+        const h = (23 + noise * 42) * between(age, 0.39, 0.72) * (1 - between(t, 1.79, 2.4))
+        if (h > 4) pine(dot, mid, y, h)
+      }
+    }
+    before = y
+  }
+}
+
+// Everything on this sheet can be drawn before the game arrives.
+export function draft(layout, calm) {
+  const { W, H } = layout
+  const grid = graph(W, H)
+  const sun = bodyAt(sunsetHour, layout)
+  const picture = title(layout, true)
+  const blocks = stones(layout).map((one, i) => ({
+    ...one,
+    at: one.k * 0.14 + (8 - one.j) * 0.068 + chance(i) * 0.11,
+  }))
+  const pieces = [...blocks, { ...gapOf(layout), at: 1.04 }]
   return {
     sun,
-    landed,
-    stone: last,
-    get settled() {
-      return settled
-    },
-    /** The land as it will be. From now on there are no other ideas. */
-    settle(floor, from) {
-      settled = true
-      ripple(
-        heights.map((_, c) => Math.max(1, R((H - floor(c * size + size / 2)) / size))),
-        Math.floor(from / size),
-      )
-    },
-    step(t, dt, share) {
-      drawn += (share - drawn) * (1 - Math.exp(-dt * 5))
-      if (share === 1 && drawn > 0.985) drawn = 1
-      if (calm) {
-        if (settled) for (let c = 0; c < cols; c++) heights[c] = aim[c]
-        return
-      }
-      if (!settled && t > next) {
-        ripple(idea(round), R(middle + (chance(round) - 0.5) * cols * 0.7))
-        sketches = [
-          ...sketches.filter((one) => one.grown > 0).map((one) => ({ ...one, gone: true })),
-          ...dreams(round),
-        ]
-        round++
-        next = t + turn
-      }
-      for (const one of sketches) {
-        const ready = !one.gone && !settled && heights[one.c] === aim[one.c] && wait[one.c] <= 0
-        one.grown = Math.max(0, Math.min(1, one.grown + (ready ? dt : -dt) * 5))
-      }
-      for (let c = 0; c < cols; c++) {
-        wait[c] -= dt
-        while (wait[c] <= 0 && heights[c] !== aim[c]) {
-          heights[c] += Math.sign(aim[c] - heights[c])
-          wait[c] += 0.045
-        }
-      }
-    },
-    get closed() {
-      return drawn === 1
-    },
-    /** Squared paper. */
-    paper(ctx, t) {
-      const dot = pixels(ctx)
-      for (let y = H - size; y > 0; y -= size)
-        for (let x = size; x < W; x += size) {
-          const far = Math.hypot(x - W / 2, y - H / 2) / 520
-          if (calm || t > far) dot(plan.dot, x, y)
-        }
-    },
-    /** The squares of the land that nobody has built yet. */
-    land(ctx, open) {
-      const dot = pixels(ctx)
-      for (let c = 0; c < cols; c++) {
-        const x = c * size
-        for (let r = 0; r < heights[c]; r++) {
-          if (!open(c, r)) continue
-          const y = H - (r + 1) * size
-          dot(plan.land, x, y, size, size)
-          dot(plan.line, x, y, size)
-          dot(plan.line, x, y, 1, size)
-        }
-        const top = heights[c]
-        if (!top || !open(c, top - 1)) continue
-        dot(plan.edge, x, H - top * size, size + 1)
-        const before = c ? heights[c - 1] : top
-        const low = Math.min(before, top),
-          high = Math.max(before, top)
-        dot(plan.edge, x, H - high * size, 1, (high - low) * size)
-      }
-    },
-    /** What might stand on it, in thin lines. */
-    sketches(ctx) {
-      ctx.strokeStyle = plan.idea
-      ctx.lineWidth = 1
-      for (const { c, grown, tall, house } of sketches) {
-        const h = R(tall * grown)
-        if (h < 6) continue
-        const x = c * size + size / 2 + 0.5
-        const foot = H - heights[c] * size + 0.5
-        ctx.beginPath()
-        if (house) {
-          const wall = Math.min(h, 16)
-          ctx.rect(x - 11, foot - wall, 22, wall)
-          ctx.moveTo(x - 14, foot - wall)
-          ctx.lineTo(x, foot - wall - h * 0.3)
-          ctx.lineTo(x + 14, foot - wall)
-        } else {
-          ctx.moveTo(x, foot)
-          ctx.lineTo(x, foot - h * 0.16)
-          for (let j = 0; j < 3; j++) {
-            const y = foot - h * (0.16 + j * 0.25)
-            const w = h * (0.24 - j * 0.055)
-            ctx.moveTo(x - w, y)
-            ctx.lineTo(x, y - h * 0.34)
-            ctx.lineTo(x + w, y)
-            ctx.closePath()
-          }
-        }
-        ctx.stroke()
-      }
-    },
-    /** The ring closes with what has arrived. */
-    ring(ctx, t) {
-      const dot = pixels(ctx)
-      const { x, y, r } = sun
-      const steps = R(r * 6.4)
-      for (let i = 0; i < steps; i++) {
-        const u = i / steps
-        const a = u * 2 * Math.PI - Math.PI / 2
-        const on = u <= drawn
-        if (!on && i % 6 > 1) continue
-        dot(on ? '#ffdb91' : plan.line, x + Math.cos(a) * r, y + Math.sin(a) * r)
-      }
-      if (drawn >= 1 || calm) return
-      const a = drawn * 2 * Math.PI - Math.PI / 2
-      const glint = Math.sin(t * 5) > 0 ? 3 : 2
-      dot('#fff6d0', x + Math.cos(a) * r - 1, y + Math.sin(a) * r - 1, glint, glint)
+    stone: stone(layout, picture),
+    paper(ctx, t, progress, waiting, floor) {
+      ctx.drawImage(grid, 0, 0)
+      dial(ctx, sun, t, progress, calm)
+      hills(ctx, t, waiting, floor, calm)
     },
     title(ctx, t) {
-      if (calm || t >= landed) {
-        ctx.drawImage(picture, 0, 0)
-        if (!calm) last.hold(ctx)
-        return
-      }
-      for (const { x, y, w, h, at } of blocks) {
-        const u = (t - at) / 0.3
+      if (calm || t >= 1.53) return ctx.drawImage(picture, 0, 0)
+      const dot = pixels(ctx)
+      for (const [i, { x, y, w, h, at }] of pieces.entries()) {
+        const u = (t - at) / 0.38
         if (u < 0) continue
-        // It falls, lands and gives a little.
-        const lift = u < 1 ? (1 - u * u) * (y + h) : u < 1.2 ? -1 : 0
-        ctx.drawImage(picture, x, y, w, h, x, R(y - lift), w, h)
+        const lift =
+          u < 1 ? (1 - u * u) * (y + h + 3) : 2 * Math.sin(Math.PI * Math.min(1, (u - 1) / 0.28))
+        const top = R(y - lift)
+        if (u > 0.35 && u < 1 && i % 3 === 0) dot('#ffb04d42', x + 3, top - 9, 2, 10)
+        if (u > 1 && u < 1.24 && i % 4 === 0) {
+          dot('#fff0c9', x + 1, y + h - 1, 5)
+          dot('#fff0c9', x + 3, y + h - 3, 1, 5)
+        }
+        ctx.drawImage(picture, x, y, w, h, x, top, w, h)
       }
-      const u = (t - late) / 0.3
-      if (u >= 0) last.hold(ctx, 0, u < 1 ? (u * u - 1) * 150 : u < 1.2 ? 1 : 0)
     },
   }
 }

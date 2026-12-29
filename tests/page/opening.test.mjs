@@ -72,6 +72,42 @@ test('While the game is on its way the page says what it is, leads home and draw
   assert.deepEqual(errors, [])
 })
 
+test('Sunburst lights the sky from the sun out and gives her control at eight seconds', async (t) => {
+  const { page, errors, run, making } = await open(t, { width: 1152, height: 640 })
+  await page.goto(address, { waitUntil: 'networkidle' })
+  const colors = () =>
+    page.locator('#game').evaluate((el) => {
+      const ctx = el.getContext('2d')
+      const pixel = (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data)
+      return { sun: pixel(434, 165), far: pixel(30, 74) }
+    })
+  const arrived = () =>
+    page.locator('#avatar').evaluate((el) =>
+      el
+        .getContext('2d')
+        .getImageData(0, 0, el.width, el.height)
+        .data.some((value) => value > 0),
+    )
+
+  // The first animation frame sets the clock to zero.
+  await run(34)
+  const paper = await colors()
+  assert.ok(paper.sun[0] < 80)
+  await run(16)
+  const burst = await colors()
+  assert.ok(burst.sun[0] > 180)
+  assert.deepEqual(burst.far, paper.far)
+  await run(70)
+  assert.notDeepEqual((await colors()).far, paper.far)
+  assert.ok(!(await arrived()))
+  await run(40)
+  assert.ok(await arrived())
+  assert.ok(await making())
+  await run(1)
+  assert.ok(!(await making()))
+  assert.deepEqual(errors, [])
+})
+
 test('Nothing answers before the world is finished, and then she walks', async (t) => {
   const { page, errors, run, making, release } = await open(t, { held: true })
   await page.goto(address)
