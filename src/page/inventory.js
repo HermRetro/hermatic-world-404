@@ -33,7 +33,8 @@ export function inventory(toggle) {
   }
   // A press inside the bag belongs to the bag, even when that press also shuts it.
   panel.onkeydown = (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey) return
+    // Focus can linger on a slot until the next frame after closing the dialog.
+    if (!panel.open || e.ctrlKey || e.altKey || e.metaKey) return
     e.stopPropagation()
     const way = arrows[e.code]
     if (way) {

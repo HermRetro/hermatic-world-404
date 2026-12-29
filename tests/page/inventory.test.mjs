@@ -35,6 +35,10 @@ test('An inventory pauses the world, keeps its selection and never consumes the 
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('Escape')
   assert.equal(await hand(page).getAttribute('aria-label'), 'Handheld')
+  // Chromium can still deliver the next key to the old slot before it moves focus.
+  await page.locator('#pockets button:enabled').first().dispatchEvent('keydown', { code: 'KeyM' })
+  assert.ok(await page.locator('#journal').isVisible())
+  await page.keyboard.press('Escape')
   await page.keyboard.press('m')
   await page.keyboard.press('i')
   assert.ok(await page.locator('#journal').isVisible())
