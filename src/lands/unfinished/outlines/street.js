@@ -15,6 +15,8 @@ export const street = [
   drawn({
     id: 'manhole',
     ring: [162, 35],
+    mouth: [18, -4],
+    reach: 18,
     parts: [
       {
         area: [

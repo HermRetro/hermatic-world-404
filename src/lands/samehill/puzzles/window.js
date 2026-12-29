@@ -63,6 +63,7 @@ const pane = {
   kind: {
     layer: -1,
     reach: 10,
+    touchedBy: { lens: true },
     start: (it) => Object.assign(it, { open: 0, looks: false, since: 0 }),
     prompt: (it, w) => (w.on(it.land, 'window') && !it.looks ? 'Look' : null),
     use(it, w) {

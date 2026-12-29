@@ -51,6 +51,9 @@ const kind = {
   layer: 1,
   reach: 42,
   first: () => 20,
+  touchedBy: {bobbin: true},
+  toolPoint: (it)=>({x:it.x+11, y:it.y-13}),
+  acceptsTool: (it,w)=>w.hero.x>it.x,
   start(it, w) {
     it.open = w.kept(it)
     it.since = it.open ? 99 : null

@@ -1,15 +1,13 @@
 import { emit } from '../../../lighting/lights.js'
-import { still } from '../../kit/paint/decor.js'
 import { span } from '../../kit/parts/movers/machinery.js'
 import { ring } from '../../kit/ring.js'
-import { figure, grain } from '../look/digits.js'
+import { drawn, side } from '../look/slabs.js'
 import { dot, drawDot } from './dot.js'
 
 // Big numbers she can walk on. Slabs that touch are one number, every landing on it takes one away, and a
 // nought is an empty frame that holds nobody.
 const ink = '#0e1530'
 const R = Math.round
-const side = 48
 // So long a flap takes to fold down, and so much later than its right neighbour each one begins.
 const folding = 0.16
 const carrying = 0.05
@@ -31,91 +29,6 @@ export function less(digits, split, n) {
 const more = (digits) => String(Number(digits) + 1).padStart(digits.length, '0')
 const nought = (digits) => /^0+$/.test(digits)
 
-const tones = {
-  dark: {
-    face: '#242644',
-    low: '#1d1f3c',
-    light: '#3a3656',
-    rim: '#fff3d6',
-    digit: '#fff3d6',
-    shade: '#a9a2c0',
-  },
-  // What stands before a dot has been settled.
-  pale: {
-    face: '#605878',
-    low: '#565070',
-    light: '#7d7497',
-    rim: '#fff3d6',
-    digit: '#a9a2c0',
-    shade: '#7d7497',
-  },
-}
-
-function slab(digit, { face, low, light, rim, digit: tone, shade }) {
-  return still(side, side, ({ d }) => {
-    d(ink, 0, 0, side, side)
-    d(face, 1, 1, side - 2, 23)
-    d(low, 1, 25, side - 2, side - 26)
-    d(rim, 1, 0, side - 2, 2)
-    d(light, 1, 2, side - 2, 1)
-    d(light, 1, 25, side - 2, 1)
-    d(light, 1, 3, 1, 21)
-    const [x, y] = [R((side - 7 * grain) / 2), R((side - 10 * grain) / 2) + 1]
-    for (const [off, color] of [
-      [1, ink],
-      [0, tone],
-    ])
-      figure(digit).forEach((row, v) =>
-        [...row].forEach((on, u) => {
-          if (on === '#')
-            d(v > 7 && !off ? shade : color, x + u * grain + off, y + v * grain + off, grain, grain)
-        }),
-      )
-    d(ink, 0, 23, side, 2)
-    pins({ d })
-  })
-}
-
-// The axle a flap turns on comes out at both sides.
-function pins({ d }) {
-  for (const x of [1, side - 5]) {
-    d(ink, x - 1, 20, 6, 8)
-    d('#c9a08a', x, 21, 4, 6)
-    d('#ffcc87', x, 21, 4, 1)
-  }
-}
-
-// The flaps of a nought hang folded at the sides, and between them there is only its outline on a wire.
-const empty = still(side, side, (b) => {
-  const { d } = b
-  for (const x of [0, side - 5]) {
-    d(ink, x, 0, 5, side)
-    d('#3a3656', x + 1, 1, 3, side - 2)
-    d('#a9a2c0', x + 1, 1, 1, side - 2)
-  }
-  const squares = figure(0)
-  const [x, y] = [R((side - 7 * grain) / 2), R((side - 10 * grain) / 2) + 1]
-  const on = (u, v) => squares[v]?.[u] === '#'
-  for (let v = 0; v < 10; v++)
-    for (let u = 0; u < 7; u++) {
-      if (!on(u, v)) continue
-      const [left, top] = [x + u * grain, y + v * grain]
-      if (!on(u, v - 1)) d('#a9a2c0', left, top, grain, 1)
-      if (!on(u, v + 1)) d('#a9a2c0', left, top + grain - 1, grain, 1)
-      if (!on(u - 1, v)) d('#a9a2c0', left, top, 1, grain)
-      if (!on(u + 1, v)) d('#a9a2c0', left + grain - 1, top, 1, grain)
-    }
-  d('#3a3656', 5, 23, x - 5, 1)
-  d('#3a3656', x + 7 * grain, 23, side - 5 - x - 7 * grain, 1)
-  pins(b)
-})
-const drawn = Object.fromEntries(
-  Object.entries(tones).map(([name, own]) => [
-    name,
-    [empty, ...Array.from({ length: 9 }, (_, n) => slab(n + 1, own))],
-  ]),
-)
-
 const leftOf = (it, n) => R(it.x) - it.w / 2 + n * side
 const slabAt = (it, x) =>
   Math.max(0, Math.min(it.digits.length - 1, Math.floor((x - it.x + it.w / 2) / side)))
@@ -135,6 +48,7 @@ function hit(it, w, x) {
   it.dips[n] = w.time
   it.idle = 0
   if (rest === it.digits) return
+  if (it.keeps && it.dot !== null) it.land.kept.divided = true
   write(it, w, rest)
   it.rule?.(it, w)
   if (it.sets && nought(it.digits)) w.set(it.land, it.sets, true, true)
@@ -222,7 +136,38 @@ function notch(it, w, taken) {
   return null
 }
 
+// Thread can only catch a raised flap. Aim at the nearest solid hinge, never
+// through a blank to a more distant digit on the other side of a wall.
+function hinge(it, w, tool = 'bobbin') {
+  let at = null
+  let nearest = Infinity
+  for (const [n, digit] of it.shown.entries()) {
+    if (digit === '0') continue
+    const x = leftOf(it, n) + side / 2
+    const gap = Math.abs(x - w.hero.x)
+    if (gap >= nearest) continue
+    // A thread can catch the pin at either end of the axle.
+    const edge = tool === 'key' ? 0 : side / 2 - 4
+    const offset = Math.min(edge, Math.max(-edge, w.hero.x - x))
+    at = { x: x + offset, y: it.y - side / 2 }
+    nearest = gap
+  }
+  return at
+}
+
+function tap(it, w) {
+  const at = hinge(it, w)
+  if (!at || it.turns[slabAt(it, at.x)] !== null) return 'locked'
+  hit(it, w, at.x)
+  w.noise('ratchet', at.x, at.y)
+  return 'operate'
+}
+
 const kind = {
+  toolPoint: hinge,
+  touchedBy: { bobbin: tap, key: tap },
+  // The spring needs a fixed mounting. Only the single flap has one.
+  acceptsTool: (it, w, tool) => tool !== 'key' || it.first.length === 1,
   returns: true,
   layer: -1,
   reach: 20,
@@ -333,7 +278,14 @@ function groove(it, b, w, n) {
   b.disk('#a9a2c0', x, foot - 9, 8)
   b.disk('#605878', x, foot - 8, 7)
   b.disk('#0e1530', x, foot - 9, 6)
-  if (it.dot !== n) return
+  if (it.dot !== n) {
+    if (it.dot === null && w.carried?.what === 'dot' && notch(it, w, false) === n) {
+      b.disk('#7ea6e6', x, foot - 9, 5)
+      b.d('#dff7f4', x - 2, foot - 12, 2, 2)
+      b.d('#9cc0f2', x - 1, top, 2, side - 16)
+    }
+    return
+  }
   const u = Math.min(1, (w.time - it.laid) / rolling)
   drawDot(b, x, foot - 1 - R((1 - (w.reduced ? 1 : u * u)) * (side - 14)))
 }

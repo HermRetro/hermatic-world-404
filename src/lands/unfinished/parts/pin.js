@@ -28,6 +28,7 @@ const kind = {
   // The whole length of the square it holds, so nobody looks for it on top.
   reach: 34,
   first: () => 60,
+  touchedBy: { bobbin: true },
   mark: (it) => (it.out ? null : 'left'),
   start(it, w) {
     it.out = w.kept(it)

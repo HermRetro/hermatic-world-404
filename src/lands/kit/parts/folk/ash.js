@@ -1,3 +1,5 @@
+import { beech } from '../../../../art/found.js'
+import { ashHat } from '../../../../art/keepsakes.js'
 import { cream, ink, peach } from '../../../../art/brush.js'
 import { sewn, sleeveOf } from './clothes.js'
 import { dyes, head, pattern, skins } from './figure.js'
@@ -24,20 +26,7 @@ const beard = pattern(
   ].map((row) => row.padEnd(12, '.')),
   bark,
 )
-const felt = pattern(-12, -8, [
-  '....KK..................',
-  '...KGoK....KKKKKKK......',
-  '...KrGoKKKKMMTTTTTK.....',
-  '....KroKMTTTTTTTTttK....',
-  '.....KroKTTTTTTTTttK....',
-  '.....KTroKTTTTTTttttK...',
-  '....KTTTooKtttttttttK...',
-  '....KBBBBoGGGBBBBBBBK...',
-  '..KKTTTTTTTTTTTTTTtttKK.',
-  '.KMMTTTTTTTTTTTTTTTTTTtK',
-  '..KKttttttttttttttttKKK.',
-  '....KKKKKKKKKKKKKKKK....',
-])
+const felt = pattern(-12, -8, ashHat)
 const face = head({
   skin: skins.tan,
   hair: bark,
@@ -78,6 +67,7 @@ export const ash = folk({
         b.d(dyes.o, x + 2, -23)
       }
       b.d(dyes.G, -15, -16, 9, 2)
+      beech(b, -12, -22)
     },
     over(b) {
       // The felt collar, turned up on both sides.

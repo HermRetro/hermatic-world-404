@@ -100,7 +100,11 @@ const kind = {
       it.belt = find(it.runs[1])
       it.rider = find(it.runs[2])
       const { x, y } = it.ride.ends[0]
-      it.parts.push(w.add(it.land, { kind: footboard, works: it, x, y, w: 34, h: 40 }))
+      // It only lets her climb in. The earth belongs to the works,
+      // so the step carries no wiring of its own.
+      const step=w.add(it.land,{kind:footboard,x:x+10,y,w:16,h:40})
+      Object.defineProperty(step,'works',{value:it})
+      it.parts.push(step)
     }
     const { belt } = it
     it.shown += Math.max(-dt * 5, Math.min(dt * 5, it.n - it.shown))
@@ -179,7 +183,14 @@ const before = {
 
 const footboard = {
   layer: -1,
-  reach: 12,
+  reach: 8,
+  paint({x,y,works},b,w){
+    if(w.on(works.land,works.sets)||!rest(works)) return
+    // His place is on the left. A little folding brass step hangs from the free side.
+    b.d(ink,x-7,y-4,16,4)
+    b.d('#d08a5c',x-6,y-3,14,2)
+    for(const u of [-4,0,4]) b.d('#ffcc87',x+u,y-3,2,1)
+  },
   // Before the fourth lump there is nothing to ride yet, but room beside him.
   prompt: ({ works }, w) =>
     !w.on(works.land, works.sets) && rest(works) && w.hero.ground !== works.ride ? 'Climb in' : null,

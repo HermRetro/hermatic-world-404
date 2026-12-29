@@ -1,14 +1,25 @@
 import { since, beat, kin, luck } from './being.js'
 import { blinks } from './manners.js'
-import { cast, limb, pose, sided } from './art.js'
+import { footingAt, cast, limb, pose, sided } from './art.js'
 import { stroller, plain } from './stroller.js'
 import { ink, cream, plum } from '../../../../art/brush.js'
 
-const fleece = cast(30, 20, 14, (d) => {
+const fleece = cast(30, 20, 14, (d, dye) => {
+  const [light, tuft, body, shade] = dye.wool ?? ['#fff5d9', '#e6d3bd', '#c5b6b1', '#a094a5']
   for (const [u, v, r] of curls) disk(d, ink, u, v, r + 1)
-  for (const [u, v, r] of curls) disk(d, '#c5b6b1', u, v, r)
-  for (const [u, v, r] of curls) disk(d, v > -9 ? '#a094a5' : '#e6d3bd', u - 1, v - 1, r - 1)
-  for (const [u, v, r] of curls) if (v < -9) disk(d, '#fff5d9', u - 1, v - 2, r - 2)
+  for (const [u, v, r] of curls) disk(d, body, u, v, r)
+  for (const [u, v, r] of curls) disk(d, v > -9 ? shade : tuft, u - 1, v - 1, r - 1)
+  for (const [u, v, r] of curls) if (v < -9) disk(d, light, u - 1, v - 2, r - 2)
+  for (const [u, v] of [
+    [-9, -9],
+    [-5, -11],
+    [2, -10],
+    [6, -7],
+    [-2, -5],
+  ]) {
+    d(tuft, u, v, 3)
+    d(tuft, u + 2, v - 1)
+  }
 })
 const curls = [
   [-9, -7, 4],
@@ -72,17 +83,26 @@ const kind = stroller('sheep', {
     const y = it.y - jump
     const d = sided(b, x, y, dir)
     const act = it.mood === 'act' ? since(it) : 0
-    const grazes = act > 0.2 && act < 1.8
-    for (const [n, u] of [-7, -4, 4, 7].entries()) {
-      const swing = jump ? (u < 0 ? -3 : 3) : it.pace ? Math.sin(it.gait * 0.35 + n * 2) * 2 : 0
-      limb(d, n % 2 ? '#5b5478' : plum, u, -8, u + swing, -2, 2, 1)
+    const dip = w.reduced ? 0 : Math.max(0, Math.min(1, (act - 0.2) * 3, (1.8 - act) * 3))
+    const wool = it.dye?.wool?.[0] ?? cream
+    for (const [n, u] of [-8, 8, -4, 4].entries()) {
+      const phase = it.gait * 0.35 + (n === 1 || n === 2 ? Math.PI : 0)
+      const swing = jump ? Math.sign(u) * 3 : it.pace ? Math.round(Math.sin(phase) * 2) : 0
+      const foot = u + swing
+      const sole =
+        (jump || it.mood === 'drift' ? 0 : footingAt(it, foot)) -
+        (it.pace ? Math.max(0, Math.round(2 * Math.cos(phase))) : 0)
+      limb(d, n < 2 ? plum : '#6b607d', u, -9, foot, sole - 3, 2, 1)
+      d(ink, foot - 1, sole - 2, 4, 2)
     }
-    fleece(b, x, y - 5, dir, it.dye)
     const chew = !w.reduced && !it.pace && Math.floor(t * 2.5 + it.homeX) % 2 ? 1 : 0
-    const [u, v] = grazes ? [14, 0] : [13, -10]
-    face(b, x + dir * u, y + v + chew, dir, it.dye)
-    if (blinks(it, t)) d('#5b5478', u, v - 4 + chew, 1, 1)
-    d(cream, -14, -14, 2, 3)
+    const u = 13 + Math.round(2 * dip)
+    const v = -10 + Math.round((9 + footingAt(it, u)) * dip) + chew
+    limb(d, it.dye?.f ?? plum, 8, -14, u - 1, v - 6, 3, 1)
+    fleece(b, x, y - 5, dir, it.dye)
+    face(b, x + dir * u, y + v, dir, it.dye)
+    if (blinks(it, t)) d(it.dye?.F ?? '#5b5478', u, v - 4, 2)
+    d(wool, -14, -14, 2, 3)
   },
 })
 

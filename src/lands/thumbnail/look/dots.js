@@ -5,7 +5,7 @@ import { speck, tint } from '../../kit/paint/raster.js'
 import { bandAt, kindOf } from './inside.js'
 import { mix } from './tones.js'
 
-// The hill as nobody has lit it: every block one flat colour, the average of what is really there. So a dot
+// The hill as nobody has lit it: every block a wash of the average colour of what is really there. So a dot
 // that does not fit into its row is always something: a bottle, a boot, an old wall.
 
 // From the open inwards: [lit from above, the face to the west, the face to the east, one in, two in, three in],
@@ -67,6 +67,7 @@ function painting(map, shift) {
   const face = new Uint32Array(across * down)
   const light = new Uint32Array(across * down)
   const rim = new Uint32Array(across * down)
+  const lower = new Uint32Array(across * down)
   for (let row = 0; row < down; row++)
     for (let col = 0; col < across; col++) {
       const i = row * across + col
@@ -87,10 +88,11 @@ function painting(map, shift) {
         else tone = mix(tone, own.in[Math.min(n, 2)], chance * 0.35)
       }
       face[i] = tint(tone)
-      light[i] = tint(mix(tone, own.rim, 0.13))
+      light[i] = tint(mix(tone, own.rim, 0.15))
+      lower[i] = tint(mix(tone, '#241f3d', 0.26))
       rim[i] = tint(own.rim)
     }
-  return { face, light, rim }
+  return { face, light, rim, lower }
 }
 
 const lazily = (make) => {
@@ -106,12 +108,18 @@ export function dots(shift) {
     soft: false,
     deep: '#11172f',
     tone(x, y, up) {
-      const { face, light, rim } = paintings[shift]()
+      const { face, light, rim, lower } = paintings[shift]()
       const [col, row] = [Math.floor((x - left) / block), Math.floor((y - corner[1]) / block)]
       const i = row * across + col
-      if (up < 4) return rim[i]
       const [u, v] = [x - left - col * block, y - corner[1] - row * block]
-      return u === 0 || v === 0 ? light[i] : face[i]
+      if (up < 2) return rim[i]
+      const tooth = ((u >> 2) + col * 3 + row) % 8
+      if (up < 8 + (tooth === 3 ? 4 : 0)) return up < 4 || tooth % 4 === 2 ? light[i] : face[i]
+      if (up < 14 + (tooth % 3) * 4) return (tooth === 1 || tooth === 6) && up > 11 ? light[i] : face[i]
+      if (up < 35) return lower[i]
+      const mark = ((u >> 2) * 7 + (v >> 2) * 13 + i * 11) % 53
+      if (mark === 3 || mark === 7) return light[i]
+      return v === 0 || u === 0 ? light[i] : face[i]
     },
   }
 }

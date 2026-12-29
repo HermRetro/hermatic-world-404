@@ -158,9 +158,9 @@ const row = [
   stands(73, 26, 108, 34, (b, w, h) => {
     slab(b, 2, h - 10, 104, 3, wood)
     for (const u of [6, 52, 98]) slab(b, u, h - 7, 3, 7, wood)
-    let x = 6
-    for (let n = 0; n < 7; n++) {
-      const r = 3 + n
+    let x = 7
+    for (let n = 0; n < 5; n++) {
+      const r = 3 + n * 2
       const y = h - 11 - R(r * 0.8)
       const tone = [silk, blue, pale][n % 3]
       x += r + 2
@@ -171,7 +171,7 @@ const row = [
       b.d(ink, x + r + 2, y - r, 2, R(r * 0.5) + 2)
       b.d(ink, x - r - 2, y - R(r / 3), 2, R(r * 0.8))
       b.d(ink, x - 1, y - R(r * 0.8) - 3, 3, 3)
-      x += r + 3
+      x += r + 4
     }
   }),
 ]
@@ -293,7 +293,8 @@ const ropewalk = [
 const trunk = (text, tones, id) =>
   toy({
     id,
-    w: 30,
+    w: 24,
+    reach: 6,
     h: 24,
     layer: -2,
     word: prompts.knock,
@@ -323,7 +324,7 @@ const trunk = (text, tones, id) =>
   })
 
 const waiting = [
-  at(48, 55, trunk(labels.firstTrunk, silk, 'trunk-1')),
+  at(47, 55, trunk(labels.firstTrunk, silk, 'trunk-1')),
   at(50, 55, trunk(labels.secondTrunk, blue, 'trunk-2')),
   stands(
     55,

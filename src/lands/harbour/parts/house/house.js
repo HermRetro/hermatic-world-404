@@ -103,9 +103,9 @@ const houseKind = machine({
     const swing = w.reduced ? 0 : it.swing + Math.sin(t * 1.1) * 0.8
     for (const u of [24, it.w - 24]) hanger(b, left + u, cableAt(it) + sag(it, left + u), top + 6)
     chimney(b, left + 176, top - 14, w.reduced ? 0 : t)
-    for (const [n, u] of [24, 60, 82, 142, 164, 200].entries())
-      if (n !== 5 || w.kept(it))
-        pot(b, left + u, it.y - 2, 14 + (n % 2) * 9, swing * (1 + (n % 3) * 0.3), n === 5)
+    for (const [n, u] of [24, 72, 152, 200].entries())
+      if (n !== 3 || w.kept(it))
+        pot(b, left + u, it.y - 2, 14 + (n % 2) * 9, swing * (1 + (n % 3) * 0.3), n === 3)
   },
 })
 
@@ -210,7 +210,16 @@ const roomKind = {
       )
     }
     // The hand of the dial leans to whoever pulls harder.
-    const a = -Math.PI / 2 + Math.max(-1.2, Math.min(1.2, house.off / 200))
+    const a = -Math.PI / 2 + votes(house)*1.1
+    // The three movable pins belong to Ada, the Lee, and Bram. A
+    // reversed order pulls the corresponding pin the other way.
+    for (const [n,mast] of ['ada','lee','bram'].entries()) {
+      const pull = house.pulls[mast]
+      const way = pull?.act === 'come' ? (mast === 'bram' ? 1 : -1) * (pull.turned ? -1 : 1) : 0
+      const u = x-12+n*10
+      b.d(ink,u-4,foot-71,9,5)
+      b.d(way ? '#ffcc87' : '#6b7ba6',u-1+way*3,foot-70,3,3)
+    }
     b.line(ink, x - 2, foot - 88, x - 2 + Math.cos(a) * 7, foot - 88 + Math.sin(a) * 7, 2)
     b.d(ink, x + 10, foot - 128, 1, 26)
     b.d(ink, x + 4, foot - 103, 13, 6)

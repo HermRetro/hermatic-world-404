@@ -28,9 +28,8 @@ const rolls = ({ d, disk }, w, h) => {
     [6, 58],
     [21, 44],
     [36, 62],
-    [51, 50],
   ].entries()) {
-    const tone = ['#a9706a', '#d4a27c', '#8a6a80', '#c9a07a'][n]
+    const tone = ['#a9706a', '#d4a27c', '#8a6a80'][n]
     d(ink, x - 1, h - high, 15, high)
     d(tone, x, h - high + 1, 13, high - 1)
     d('#e8c99a', x, h - high + 1, 3, high - 1)
@@ -41,9 +40,9 @@ const rolls = ({ d, disk }, w, h) => {
 }
 
 const paints = ({ d }, w, h) => {
-  for (let n = 0; n < 6; n++) {
+  for (let n = 0; n < 4; n++) {
     const x = 1 + n * 13
-    const tone = ['#d4744a', '#8a62a0', '#3f8a7a', '#dca440', '#cc4a50', '#8fa8d0'][n]
+    const tone = ['#d4744a', '#8a62a0', '#3f8a7a', '#dca440'][n]
     const high = 11 + (n % 3) * 2
     d(ink, x, h - high, 12, high)
     d('#8993ae', x + 1, h - high + 1, 10, high - 1)
@@ -80,9 +79,8 @@ const washing = ({ d, disk }, w) => {
 
 export const works = [
   set(336, 34, 92, 78, easel, { dx: 0 }),
-  set(323, 34, 70, 70, rolls, { dx: 8 }),
-  set(349, 23, 80, 20, paints, { dx: 8 }),
-  set(346, 25, 80, 20, paints, { dx: 8 }),
+  set(323, 34, 54, 70, rolls, { dx: 8 }),
+  set(349, 23, 54, 20, paints),
   set(340, 34, 136, 44, washing, { up: 48, dx: 0, layer: -3 }),
 ]
 

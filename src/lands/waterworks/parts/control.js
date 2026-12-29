@@ -115,6 +115,7 @@ const looks = {
 }
 
 const spun = {
+  touchedBy: { key:true, bobbin:true },
   layer: -1,
   reach: 16,
   always: true,

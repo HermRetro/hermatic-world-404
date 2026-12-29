@@ -1,3 +1,4 @@
+import { winch } from '../../../trails/regions/whispering-pines.js'
 import * as art from '../../kit/parts/rides/art.js'
 import { up } from '../../kit/parts/creatures/mole.js'
 import { footAt } from '../../kit/parts/rides/path.js'
@@ -12,7 +13,7 @@ import { gantry, lift, pane, top, twinY } from './shaft.js'
 // comes the other way. Halfway down somebody has a kitchen.
 const R = Math.round
 const { iron, wood } = art
-const high = 74
+const high = winch.height
 const kitchen = { x: 2, y: 96 }
 
 const back = art.sprite(34, 56, (b) => {

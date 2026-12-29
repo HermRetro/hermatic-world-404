@@ -17,7 +17,7 @@ const kind = {
     it.last = hook
     if (!inside || hook < 0) return
     const crossed = from >= 0 && (from + 1) % 13 === hook
-    passing(it, w, hooks[hook], crossed)
+    passing(it, w, hooks[hook] || 'x', crossed)
     if (!speed || !crossed || ridge(h, land) || w.on(land, 'fits')) return
     if (meet(hooks[from], hooks[hook])) return
     w.noise('joint', h.x, it.y, { pitch: 0.82, range: 760, volume: 0.82 })

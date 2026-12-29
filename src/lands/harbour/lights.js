@@ -12,7 +12,6 @@ export const lights = [
   hung(27, 48, 26),
   hung(43, 51, 14),
   // The front of the bunks, the gallery, the drawer.
-  storm(57, 36),
   hung(91, 24, 34),
   storm(99, 26),
   // The Lee, the Pocket and the room of the bell.

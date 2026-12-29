@@ -500,13 +500,12 @@ export const murmurs = {
 }
 
 export const signs = {
-  // All red cords except 5 and 2
+  // The first red cord, with other plates in Dining and the Works
   cord: 'DO NOT PULL.',
   diningCord: 'DO NOT PULL.\n(Soup.)',
   worksCord: 'PULL IF YOU MUST.',
   // Guard's Van. Slide the halves of TICKETS apart on the way in only.
   barrier: 'TICKETS',
-  behindBarrier: 'THANK YOU',
   // On the shelf above the net
   shelf: 'ARTICLES FOUND\nUNDER THE TRAIN',
   // On the passing Halt. Slide the two halves two squares apart until sleeper/arrival.
@@ -586,8 +585,6 @@ export const prints = {
     harbour: 'Harbour. Hold on to your hats until you are indoors.',
     edge: 'Edge. Lowest terrace. Mind the step down.',
   },
-  // In the Inspector's ticket book
-  single: 'GREAT RAILWAY\nTHE SLEEPER\nAdmit one, awake or not.',
   // Tucked in the strings in Third Class
   bassTicket: 'THIRD CLASS\nOne double bass\nSeat paid in full',
   // Miss Marten, all five frames filled. Neither half punched.

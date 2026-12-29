@@ -97,6 +97,14 @@ function follow(it, w) {
 const kind = {
   layer: -3,
   reach: 12,
+  touchedBy: {
+    fork(it, w) {
+      it.land.state.remembered = w.time
+      w.call('bell', it.x, it.y - 22, it, 230)
+      return 'operate'
+    },
+  },
+  acceptsTool: (it) => it.hill !== null,
   start(it) {
     it.beside = false
     it.dial = null

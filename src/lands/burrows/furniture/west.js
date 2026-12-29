@@ -186,9 +186,9 @@ const store = [
   // Out as long as nobody has been in there: no light comes through the boards.
   at(3, 26, jam({ radius: 70, cord: 6, when: 'sock' })),
   at(18, 24, jar(70, 20)),
-  at(28, 23, jar(70, 68)),
+  at(28, 23, jar(70, 52)),
   at(37, 25, jar(60, 36)),
-  at(29, 29, sacks({ dx: 4 })),
+  at(27, 29, sacks({ dx: -2 })),
   at(34, 29, sieve({ dx: 0 })),
   at(34, 26, years({ free: true, dy: -8, dx: 4 })),
   at(23, 25, bundles({ free: true, dy: -2, dx: 0 })),

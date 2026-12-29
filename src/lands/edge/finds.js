@@ -15,7 +15,7 @@ import { pipeEnd } from './look/slabs.js'
 
 // Four squares under its hole, on the terrace: walk up the road with it.
 const brick = [
-  at(97, 49, square({ art: 'edge-1', roam: 0 })),
+  at(97, 49, square({ art: 'edge-1', roam: 0, dx: 8 })),
   at(97, 33, hole({ art: 'edge-1', view: 'dusk' })),
   at(93, 33, nightLamp()),
 ]
@@ -43,10 +43,10 @@ const soot = [
 ]
 
 // Blue paper with a white line, in a nest beside a sill only the ground of the hall comes by.
-const blue = [at(72, 49, blueNest(), square({ art: 'edge-3', roam: 0 }))]
+const blue = [at(72, 49, blueNest(), square({ art: 'edge-3', roam: 0, dy: -8, free: true }))]
 
 const pencil = [
-  at(12, 33, hole({ art: 'unfinished-2', view: 'page' }), pencilMeadow()),
+  at(12, 33, hole({ art: 'unfinished-2', view: 'page', dy: -9, free: true }), pencilMeadow()),
   at(12, 33, drawnButterfly()),
 ]
 

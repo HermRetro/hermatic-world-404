@@ -22,6 +22,19 @@ const flat = [
   living[1],
   living[1],
 ]
+// A broken transmission on the dark half-tones. Pale outlines and the
+// lights of the face stay steady while the signal comes into focus.
+const broadcast = [
+  '#111831',
+  '#192041',
+  '#272f57',
+  '#2c3866',
+  '#384574',
+  '#485282',
+  '#54487e',
+  living[1],
+  living[1],
+]
 const quiet = [
   '#141a35',
   '#1d2547',
@@ -91,7 +104,9 @@ export function noisy(w, h, paint, { seed = 0, tones = quiet, small = false } = 
     const inkOf = (i, j) => {
       const level = sheet[j * wide + i]
       if (!level) return null
-      return plain[look]?.[level - 1] ?? living[shade(i, j, 53 + seed) < level / most ? 1 : 0]
+      if (plain[look]) return plain[look][level - 1]
+      const grit = (shade(i, j, 53 + seed) - 0.5) * 2.3
+      return broadcast[Math.max(0, Math.min(most - 1, Math.round(level - 1 + grit)))]
     }
     for (let j = 0; j < tall; j++) {
       let from = 0

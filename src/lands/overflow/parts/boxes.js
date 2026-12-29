@@ -3,7 +3,7 @@ import { at } from '../../kit/place.js'
 import { span } from '../../kit/parts/movers/machinery.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { measure, write, wrap } from '../../kit/text/write.js'
-import { long, spell, spelled, stitched, underline, wordOf } from './words.js'
+import { copy, long, spell, spelled, stitched, underline, wordOf } from './words.js'
 
 // Grey boxes that say something and want to be agreed with. Whoever presses OK gets the next one, a little
 // higher and a little farther on, and it takes her up with it.
@@ -96,6 +96,28 @@ const over = (it, h) =>
 const within = (it, h) => h.ground === it || (!it.n && Math.abs(h.y - it.homeY) < 20 && !!h.ground)
 
 const box = {
+  acceptsTool: (it, w, tool) =>
+    it.state === 'open' && !it.cancelled &&
+    (w.hero.ground?.kind !== box || w.hero.ground === it) &&
+    (tool !== 'ink' || !!it.blue),
+  toolPoint(it, w, tool) {
+    const offset = tool === 'ink' && it.blue
+      ? blueAt(it).word + long(it.blue) / 2 - it.x
+      : 32 * w.hero.dir
+    return { x: it.x + offset, y: it.y - (tool === 'ink' ? 26 : 10) }
+  },
+  touchedBy: {
+    // The thread pulls the far key. Standing on the left gives a straight run at OK.
+    bobbin(it, w, h) {
+      if (h.dir > 0) press(it, w, h)
+      else refuse(it, w, h)
+      return 'operate'
+    },
+    ink(it, w) {
+      w.set(it.land, 'word-' + it.blue, true, true)
+      return copy(it, w, it.blue)
+    },
+  },
   returns: true,
   layer: -3,
   reach: 10,
@@ -186,6 +208,7 @@ function says(it, b, w, x, y) {
   write(b, after, rest, y + 11, { color: '#fff3d6' })
   spelled(b, it.blue, word, y + 19, read ? 'read' : 'blue')
   underline(b, read, word - 1, y + 21, long(it.blue))
+  if (it.land.kept.carbon === it.blue) b.d('#b27fc4', word - 3, y + 9, 2, 12)
   if (wordOf(it.land) === it.blue) stitched(b, w, word - 3, y + 8, word + long(it.blue) + 2, y + 23)
 }
 

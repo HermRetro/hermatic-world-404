@@ -79,9 +79,10 @@ const nook = [
     26,
     trifle({
       id: 'five-mugs',
+      reach: 5,
       word: 'Clink',
       draw: small.mugs,
-      w: 62,
+      w: 18,
       h: 14,
       free: true,
       dy: -4,
@@ -95,12 +96,12 @@ const nook = [
     5,
     28,
     trifle({
-      id: 'nook-tally',
+      id: 'nook-tally', reach: 3,
       word: 'Add one',
       draw: small.strokes,
-      w: 30,
+      w: 22,
       h: 26,
-      dx: 2,
+      dx: -7,
       sound: 'chalk',
       rests: 1,
     }),
@@ -108,9 +109,10 @@ const nook = [
   at(8, 28, {
     ...trifle({
       id: 'warm-bench',
+      reach: 4, dx:9,
       word: 'Feel',
       draw: small.warmBench,
-      w: 64,
+      w: 16,
       sound: 'cloth',
       layer: -2,
     }),
@@ -157,6 +159,7 @@ const lampRoom = [
     13,
     note({
       id: 'tally',
+      reach: 4,
       title: papers.tally.title,
       look: drawings.tally.look,
       leaves: leaves.tally,
@@ -172,14 +175,14 @@ const lampRoom = [
 // 11 and 12, what the lens and the fork are good for here.
 const withTools = [
   at(153, 13, lensRing({ id: 'cabin-ring', aim: 'left', sets: 'beam', keep: true })),
-  at(118, 35, rings({ id: 'bell-jar', of: 'glass', sets: 'jar' })),
+  at(118, 35, rings({ id: 'bell-jar', dx: 6, reach: 5, of: 'glass', sets: 'jar' })),
   at(111, 27, lowered({ id: 'balcony-chain', long: 5, when: 'jar' })),
   at(107, 31, find({ id: 'bell', name: 'a small bell', way: 'take' })),
 ]
 
 // 13 and 14. From the east balcony a lamp far away points at a rock that is none. Behind it is a room to change in.
 const balcony = [
-  at(116, 35, telescope({ id: 'telescope', to: spot(50, 36) })),
+  at(116, 35, telescope({ id: 'telescope', dx: -4, reach: 6, to: spot(50, 36) })),
   at(48, 37, sitter({ id: 'sitter', of: 'telescope' })),
 ]
 const changingRoom = [

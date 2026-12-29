@@ -207,7 +207,6 @@ export const front = [
     rooms: inCase,
     comes: { after: 20, chance: 0.5, rest: 200 },
   }),
-  chains({ x: 7050, y: 110, at: [-14, 12], rooms: [[1, 1]] }),
   chains({ x: 7480, y: 1130, at: [0], rooms: [[1, 4]] }),
 ]
 

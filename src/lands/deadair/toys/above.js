@@ -82,123 +82,6 @@ const kite = relic({
   },
 })
 
-// ---- the Deck
-
-const pail = relic({
-  id: 'pail',
-  w: 14,
-  h: 18,
-  layer: 0,
-  word: prompts.poke,
-  lasts: 1.6,
-  does: (it, w) => void w.noise('drip', it.x, it.y - 8),
-  // Rain has come in, and somebody who swims in it.
-  paint(b, x, y, u) {
-    const up = R(9 * bow(u))
-    if (up) {
-      b.d(ink, x - 3, y - 13 - up, 7, 8)
-      b.d('#ed965b', x - 2, y - 12 - up, 5, 6)
-      b.d(ink, x + 1, y - 11 - up, 1, 1)
-    }
-    b.d(ink, x - 7, y - 13, 14, 13)
-    b.d('#7d7497', x - 6, y - 12, 12, 11)
-    b.d('#5fb3a5', x - 5, y - 12, 10, 2)
-    b.d('#a9a2c0', x - 6, y - 10, 2, 9)
-  },
-})
-
-// ---- the store
-
-const folds = [
-  [14, -13],
-  [6, -5],
-  [18, 3],
-  [9, 11],
-]
-/** Something under a sheet. Lifted, it is half a horse, and it is the half that looks. */
-const sheeted = relic({
-  id: 'sheeted',
-  w: 46,
-  h: 46,
-  layer: -3,
-  word: prompts.lift,
-  lasts: 2.4,
-  opens: 50,
-  does: (it, w) => void w.noise('cloth', it.x, it.y - 20),
-  paint(b, x, y, u) {
-    const up = R(20 * bow(u))
-    b.d(ink, x - 16, y - 14, 5, 14)
-    b.d(ink, x + 10, y - 14, 5, 14)
-    b.d('#c98a5b', x - 15, y - 14, 3, 13)
-    b.d('#c98a5b', x + 11, y - 14, 3, 13)
-    b.line(ink, x + 8, y - 22, x + 17, y - 38, 10)
-    b.line('#c98a5b', x + 8, y - 22, x + 17, y - 38, 8)
-    b.d(ink, x + 14, y - 44, 15, 10)
-    b.d('#c98a5b', x + 15, y - 43, 13, 8)
-    b.d(ink, x + 19, y - 41, 2, 3)
-    b.d('#fff3bb', x + 20, y - 41, 1, 1)
-    for (let n = 0; n < 40; n++) {
-      const left = x - 20 + ((n * 3) >> 4)
-      const right = x + 20 + Math.max(0, 9 - Math.abs(n - 6))
-      const top = y - 46 + n - up
-      if (up && n > 26 - up / 2) break
-      b.d(ink, left - 1, top, right - left + 2, 1)
-      b.d(n % 9 > 6 ? '#a9a2c0' : porcelain[0], left, top, right - left, 1)
-      // Folds, which fall from its back and its brow.
-      for (const [from, v] of folds) if (n > from) b.d(ink, x + v + ((n * v) >> 6), top, 1, 1)
-    }
-  },
-})
-
-const thunder = relic({
-  id: 'thunder-sheet',
-  w: 30,
-  h: 60,
-  layer: -3,
-  word: prompts.shake,
-  lasts: 2.6,
-  opens: 44,
-  does: (it, w) => void w.noise('thunder', it.x, it.y - 30, { soft: true }),
-  paint(b, x, y, u) {
-    for (const v of [-15, 12]) b.d(ink, x + v, y - 60, 4, 60)
-    b.d(ink, x - 15, y - 60, 31, 4)
-    for (const v of [-14, 13]) b.d('#a9a2c0', x + v, y - 59, 1, 58)
-    b.d('#a9a2c0', x - 14, y - 59, 28, 1)
-    for (let n = 0; n < 40; n++) {
-      const off = u ? R(4 * Math.sin(n * 0.35 - u * 22) * (1 - u) * (n / 40)) : 0
-      b.d(ink, x - 11 + off, y - 54 + n, 23, 1)
-      b.d(n % 11 > 7 ? '#d9d3e6' : '#7d7497', x - 10 + off, y - 54 + n, 21, 1)
-    }
-  },
-})
-
-const stars = relic({
-  id: 'box-of-stars',
-  w: 30,
-  h: 18,
-  layer: -1,
-  word: prompts.open,
-  lasts: 2.6,
-  opens: 44,
-  does: (it, w) => void w.noise('chime', it.x, it.y - 20),
-  // The rest of the sky, packed in straw. A few of them are always let out for a moment.
-  paint(b, x, y, u) {
-    if (u)
-      for (let n = 0; n < 5; n++) {
-        const up = R(34 * bow(Math.min(1, u * 1.1)) * (0.6 + n * 0.1))
-        const [v, r] = [x - 12 + n * 6 + R(3 * Math.sin(u * 5 + n)), n % 2 ? 1 : 2]
-        b.d('#fff3bb', v - r, y - 10 - up, 2 * r + 1, 1)
-        b.d('#fff3bb', v, y - 10 - r - up, 1, 2 * r + 1)
-      }
-    b.d(ink, x - 15, y - 14, 30, 14)
-    b.d('#8d4a4c', x - 14, y - 13, 28, 12)
-    b.d('#c98a5b', x - 14, y - 13, 28, 2)
-    b.d('#fff3bb', x - 2, y - 8, 5, 1)
-    b.d('#fff3bb', x, y - 10, 1, 5)
-    for (const v of [-10, -4, 5, 9]) b.d('#f3bd6b', x + v, y - 15, 3, 2)
-  },
-})
-
 // ---- the Dead Spot
 
 /** It switches nothing. Somewhere else something small goes on and off. */
@@ -286,22 +169,6 @@ const chewed = relic({
     b.d('#ffcc87', x + v - 1, y - 8, 1, 4)
   },
 })
-const rubber = relic({
-  id: 'den-ball',
-  w: 12,
-  h: 12,
-  layer: 0,
-  when: 'two',
-  word: prompts.poke,
-  lasts: 1.4,
-  does: (it, w) => void w.noise('squeak', it.x, it.y - 6),
-  paint(b, x, y, u) {
-    const up = R(12 * Math.abs(Math.sin(u * 2 * Math.PI)) * (1 - u))
-    b.disk(ink, x, y - 6 - up, 6)
-    b.disk('#cf554a', x, y - 6 - up, 5)
-    b.d('#fff5d9', x - 5, y - 7 - up, 11, 2)
-  },
-})
 const blankets = relic({
   id: 'den-blankets',
   w: 30,
@@ -327,14 +194,9 @@ export const upstairs = [
   at(125, 35, insulators),
   at(156, 35, mill),
   at(149, 33, kite),
-  at(122, 15, pail),
-  at(107, 15, sheeted),
-  at(117, 15, thunder),
-  at(99, 15, stars),
   at(97, 35, phone),
-  at(92, 35, tumbler),
+  at(94, 35, tumbler),
   at(115, 35, plugs),
   at(105, 97, chewed),
-  at(103, 97, rubber),
   at(98, 97, blankets),
 ]

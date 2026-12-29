@@ -7,7 +7,7 @@ import { done } from '../../kit/parts/finds/done.js'
 // the same way: a mark for each, as far from the last as she waited.
 const R = Math.round
 // Pixels for a second, and how long the marks stay after the last.
-const [pace, stays] = [34, 2.6]
+const [pace, stays] = [34, 5]
 const gaps = [0.7, 0.4, 0.7]
 
 /** Marks from left to right, the first at 0. `at` are the times of the knocks. */
@@ -17,7 +17,7 @@ function marks(b, x, y, knocks, w, tone) {
   let last = x
   for (const [n, one] of knocks.entries()) {
     if (one > w.time) break
-    const u = x + R((one - from) * pace)
+    const u = x + R((one - from) * Math.min(pace, 86 / Math.max(0.01, knocks.at(-1) - from)))
     // The wait before it, as a line: long or short.
     if (n) {
       b.d(ink, last + 4, y - 1, Math.max(0, u - last - 7), 3)
@@ -74,6 +74,8 @@ export function likeTuesday(times) {
 }
 
 const boarded = {
+  touchedBy: {bobbin:true, key:true},
+  toolPoint: (it,w) => ({x:it.x + Math.sign(w.hero.x-it.x)*9, y:it.y-22}),
   reach: 14,
   start(it) {
     it.times = []

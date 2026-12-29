@@ -11,7 +11,7 @@ const sites = [
     'glade',
     'Firefly Grove',
     'The Old Oak',
-    -1340,
+    -1375,
     '#cdf88a',
     (c) => c.event === 'swarm' || c.night > 0.74,
   ],

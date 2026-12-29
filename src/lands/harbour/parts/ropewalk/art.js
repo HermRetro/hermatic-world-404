@@ -102,6 +102,9 @@ export function paintShaft(it, b, w) {
     Math.max(0, R(it.cat)),
     still ? 0 : Number(Math.sin(w.time * 1.8) > 0),
   )
+  if (it.wound) {
+    for (const v of [19,22,25]) b.d('#ffcc87',x-5,y-v,11,2)
+  }
   const foot = it.phase === 'loose' ? it.end.y : y - 16
   rope(b, x, it.top + 9, foot)
   if (it.phase !== 'loose') return
@@ -136,5 +139,13 @@ export function paintRope(it, b, w) {
   if (it.phase === 'loose') return
   const [x, y] = [R(it.homeX), R(it.homeY)]
   const hum = w.reduced ? 0 : it.hum * Math.sin(w.time * 60)
-  line(b, x, y - 16, R(it.end.x), R(it.end.y) + 2, hum)
+  const [end, hand] = [R(it.end.x), R(it.end.y) + 2]
+  line(b, x, y - 16, end, hand, hum)
+  // Brass stops gather by her hand. The fourth touches the others at full pull.
+  if (it.phase !== 'walk') return
+  for (let n = 0; n < (it.taut ? 4 : it.rings); n++) {
+    const u = end - 18 - 5 * n
+    b.d(ink,u-1,hand-3,5,8)
+    b.d(it.taut ? '#a5f3ee' : '#ffcc87',u,hand-2,3,6)
+  }
 }

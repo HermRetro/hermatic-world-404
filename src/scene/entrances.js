@@ -5,6 +5,7 @@ export function passageKind({ mouth }) {
 }
 
 export function doorKind(place, gate) {
+  if (place.front) return 'door'
   if (place.kind) return 'secret'
   return place.id === 'cabin' || place.id === 'observatory' || (place.id === 'mill' && !gate.needs)
     ? 'door'

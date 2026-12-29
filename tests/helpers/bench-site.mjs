@@ -1,3 +1,4 @@
+import { roadPreview } from '../../tools/road-preview.mjs'
 // The real page with the bench of the interface in it, and with all the lands of the map.
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
@@ -40,6 +41,7 @@ async function files() {
     envDir: false,
     logLevel: 'silent',
     plugins: [
+      roadPreview,
       {
         name: 'bench-site',
         enforce: 'pre',

@@ -288,7 +288,16 @@ function arrives(it, w, h) {
 const kind = {
   always: true,
   layer: 3,
-  reach: 26,
+  reach: 22,
+  toolPoint: bow,
+  // Wind the little shutter from the pier. It will go dark while
+  // she is rowing, if she boards before the spring trips.
+  acceptsTool:it=>it.lit && it.mode==='lake' && !it.sunk && !dry(it),
+  touchedBy:{key(it,w) {
+    if (it.trip?.phase === 'go') lamp(it,w,false)
+    else w.noise('knock',bow(it).x,bow(it).y)
+    return 'operate'
+  }},
   start(it) {
     it.x = X(it, pier.slip)
     it.y = Y(it, 30) + 5
@@ -296,7 +305,7 @@ const kind = {
     Object.assign(it, { near: 0, helped: 0, sunk: 0, trip: null })
   },
   prompt: (it) =>
-    it.trip || it.sunk > 0 || it.mode === 'under' ? null : dry(it) ? 'Stuck' : 'Climb in',
+    it.trip || it.sunk > 0 || it.mode !== 'lake' || dry(it) ? null : 'Climb in',
   use(it, w, h) {
     if (it.trip || it.sunk > 0) return
     if (dry(it)) {

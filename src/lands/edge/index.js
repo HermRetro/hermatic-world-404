@@ -6,6 +6,7 @@ import { life } from './life/index.js'
 import { darkOf, nightfall, ownSky } from './look/evening.js'
 import { look } from './look/index.js'
 import { closer, rushing } from './look/rush.js'
+import { shoal } from './look/shoal.js'
 import { swimBefore, swimBehind } from './look/swim.js'
 import { passages } from './passages.js'
 import { people } from './people.js'
@@ -30,6 +31,7 @@ export default {
     backdrop: (ctx, scene) =>
       ownCountry(ctx, scene, () => {
         behind.paint(ctx, scene)
+        shoal(ctx, scene)
         swimBehind(ctx, scene)
       }),
     life: closer,

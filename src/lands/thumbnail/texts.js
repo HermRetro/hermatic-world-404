@@ -106,7 +106,7 @@ export const signs = {
   // Front Step, painted window. Swap the upper and lower halves of NO VIEW, one square aside.
   window: 'NO VIEW',
   // Moth Gallery, c117 by lamp B. Last line in smaller letters.
-  net: 'NETTED.\nI learn.\nThe other one is theirs.',
+  net: 'NETTED.\nThe other is theirs.',
   // At the Point, scratched below the enamel picture.
   arm: "Needs a lamp.\nLamp won't come up.\n???",
   // On the old viewing ramp at c212, arrow towards the view.

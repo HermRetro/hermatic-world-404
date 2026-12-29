@@ -294,6 +294,10 @@ export function tin(b, x, y, now) {
 
 /** Five mugs on a board, and each of them still steams. */
 export function mugs(b, x, y, now) {
+  for (const u of [-25,20]) {
+    block(b,x+u,y+3,4,5,woods)
+    b.d(ink,x+u+1,y+5,2,1)
+  }
   block(b, x - 31, y, 62, 3, woods)
   for (let n = 0; n < 5; n++) {
     const mine = now.it.last === n
@@ -306,7 +310,8 @@ export function mugs(b, x, y, now) {
 /** Strokes in fives on the wall, more than anybody would count. The newest is hers. */
 export function strokes(b, x, y, now) {
   const { it } = now
-  for (let n = 0; n < 31 + it.times; n++) {
+  // Once both lines are filled the miners wipe the lower row.
+  for (let n = 0; n < 31 + it.times % 20; n++) {
     const u = x - 26 + (n % 25) * 2 + Math.floor((n % 25) / 5) * 2
     const v = y - 22 + Math.floor(n / 25) * 9
     const tone = n > 30 ? '#ffe2a0' : '#a9a2c0'
@@ -432,6 +437,9 @@ export function rails(b, x, y, now) {
 /** A lamp that has not burned for years, and tries. */
 export function deadLamp(b, x, y, now) {
   const aside = swing(now, 1, 26)
+  // The haulage way is in silhouette. A metal foot picks out the sill.
+  b.d(iron.dark,x-7,y-1,15,2)
+  b.d(iron.face,x-6,y-1,3,1)
   const u = x + aside
   b.d(ink, u - 5, y - 15, 11, 15)
   b.d(iron.face, u - 4, y - 14, 9, 2)

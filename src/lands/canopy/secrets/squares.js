@@ -108,7 +108,7 @@ const leaf = {
 }
 
 export const squares = [
-  at(153, 35, square({ art: 'canopy-1', roam: 64 })),
+  at(154, 35, square({ art: 'canopy-1', roam: 24 })),
   at(134, 21, hole({ art: 'canopy-1', view: 'dusk' })),
   at(134, 23, shutter),
   at(128, 35, hole({ art: 'canopy-2', view: 'dusk', dy: -16 })),

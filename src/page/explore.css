@@ -1,0 +1,295 @@
+@font-face {
+  font-family: Retro;
+  src: url(/assets/hermretro-pixel.ttf) format('truetype');
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+button,
+a {
+  font: inherit;
+  color: inherit;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  touch-action: manipulation;
+}
+button:focus-visible,
+a:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid #fff6cc;
+  outline-offset: 3px;
+}
+#scene {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  background: #111939;
+  color: #fff5d8;
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  font-family: Retro, monospace;
+  --amber: #ffd086;
+}
+#scene > canvas {
+  image-rendering: pixelated;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+#avatar {
+  pointer-events: none;
+  z-index: 1;
+}
+#hud {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  z-index: 3;
+  top: 2.7cqh;
+  left: 3.6cqw;
+  right: 3.6cqw;
+  gap: 1cqw;
+  font-size: min(4cqh, 4.9cqw);
+  line-height: 1;
+  pointer-events: none;
+}
+#hud button,
+#hud a {
+  pointer-events: auto;
+}
+#hud a {
+  padding: 0.5em 0;
+  margin-right: auto;
+}
+#hud span {
+  color: var(--amber);
+}
+#hud button {
+  display: grid;
+  place-items: center;
+  width: max(26px, 6.3cqh);
+  height: max(26px, 6.3cqh);
+  filter: drop-shadow(0 0.15cqh #101429);
+  color: #fff3ce;
+}
+#hud svg {
+  overflow: visible;
+  stroke: #101429;
+  stroke-width: 1.8px;
+  paint-order: stroke fill;
+}
+svg {
+  display: block;
+  width: 62%;
+  height: 62%;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
+#night #sun {
+  display: none;
+}
+.night #night #sun {
+  display: block;
+}
+.night #night #moon {
+  display: none;
+}
+.night {
+  --amber: #acdcff !important;
+}
+#hud button:hover,
+#hud button:focus-visible {
+  color: var(--amber);
+  transform: translateY(-1px);
+}
+#message {
+  transition: opacity 0.13s;
+  position: absolute;
+  top: 46.4%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 5.25cqh;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff3d6;
+  text-shadow: 0 0.55cqh #191833;
+  pointer-events: none;
+  margin: 0;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+[hidden] {
+  display: none !important;
+}
+#scene.making #hud button,
+#scene.making #keys {
+  visibility: hidden;
+}
+#area,
+#keys,
+#crossing {
+  z-index: 2;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 0.3cqh #101429;
+}
+#area {
+  top: 5.1cqh;
+  font-size: min(3.1cqh, 3.5cqw);
+  letter-spacing: 0.045em;
+  color: #fff5d8;
+}
+/* Keep the pixel lettering intact over pale sky and passing ledges. */
+#hud a,
+#area {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.16em #101429;
+  text-shadow: 0 0.32cqh #101429;
+}
+#keys,
+#crossing {
+  bottom: 5.5cqh;
+  display: flex;
+  gap: 0.7em;
+  align-items: center;
+  font: 600 clamp(11px, 2.1cqh, 18px)/1 system-ui;
+}
+kbd {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #fff1cd9c;
+  border-bottom-width: 3px;
+  border-radius: 0.38em;
+  padding: 0 0.72em;
+  height: 2.22em;
+  min-width: 2.22em;
+  font: inherit;
+  color: #fff5d8;
+  background: #151830db;
+}
+#keys {
+  opacity: 0.8;
+}
+#crossing {
+  /* Leave the first landing visible below the bridge. */
+  bottom: 2.8cqh;
+  font-size: min(2.35cqh, 3cqw);
+  color: var(--amber);
+  background: #101428ed;
+  padding: 0.4em 1.2em 0.4em 0.48em;
+  border-radius: 0.5em;
+}
+#crossing span {
+  font:
+    normal 1.4em Retro,
+    monospace;
+}
+#crossing kbd {
+  color: inherit;
+  border-color: currentColor;
+}
+#crossing[data-way] kbd::after {
+  content: '';
+  display: block;
+  width: 0.4em;
+  height: 0.4em;
+  border-top: 0.15em solid currentColor;
+  border-left: 0.15em solid currentColor;
+  transform: rotate(45deg);
+  margin: 0.22em 0 0 0.54em;
+}
+#crossing[data-way='down'] kbd::after {
+  transform: rotate(225deg);
+  margin-top: -0.22em;
+}
+#journal {
+  border: 2px solid #696381;
+  box-shadow:
+    0 0 0 4px #101429,
+    0 1.4cqh #101429;
+  color: #fff5d8;
+  background: #101429;
+  padding: min(4cqh, 3cqw);
+  width: min(87cqw, 151cqh);
+  max-height: 92cqh;
+  text-align: center;
+  font-size: min(3.4cqh, 4.2cqw);
+}
+#journal::backdrop {
+  background: #090e2480;
+}
+#journal h2 {
+  font: inherit;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+#chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+#location {
+  margin: 0.5em 0;
+  font-size: 1.32em;
+}
+#location:empty {
+  display: none;
+}
+#choices {
+  display: flex;
+  justify-content: center;
+  gap: 1em;
+  margin-top: 1em;
+}
+#choices button {
+  font-size: 0.9em;
+  padding: 0.6em 1em;
+  border: 2px solid #686181;
+}
+#choices button:hover,
+#choices button:focus-visible {
+  color: #101429;
+  background: #ffe09f;
+  outline: none;
+  border-color: #ffe09f;
+}
+#journal:has(#chart[hidden]) {
+  width: fit-content;
+}
+@media (max-aspect-ratio: 4/3) {
+  #area {
+    top: 13cqh;
+  }
+  #message {
+    font-size: min(5cqh, 7cqw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #message {
+    transition: none;
+  }
+}

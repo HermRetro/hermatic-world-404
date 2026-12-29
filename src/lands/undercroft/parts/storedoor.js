@@ -56,6 +56,7 @@ const room = still(wide, tall, ({ d, line }) => {
 })
 
 const kind = {
+  touchedBy:{bobbin:true},
   layer: -1,
   reach: 8,
   start(it, w) {

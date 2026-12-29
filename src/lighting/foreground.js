@@ -85,8 +85,6 @@ function drawTree(b, x, y, h, snow, wind) {
 // race loft, the greenhouse pipe and the moving freight car in clear view.
 export const foregroundPines = [
   [-2430, 113],
-  [-758, 131],
-  [-462, 105 + noise(-8) * 52],
   [6271, 118],
   [7034, 102],
   [7150, 129],
@@ -151,7 +149,7 @@ export function foreground(ctx, scene) {
     }
     const forest = type === 'forest'
     const near = hero && Math.abs(x - hero.x) < 32 && hero.y <= y + 34 && hero.y > y - 158
-    if (y > 0 && y < H + 178 && !approach(u)) {
+    if (y > 0 && y < H + 178 && !approach(u) && i % 3 !== 0) {
       if (forest || type === 'cave' || (u > 416 && u < 808)) {
         const trimmed =
           clearing?.(u) ||

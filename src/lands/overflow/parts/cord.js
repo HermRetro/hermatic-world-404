@@ -16,6 +16,8 @@ const reach = (it, w) =>
 
 const kind = {
   layer: -1,
+  touchedBy: { bobbin: true },
+  acceptsTool: (it, w) => w.hero.y <= it.y + 4,
   reach: 20,
   start: (it) => (it.at = -99),
   prompt: (it, w) => (it.own || w.kept(it) ? null : 'Let down'),

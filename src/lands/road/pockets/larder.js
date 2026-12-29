@@ -53,6 +53,7 @@ const shelf = {
 
 /** A ham on a hook. It swings for a while when somebody has given it a push. */
 const ham = {
+  touchedBy:{bobbin:true,umbrella:true},
   layer: 1,
   sign: { x: 0, y: -10 },
   start(it) {
@@ -95,7 +96,9 @@ const crumbs = {
   layer: 0,
   step(it, w) {
     const { hero: h } = w
-    if (w.time < (it.next ?? 0) || !(h.sit > 1.2) || Math.hypot(h.x - it.x, h.y - it.y) > 40) return
+    const print=w.gear.tools.pocket.print
+    const on=print && Math.hypot(print.x-it.x,print.y-it.y)<18 && w.time-print.at>1.2
+    if (w.time < (it.next ?? 0) || !(on || h.sit > 1.2 && Math.hypot(h.x-it.x,h.y-it.y)<40)) return
     it.next = w.time + 9
     w.call('tune:lullaby', it.x - 60, it.y - 20, it, 120)
     done(w, it)

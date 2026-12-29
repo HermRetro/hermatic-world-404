@@ -33,6 +33,11 @@ const kind = {
   start: settle,
   step: settle,
   reach: 32,
+  touchedBy: { bobbin: (it, w) => kind.use(it, w) },
+  toolPoint: (it) => ({ x: it.x + 1, y: it.y + 9 }),
+  // An outstretched thread can take the ring a little earlier, from
+  // the market side only. The solid floor blocks it from within.
+  acceptsTool: (it, w) => !w.kept(it) && w.hero.y > it.y + 24 && it.y > it.land.top + 56 * 16,
   // Beside her, for her head is where the ring is.
   sign: { x: 24, y: 26 },
   // Seen as long as the light of the market comes under it, a little brighter the nearer she is.
@@ -47,6 +52,8 @@ const kind = {
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
     if (!w.kept(it)) {
+      // The ring folds flat before the building touches the market.
+      if (it.land.top + 66 * 16 - y < 14) return
       const near = Math.max(0, 1 - Math.abs(it.y - w.hero.y) / 260)
       b.d(ink, x - 9, y - 1, 18, 1)
       lid(b.ctx, x, y + 4)

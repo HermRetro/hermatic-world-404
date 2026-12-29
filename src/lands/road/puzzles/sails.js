@@ -60,7 +60,7 @@ function drop(w, h, vx) {
 }
 
 const sail = {
-  reach: 12,
+  reach: 5,
   sign: { x: 0, y: -46 },
   start: (it) => Object.assign(it, { arm: 0, bag: null, next: 20 }),
   prompt: (it, w) => (lowest(w) >= 0 && !w.carried ? prints.holdOn : null),
@@ -155,6 +155,10 @@ const ledges = {
 // ---- the lever, and what is behind the falls
 
 const lever = {
+  touchedBy:{
+    bobbin(it,w){return mended(w) && !w.kept(it) ? lever.use(it,w) : 'locked'},
+    key(it,w){return mended(w) && !w.kept(it) ? lever.use(it,w) : 'locked'},
+  },
   reach: 12,
   layer: 1,
   sign: { x: 0, y: -30 },
@@ -254,7 +258,9 @@ const dryroom = {
 
 export const sails = [
   { kind: ledges, id: 'mill-ledges', x: 1860, y: 218, w: 400, h: 100 },
-  { kind: sail, id: 'sail-hold', x: hub.x, y: foot, w: 22, h: 60 },
+  // The first pull rings the bell at the mill. After that the cord
+  // remains on the left and the traveller can grab a passing sail here.
+  { kind: sail, id: 'sail-hold', only: (w) => !!(w.game?.bells & 1), x: hub.x, y: foot, w: 20, h: 60 },
   { kind: lever, id: 'sails', x: 1684, y: shoulder.top, w: 14, h: 22, free: true },
   { kind: dryroom, id: 'dryroom', x: dry.x, y: dry.y, w: wide, h: tall },
 ]

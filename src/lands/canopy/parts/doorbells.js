@@ -24,7 +24,9 @@ const isUp = (it, w) => w.on(it.land, 'homes') || it.land.kept.bells.includes(it
 
 const bell = {
   layer: 1,
-  reach: 14,
+  reach: 8,
+  touchedBy: { bobbin:true, key:true },
+  toolPoint: (it)=>({x:it.x,y:it.y-4}),
   start(it, w) {
     it.door = it.homeX - it.side * out
     it.bright = isUp(it, w) ? 1 : 0
@@ -71,6 +73,17 @@ const bell = {
     for (let n = 0; n < parts; n++) {
       const [a, z] = [n / parts, (n + 1) / parts]
       rope(b, R(it.x + u * a * a), top + (end - top) * a, top + (end - top) * z, 7)
+    }
+    // A short piece of the missing ladder remains on the pull. One
+    // binding for each length of rope, in the same wood as the rungs.
+    const [height,wide,,wood,rim]=it.ladder
+    const l=R((wide-4)/2)
+    for(let i=0;i<height;i++) {
+      const y=R(top + (i+0.5)*(end-top)/height)
+      const x=R(it.x+u*((i+0.5)/height)**2)
+      b.d(ink,x-l-1,y-1,2*l+3,4)
+      b.d(it.bright>0.5?cream:rim,x-l,y,2*l+1,1)
+      b.d(wood,x-l,y+1,2*l+1,1)
     }
     spoon(b, R(it.x + u), end)
   },
@@ -135,11 +148,12 @@ function someone(it, b, w, l, t, n) {
 }
 
 /** One bell; `letter` is its house, whose floor lies at `sill` and is `wide` across. Its cord hangs beside the door. */
-export const doorbell = ({ letter, wide, sill, side = 1 }) => ({
+export const doorbell = ({ letter, wide, sill, ladder, side = 1 }) => ({
   kind: bell,
   id: 'bell-' + letter,
   era: 'now',
   letter,
+  ladder,
   wide,
   sill,
   free: true,

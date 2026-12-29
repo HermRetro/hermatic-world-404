@@ -66,6 +66,60 @@ playtest(
       for (let i = 0; i < 7; i++) step({})
       assert.ok(Math.abs(g.hero.x - x) < 6, 'Cannot reach ' + x + ' from ' + g.hero.x)
     }
+    // Try each fitting by hand. The first attempt at the mirror moves
+    // the light without writing a discovery.
+    function prepare({id,x}) {
+      const wait = (frames) => { for(let i=0;i<frames;i++) step({}) }
+      switch(id) {
+        case 'pine-hart':
+        case 'race-weight':
+        case 'prism-vein':
+          assert.equal(step({use:true}),'operate',id)
+          step({jump:true})
+          wait(125)
+          break
+        case 'lake-skiff':
+          walk(x-18)
+          walk(x+18)
+          break
+        case 'lake-launch':
+          walk(x-65)
+          walk(x)
+          break
+        case 'race-spring':
+          wait(95)
+          break
+        case 'race-gate':
+          walk(x-15)
+          break
+        case 'race-open':
+          walk(x+42)
+          walk(x-42)
+          walk(x)
+          break
+        case 'prism-lens':
+          walk(x-40)
+          walk(x)
+          break
+        case 'prism-mirror':
+          walk(x+16)
+          assert.equal(step({use:true}),'operate')
+          assert.ok(!loadProgress(local).errands.has(id))
+          walk(x-16)
+          break
+        case 'path-winch':
+        case 'path-mirror':
+          walk(x+50)
+          wait(15)
+          walk(x)
+          break
+        case 'path-signal':
+          walk(x-46)
+          walk(x+46)
+          walk(x)
+          break
+      }
+    }
     function climb(shaft) {
       walk(shaft.x)
       const down = g.hero.ground === shaft.top
@@ -94,6 +148,8 @@ playtest(
         walk(site.x)
         assert.equal(siteAt(g), site)
         assert.equal(action(g), site.label, site.id)
+        prepare(site)
+        assert.equal(action(g),site.label,site.id)
         assert.equal(step({ use: true }), site.kind, site.id)
         assert.equal(g.notice, site.notice)
         assert.ok(loadProgress(local).errands.has(site.id))

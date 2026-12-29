@@ -157,6 +157,67 @@ function use(g, label) {
   return event
 }
 
+function waitHere(g, n) {
+  for (let i = 0; i < n; i++) advance(g, {})
+}
+function awaken(g, kind) {
+  const at = (x) => walk(g, x)
+  switch (kind) {
+    case 'tide':
+      at(250)
+      waitHere(g, 80)
+      at(334)
+      assert.ok(!g.room.trial.ready, 'The float fell as she walked')
+      waitHere(g, 80)
+      g.hero.dir = -1
+      assert.equal(advance(g, { tool: true }), 'chime')
+      break
+    case 'glade':
+      at(277)
+      waitHere(g, 115)
+      at(378)
+      waitHere(g, 180)
+      assert.ok(!g.room.trial.ready)
+      at(277)
+      waitHere(g, 280)
+      break
+    case 'spring':
+      at(251)
+      use(g, 'Turn')
+      at(363)
+      use(g, 'Turn')
+      break
+    case 'dial':
+      at(321)
+      waitHere(g, 100)
+      assert.ok(!g.room.trial.ready)
+      at(385)
+      waitHere(g, 90)
+      break
+    case 'prism':
+      at(366)
+      use(g, 'Turn')
+      assert.deepEqual(g.room.trial.parts, [1, 1, 0])
+      at(270)
+      use(g, 'Turn')
+      break
+    case 'den':
+      for (const x of [276, 424]) {
+        at(x)
+        assert.ok(!g.room.trial.ready)
+        advance(g, { jump: true })
+        waitHere(g, 100)
+      }
+      break
+    case 'orbit':
+      for (const x of [420, 344, 420, 268, 344]) {
+        at(x)
+        use(g, 'Tap')
+      }
+  }
+  assert.ok(g.room.trial.ready, kind)
+}
+
 for (const gate of thresholds)
   test('Environmental discovery · ' + gate.place.name, () => {
     const g = newGame(),
@@ -190,6 +251,10 @@ for (const gate of thresholds)
     walk(g, link.x + link.run)
     use(g, 'Climb')
     assert.equal(g.room.floor, link.top)
+    walk(g, device.x + 16)
+    assert.equal(use(g, 'Touch'), 'turn')
+    assert.ok(!g.discoveries.has(device.unlock))
+    awaken(g, place.kind)
     walk(g, device.x + 16)
     g.hero.dir = 1
     assert.equal(use(g, 'Awaken'), 'unlock')

@@ -1,10 +1,11 @@
+import { equipped } from '../../../game/inventory.js'
 import { cream, ink, peach } from '../../../art/brush.js'
 import { emit } from '../../../lighting/lights.js'
 import { ring } from '../../kit/ring.js'
 import { mention } from '../../kit/parts/notes/shared.js'
 import { write } from '../../kit/text/write.js'
 import { signs } from '../texts.js'
-import { journey, minute } from './journey.js'
+import { journey, last, minute } from './journey.js'
 
 // Compartment 4. Everybody on board has a reason for not opening it. It is not locked, it is shy: whoever plays
 // the tune that leads home below it is let in, and finds a bed of just the right length, made up in black and
@@ -57,7 +58,7 @@ function room(b, it, w, t) {
   ctx.rect(x + pane.x, y + pane.y, pane.w, pane.h)
   ctx.clip()
   ctx.translate(x + pane.x, y + pane.y)
-  journey(b, pane.w, pane.h, w.on(land, 'whistle') ? (it.lies ? it.u : 0.03) : null, t, true)
+  journey(b, pane.w, pane.h, w.on(land, 'whistle') ? (it.lies ? it.u : 0.03) : null, t, true, w.on(land,'answered'), w.reduced)
   const down = Math.round(pane.h * 0.62 * (1 - it.blind))
   if (down > 1) {
     d('#5d566f', 0, 0, pane.w, down)
@@ -112,7 +113,7 @@ function outlook(b, it, w, t) {
   ctx.rect(x, y, W, H)
   ctx.clip()
   ctx.translate(x, y)
-  journey(b, W, H, it.u, t, it.met)
+  journey(b, W, H, it.u, t, it.met, w.on(it.land,'answered'), w.reduced)
   ctx.restore()
 }
 
@@ -124,6 +125,13 @@ function lying(it, w, h, input, dt) {
   h.dir = 1
   h.vx = h.vy = 0
   h.sit = (h.sit ?? 0) + dt
+  // The figure waves at the window just once. Answering with the flag
+  // leaves a signal at the house, even on a later journey.
+  if (input.tool && equipped(w)==='flag' && it.u>=last && !w.on(it.land,'answered')) {
+    w.set(it.land,'answered',true,true)
+    w.noise('whistle',it.x,it.y-40,{soft:true})
+    w.save()
+  }
   const moves = input.left || input.right || input.jump || input.upTap || input.drop || input.use
   if (hold.age < 0.3 || !moves) return
   h.hold = null
@@ -134,6 +142,7 @@ function lying(it, w, h, input, dt) {
 
 const kind = {
   layer: 0,
+  both:true,
   reach: 10,
   sign: { x: 0, y: -4 },
   start(it, w) {

@@ -100,6 +100,12 @@ const kind = {
     for (const [n, one] of it.at.entries()) follow(it, w, h, n, one, dt)
   },
   paint(it, b, w) {
+    if(it.down>0 && it.joined.length && !w.on(it.land,it.sets)){
+      // One seed beside the first passenger for each second left.
+      const first = it.at[it.joined[0]]
+      const left = Math.ceil(patience-it.down)
+      for(let n=0;n<left;n++) b.d(peach,first.x-6+4*n,first.y-14,2,2)
+    }
     for (const [n, { x, y, dir, sits }] of it.at.entries()) {
       const looks = sits && Math.floor(it.clock * 0.9 + n * 0.37) % 5 === 0 ? 'peck' : 'sit'
       it.wings.draw(it, b, w, n, x, y, dir, sits ? looks : 'fly')
@@ -120,6 +126,13 @@ function invite(it, w, h) {
     // Whoever runs is left alone.
     if (it.joined.length && it.down > 0.3 && !it.stood) away(it, w, h)
     return
+  }
+  // A short whistle calls them back from the verge before they go.
+  const answer=w.gear.tools.pocket.last
+  if (it.joined.length && answer?.tool==='flag' && it.heard!==answer.at) {
+    it.down=0
+    it.heard=answer.at
+    w.noise('bird',h.x,h.y-35,{volume:0.5})
   }
   if (it.down > patience && it.joined.length) return away(it, w, h)
   if (!h.gliding) return

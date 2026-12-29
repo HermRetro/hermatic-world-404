@@ -204,7 +204,9 @@ export function millLife(b, g, t) {
   for (const x of [186, 338]) flicker(b, x, -222, t)
   flicker(b, 165, -90, t)
   flicker(b, 316, -88, t)
-  const rate = on ? 0.72 : 0.14
+  const m = g.room.mechanism
+  const wound = m?.wound ?? 0
+  const rate = on || wound >= 1 ? 0.72 : 0.14
   drive(b, 241, -212, t * rate)
   pinion(b, 307, -212, -t * rate * 1.5)
   grinder(b, 257, -69, t * rate * 1.25)
@@ -217,6 +219,19 @@ export function millLife(b, g, t) {
     }
   }
   lever(b, 135, -144, on)
+  if(!on){
+    // A short roller path under the wheel. The ratchet keeps the distance
+    // she has walked, even when she steps off or turns round.
+    const tried = g.world.ticks - m?.tug < 134
+    d(ink,204,-153,74,10)
+    for(let i=0;i<9;i++){
+      const c = i < Math.round(9*wound) ? cream : tried ? peach : rose
+      b.disk(c,209+i*8,-148,3)
+      b.disk(ink,209+i*8,-148,1)
+    }
+    b.line(ink,143,-165,206,-148,3)
+    b.line(wound >= 1 ? cream : rose,143,-164,206,-147)
+  }
   if (g.world.zones[g.region].night > 0.5) {
     const x = 302 + Math.round(S(t * 1.5) * 13),
       side = C(t * 1.5) > 0 ? 1 : -1

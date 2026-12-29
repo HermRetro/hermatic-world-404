@@ -3,10 +3,9 @@ import { playtest } from '../helpers/playtest.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { launch } from '../../tools/browser.mjs'
-import { arrive, patience } from '../helpers/site.mjs'
-import manifest from '../../dist/manifest.json' with { type: 'json' }
+import { arrive, patience, manifest, roadBuild } from '../helpers/road-site.mjs'
 
-// Serve the real export at a missing nested page. Stall only post-startup
+// Serve the road editor fixture at a missing nested page. Stall only post-startup
 // modules, without depending on the bundler's private chunk names.
 async function open(t, { startupOnly = false } = {}) {
   const browser = await launch()
@@ -31,7 +30,7 @@ async function open(t, { startupOnly = false } = {}) {
       return route.fulfill({
         status: 404,
         contentType: 'text/html',
-        body: readFileSync('dist/404.html'),
+        body: readFileSync(roadBuild + '/404.html'),
       })
     const name = pathname.slice(1)
     if (!Object.hasOwn(manifest.files, name)) return route.abort()
@@ -40,7 +39,7 @@ async function open(t, { startupOnly = false } = {}) {
       await hold.promise
       if (fail) return route.abort('internetdisconnected')
     }
-    return route.fulfill({ path: 'dist/' + name })
+    return route.fulfill({ path: roadBuild + '/' + name })
   })
   await page.addInitScript(() => {
     let callback,
@@ -64,7 +63,7 @@ async function open(t, { startupOnly = false } = {}) {
   const scripts = Object.keys(manifest.files).filter((f) => f.endsWith('.js'))
   const here = scripts.filter((f) => seen.has(f))
   assert.ok(scripts.length - here.length >= 8)
-  const bytes = here.reduce((n, f) => n + statSync('dist/' + f).size, 0)
+  const bytes = here.reduce((n, f) => n + statSync(roadBuild + '/' + f).size, 0)
   assert.ok(bytes < 1600 * 1024, 'The first minutes exceeded their budget: ' + bytes)
   if (startupOnly) return
   // The lake arrives on the way to the jetty. Only the voyage is left to stall.

@@ -36,6 +36,9 @@ const kind = {
     else w.noise(how === 'waits' ? 'clack' : 'knock', it.x, it.y - 20)
   },
   step(it, w, dt) {
+    // She may jump again while the water is still in the long pipe.
+    // Keep the catches seated for the whole trip, even if she taps the plate.
+    it.locked = !!houseOf(it.land).busy || !!it.land.state.crossing
     const pressed = w.time < it.until
     if (it.pressed && !pressed && it.how === 'refuses' && w.hero.ground === it) {
       // It gives her back what she brought.
@@ -61,6 +64,16 @@ const kind = {
     d('#ed965b', x - 30, y + 2, 60, 2)
     for (let u = 8; u < it.w; u += 17) d('#ed965b', x - half + u, y + 5, 2, 2)
     for (let u = -24; u < 26; u += 6) d('#54303f', x + u, y + 4, 3, 1)
+    for (const side of [-1,1]) {
+      const u=x+(half-8)*side
+      const v=R(it.homeY)-it.h
+      d(ink,u-4,v-9,8,10)
+      d(brass.body,u-3,v-8,6,9)
+      d(brass.dark,u-2,v-8,4,8)
+      const catchY = it.locked ? v-2 : v-8
+      d(it.locked?'#e37a55':'#c5efe0',u-3,catchY,6,3)
+      if(it.locked) d(brass.rim,u-(side>0?9:0),catchY+1,9,2)
+    }
     // The coil that brings it up again.
     for (let v = y + 11; v < R(it.homeY) - 1; v += 3) d('#6d8799', x - 8, v, 17, 1)
   },

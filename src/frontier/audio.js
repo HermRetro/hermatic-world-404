@@ -28,7 +28,9 @@ const phrases = {
 
 function chimeKey(g) {
   // The three submerged bells sound low to high in order of decreasing size.
-  const index = puzzleStops.findIndex((x) => Math.abs(g.away.hero.x - x) < 50)
+  // A stored ring or a remote pull can sound a different bell from
+  // the one above her head.
+  const index = g.away.rang?.index ?? puzzleStops.findIndex((x) => Math.abs(g.away.hero.x - x) < 50)
   const keys = g.away.zone.id === 'drowned' ? [57, 62, 50] : [62, 69, 74]
   return keys[index] ?? 74
 }

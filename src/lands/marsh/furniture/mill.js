@@ -48,7 +48,8 @@ const runner = (b, x, y, turn) => {
 }
 const millstones = toy({
   id: 'millstones',
-  w: 76,
+  w: 36,
+  reach: 8,
   h: 40,
   word: prompts.push,
   lasts: 2.6,
@@ -91,32 +92,9 @@ const folk = {
       b.d(pen, x + way * 2, 13)
     }
   },
-  /** A mole: mostly keel. */
-  mole(b) {
-    b.d(pen, 8, 15, 21, 1)
-    for (let v = 0; v < 9; v++)
-      for (const side of [-1, 1]) b.d(pen, 18 + side * R(10 - (v * v) / 9), 16 + v, 1, 1)
-    b.d(pen, 14, 11, 4, 2)
-    b.d(pen, 20, 11, 4, 2)
-    b.d(faded[2], 18, 13, 2, 2)
-  },
-  /** A round one that has gone down by the bow, with bubbles. */
-  sunk(b) {
-    b.line(pen, 9, 9, 28, 19)
-    b.line(pen, 9, 9, 11, 18)
-    b.line(pen, 11, 18, 23, 25)
-    b.line(pen, 23, 25, 28, 19)
-    for (const [x, y] of [
-      [30, 13],
-      [32, 9],
-      [29, 5],
-    ])
-      b.d('#3a6a70', x, y, 2, 2)
-    b.d('#3a6a70', 3, 15, 31, 1)
-  },
 }
 /** Paper on a nail. It lifts when somebody touches it, and hangs straight again. */
-function sketch(name, { dx = 0, dy = 0, tilt = 0 } = {}) {
+function sketch(name, { dx = 0, dy = 0 } = {}) {
   const sheet = still(38, 32, (b, w, h) => {
     b.d(ink, 0, 1, w, h - 1)
     b.d(paper[1], 1, 2, w - 2, h - 3)
@@ -130,7 +108,8 @@ function sketch(name, { dx = 0, dy = 0, tilt = 0 } = {}) {
   })
   return toy({
     id: 'sketch-' + name,
-    w: 36,
+    w: 26,
+    reach: 7,
     h: 30,
     dx,
     dy,
@@ -139,9 +118,9 @@ function sketch(name, { dx = 0, dy = 0, tilt = 0 } = {}) {
     word: prompts.touch,
     does: (it, w) => void w.noise('paper', it.x, it.y - 14),
     paint(b, x, y, u) {
-      sheet(b.ctx, x + tilt, y - (u ? R(3 * S(u * Math.PI)) : 0))
-      b.d(ink, x + tilt - 1, y - 32, 3, 3)
-      b.d(faded[4], x + tilt, y - 32, 1, 1)
+      sheet(b.ctx, x, y - (u ? R(3 * S(u * Math.PI)) : 0))
+      b.d(ink, x - 1, y - 32, 3, 3)
+      b.d(faded[4], x, y - 32, 1, 1)
     },
   })
 }
@@ -203,8 +182,6 @@ export const mill = [
     onlyIf((w) => !fallen(w), sketch('broad', { dy: -16, dx: 2 })),
   ),
   at(264, 20, sketch('pair', { dy: -48, dx: -8 })),
-  at(266, 20, sketch('mole', { dy: -40, dx: 4, tilt: 1 })),
-  at(273, 17, sketch('sunk', { dy: -14, dx: 10 })),
   at(276, 20, { kind: corner, w: 10, h: 144, dx: 6 }),
   at(264, 20, { kind: sacks, w: 56, h: 38 }),
   at(270, 27, { kind: marks, w: 26, h: 58, dx: -14 }),

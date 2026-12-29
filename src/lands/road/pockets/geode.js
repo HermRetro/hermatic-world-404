@@ -17,15 +17,21 @@ const points = [
 ]
 
 const stones = {
+  touchedBy:{fork:true,bobbin:true},
   layer: -1,
   sign: { x: 0, y: -8 },
   start(it) {
     it.rung = -9
+    it.voice = 0
   },
   prompt: () => prompts.tap,
   use(it, w) {
+    const voice=w.hero.x < it.x ? 1 : 3
+    const duet=w.time-it.rung<2.5 && it.voice && it.voice!==voice
     it.rung = w.time
-    w.play(it, w.hero.x < it.x ? 1 : 3, { name: 'glass', up: 30, color: cool })
+    it.voice=voice
+    if(duet) done(w,it,{sets:'second'})
+    w.play(it, voice, { name: 'glass', up: 30, color: cool })
     return 'operate'
   },
   hear(it, w, { name }) {
@@ -47,7 +53,7 @@ const stones = {
     for (const [n, [u, tall, lean]] of points.entries()) spike(b, left + u, it.y, tall, lean, n)
     for (const [n, [u, tall, lean]] of points.entries())
       spike(b, left + ((u + 17) % 78) + 1, it.y - 64, -tall * 0.55, -lean, n + 1)
-    const wink = w.reduced ? 0 : Math.floor(t * 0.7) % points.length
+    const wink = rings ? (it.voice === 1 ? 4:1) : w.reduced ? 0 : Math.floor(t * 0.7) % points.length
     const [u, tall, lean] = points[wink]
     b.d('#ffffff', left + u + lean, it.y - tall + 2, 2, 2)
   },

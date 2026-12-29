@@ -162,6 +162,7 @@ const clock = (id) =>
 const steps = [1.1, 1.6, 2.1]
 const doorbell = toy({
   id: 'doorbell',
+  touchedBy: { bobbin: true, key: true },
   w: 12,
   h: 40,
   asks: 'Ring',
@@ -202,7 +203,8 @@ const doorbell = toy({
 // The bench for whoever has walked as far as one can. The boards are worn in two places, and in a third.
 const bench = toy({
   id: 'end-bench',
-  w: 40,
+  reach: 3,
+  w: 34,
   h: 28,
   layer: -2,
   asks: 'Knock',
@@ -230,7 +232,6 @@ const bench = toy({
 
 // A round pebble on the last stone but one. Kicked over the edge it is not heard again. Next time another
 // one lies there, or the same.
-// It lies before the lamp, so that the last squares of the road are free for whoever wants to hold something up.
 const pebble = toy({
   id: 'pebble',
   w: 10,
@@ -268,8 +269,10 @@ const hole = (n) =>
   toy({
     id: 'wind-' + n,
     w: 14,
-    h: 26,
+    h: 16,
+    reach: 5,
     layer: -4,
+    touchedBy: { fork: true, umbrella: true },
     asks: 'Cover',
     does: (it, w) => void w.play(it, n, { name: 'hum', sound: 'organ', up: 30, over: 20 }),
     draw({ d, disk }, now) {
@@ -283,7 +286,7 @@ const hole = (n) =>
 
 export const road = [
   at(5, 33, milestone),
-  at(17, 33, clock('clock-1')),
+  at(15, 32, clock('clock-1')),
   at(23, 33, fence, perched({ id: 'fence-birds', seats, shy: 110, w: 210 })),
   at(31, 33, roadsign),
   at(34, 32, clock('clock-2')),
@@ -305,5 +308,5 @@ export const road = [
     }),
   ),
   at(89, 33, bench),
-  at(92, 33, pebble),
+  at(95, 33, { ...pebble, reach: 3 }),
 ]

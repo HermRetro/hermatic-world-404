@@ -109,7 +109,7 @@ function coats({ d }, w) {
 // Desk and bench of iron and wood, one row above the other up the wall.
 function rows(b, w) {
   const d = lying(b, w, 'right')
-  for (const u of [8, 41]) {
+  for (const u of [3]) {
     d(dim[0], u, 0, 27, 2)
     d(dim[2], u + 5, 0, 3, 19)
     d(dim[2], u + 20, 0, 2, 11)
@@ -124,10 +124,10 @@ function rows(b, w) {
 }
 
 export const school = [
-  piece(150, 151, 17, 218, rows),
+  piece(150, 151, 5, 32, rows),
   piece(146, 151, 10, 32, clock, { dy: 5 }),
   piece(148, 151, 14, 48, locker, { dy: 5 }),
-  piece(146, 151, 17, 48, bookcase),
+  piece(146, 151, 8, 48, bookcase),
   piece(138, 143, 10, 32, desk),
   piece(126, 133, 13, 48, coats),
 ]

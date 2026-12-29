@@ -122,6 +122,7 @@ export const pile = (more) => ({
 })
 
 const ringKind = {
+  touchedBy: {bobbin:true},
   layer: 0,
   reach: 14,
   // Under the pile there is nothing to be had.

@@ -17,7 +17,7 @@ const x = (col) => left + col * 16
 const y = (row) => top + row * 16
 const roofs = Array.from({ length: 10 }, (_, n) => [n, 0])
 // Where she has one of the red cords in sight, indoors.
-const beside = [30, 76, 86, 149, 205, 264, 303, 354].map((col) => ({
+const beside = [30, 77, 86, 151, 181, 205, 263, 303, 354].map((col) => ({
   left: x(col - 9),
   right: x(col + 9),
   top: y(20),

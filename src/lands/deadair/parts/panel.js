@@ -5,7 +5,7 @@ import { done } from '../../kit/parts/finds/done.js'
 import { loanOf } from '../../kit/parts/loads/lent.js'
 import { rest } from '../../kit/parts/loads/rest.js'
 import { spring } from '../../kit/parts/movers/machinery.js'
-import { channelOf } from '../channels.js'
+import { channelOf, tune } from '../channels.js'
 import { programmes } from '../rooms/programmed.js'
 
 // Four holes in brass that want a valve each. A valve stays on the programme it was put in on, like everything else
@@ -117,18 +117,41 @@ const board = decor({
   },
 }).paint
 
+// Glass sings back on the frequency where it was fitted. A probe finds
+// the next occupied channel, never moves a valve between holes.
+function listen(it, w) {
+  const { land } = it
+  const now = channelOf(land.state)
+  const occupied = socketsOf(land).filter((one) => loanOf(w, one))
+  for (let i = 0; i < 4; i++) {
+    const channel = ((now + i) % 4) + 1
+    const one = occupied.find((other) => other.channel === channel)
+    if (!one) continue
+    if (channel !== now && !tune(land, w, channel)) return 'locked'
+    w.play(one, channel - 1, { name: 'fork-hum', up: 44, range: 120 })
+    it.shown = land.state.shown
+    it.ghosts = occupied.filter((o) => o.channel === channel).map((o) => ({ hole: o.hole, at: w.time }))
+    return 'operate'
+  }
+  return shiver(it, w)
+}
+
 const kind = {
   layer: -2,
+  touchedBy: { fork: listen },
+  acceptsTool: (it, w) => !it.land.state.slip && !sent(w, it),
   start(it, w) {
     it.lean = sent(w, it) ? 1 : -1
     it.leanV = it.tried = 0
     it.shown = null
+    it.shiver = 0
     it.ghosts = []
   },
   step(it, w, dt) {
     const { land } = it
     spring(it, 'lean', sent(w, it) || it.tried > 0 ? 1 : -1, dt, 210, 13)
     it.tried = Math.max(0, it.tried - dt)
+    it.shiver = Math.max(0, it.shiver - dt)
     const { shown } = land.state
     // What was just there goes on glowing for a moment after the channel has turned away from it.
     if (it.shown && shown !== it.shown)
@@ -155,6 +178,7 @@ const kind = {
       if (left > 0) emit(b.ctx, x + across(hole), y - 47, 26, '#ffcc87', 0.7 * left)
       if (left > 0.3) b.d('#ffcc87', x + across(hole) - 1, y - 52, 3, 7)
     }
+    if (it.shiver) for (let n = 0; n < 4; n++) b.d('#ed965b', x + across(n) - 5, y - 32, 10, 3)
     if (lit) for (let n = 0; n < 4; n++) burning(b, x + across(n), y - waist, w, t, n)
     lever(b, it, x + 50, y - 20)
   },
@@ -196,6 +220,7 @@ export const mastSwitch = (options) => ({
   kind: {
     reach: 8,
     first: () => 4,
+    touchedBy: { bobbin: true, key: true },
     prompt: (it, w) => (sent(w, it) ? null : 'Switch'),
     use(it, w) {
       const { land } = it

@@ -146,4 +146,8 @@ export function field(b, g, t, night) {
   }
   for (let j = -4; j <= 4; j++) d(peach, j * 12, 65, 1, j % 2 ? 3 : 6)
   for (let side of [-1, 1]) d(cream, side * 65 - 8, 0, 17)
+  if(at < 1) {
+    // The stop has three teeth. One stays down after each slip.
+    for(let i=0;i<3;i++) d(i < past ? cream : peach,-72+i*6,i<past?-3:-8,3,i<past?4:8)
+  }
 }

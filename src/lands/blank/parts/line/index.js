@@ -8,6 +8,7 @@
 import { fits } from '../../../kit/body.js'
 import { colOf, leftOf, rowOf, size, topOf } from '../../../kit/tiles.js'
 import { onward, endOf } from './route.js'
+import { drying, flick, tip } from './nib.js'
 import { paper } from './sheet.js'
 import { strands } from './strands.js'
 import { cornerAhead, goesOn } from './surface.js'
@@ -22,6 +23,8 @@ const foothold = {
   always: true,
   floorAt: { kind: 'boards', slip: slide, firm: true, hers: true },
   steps: 'paper',
+  touchedBy: { ink: flick },
+  toolPoint: tip,
   start(it) {
     Object.assign(it, { on: null, next: {}, left: null })
     it.land.state.foot = it
@@ -139,7 +142,12 @@ function look(it, w, h, dt) {
   for (const way of [-1, 1]) {
     const corner = it.on ? endOf(it.on, way) : h.ground ? cornerAhead(w, h, it.land, it, way) : null
     if (!corner) continue
-    it.next[way] = it.on ? fromLine(it, w, h, corner, way, choice) : offGround(it, corner, way, choice)
+    const fresh = drying(it, w, h, corner, way)
+    it.next[way] = fresh
+      ? { ...fresh, edge: corner.edge }
+      : it.on
+        ? fromLine(it, w, h, corner, way, choice)
+        : offGround(it, corner, way, choice)
   }
   const way = Math.sign(h.vx)
   const next = way && !it.on && it.next[way]

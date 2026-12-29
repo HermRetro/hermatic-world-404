@@ -43,6 +43,7 @@ function answer(it, w) {
   const { round, land } = it
   const hits = round.right.filter(Boolean).length
   round.hits = hits
+  it.heard=round.right
   if (hits < 4) return void w.noise('clack', it.x, it.y - 30, { soft: true })
   w.set(land, 'verse-' + (round.verse + 1), true, true)
   it.out[round.verse] = w.time
@@ -57,18 +58,29 @@ function answer(it, w) {
 }
 
 const kind = {
+  touchedBy:{
+    umbrella:true,
+    fork(it,w) {
+      // Resonance picks out which pipes still agree with the last attempt.
+      if(!it.heard) return 'locked'
+      it.listen=w.time+4
+      return 'operate'
+    },
+  },
   layer: -4,
   reach: 8,
   mark: (it, w) => (w.kept(it) ? null : 'left'),
   start(it, w) {
     it.round = null
-    it.sung = null
+    it.sung = it.heard = null
+    it.listen = -1
     it.tread = -9
     // When each stop was pulled out while she was here.
     it.out = verses.map(() => null)
   },
   prompt: (it) => (it.round ? null : 'Tread'),
   use(it, w) {
+    it.listen = -1
     it.tread = w.time
     w.noise('great-breath', it.x, it.y - 20)
     // While water runs there is not enough wind for a note.
@@ -132,7 +144,7 @@ const kind = {
     }
     // Four little lamps on the cornice say how many of them were right, not which.
     for (const [i, u] of lamps.entries()) {
-      const on = round?.hits > i || w.kept(it)
+      const on = w.kept(it) || (it.heard && w.time<it.listen ? it.heard[i] : round?.hits > i)
       d(ink, x + u - 3, y - 83, 6, 7)
       d(brass.dark, x + u - 2, y - 78, 4, 2)
       d(on ? '#fff3bb' : '#23646f', x + u - 2, y - 82, 4, 4)

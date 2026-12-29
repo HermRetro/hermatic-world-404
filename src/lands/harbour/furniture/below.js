@@ -122,16 +122,16 @@ const leathers = [
   [silk[1], silk[2]],
   ['#5d6787', '#aebbd0'],
 ]
-const rack = (way) => (b, w, h) => {
+const rack = (b, w, h) => {
   for (const u of [1, w - 4]) slab(b, u, 1, 3, h - 1, wood)
   for (let n = 0; n < 3; n++) {
     const y = h - 2 - n * 14
     slab(b, 3, y - 2, w - 6, 2, wood)
     for (let u = 0; u < 3; u++) {
-      // One left boot has never been claimed on either side.
-      if (way > 0 && n === 2 && u === 1) continue
-      const [tone, lit] = leathers[(u * 2 + n + (way > 0 ? 1 : 0)) % 4]
-      shoe(b, 11 + u * 13, y - 2, way, tone, lit)
+      // One left boot has never been claimed.
+      if (n === 2 && u === 1) continue
+      const [tone, lit] = leathers[(u * 2 + n + 1) % 4]
+      shoe(b, 11 + u * 13, y - 2, u%2 ? -1 : 1, tone, lit)
     }
   }
 }
@@ -186,8 +186,7 @@ const pocket = [
     },
     { dx: 8 },
   ),
-  stands(93, 72, 46, 46, rack(-1), { dx: -8 }),
-  stands(96, 72, 46, 46, rack(1), { dx: -6 }),
+  stands(94, 72, 46, 46, rack),
   // Umbrellas that have lost their cloth, in the barrel that lost its bottom.
   stands(
     98,

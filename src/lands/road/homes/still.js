@@ -104,7 +104,7 @@ const spring = lift({
 })
 
 export const still = [
-  foremost('still'),
+  foremost('still', { after: 'road/ice', tones: ['#2e4263', '#a4ccea'] }),
   cascade,
   birds('still', middle, -420),
   afterwards('still', [

@@ -37,6 +37,14 @@ const leaves = { 2: leaf(2), 3: leaf(3) }
 
 const kind = {
   layer: 5,
+  // Call one neighbour to a bare pad. A tape brings the whole pond.
+  touchedBy: { flag(it,w) {
+    it.guest=w.time+7
+    it.since=0
+    w.noise('splash',it.x,it.y)
+    return 'operate'
+  }},
+  acceptsTool:(it,w)=>!it.down && !it.held && !(it.guest>w.time),
   start(it) {
     it.y = it.homeY
     it.lies = 0
@@ -98,7 +106,16 @@ const kind = {
       b.d('#27443f', x + 4 + Math.round(3 * Math.sin(v * 0.08)), it.homeY - it.h + v, 2, 3)
     if (it.down) return
     leaves[it.cols](b.ctx, x, it.y - it.h + 8)
-    if (it.guest > w.time) sitting(it, b, w, t, { x, y: it.y - it.h, dir: it.homeX % 32 > 15 ? 1 : -1 })
+    if (it.guest > w.time) {
+      const leaving = it.guest - w.time < 1.5
+      const dir = (it.homeX % 32 > 15 ? 1 : -1) * (leaving ? -1 : 1)
+      sitting(it, b, w, t, { x, y: it.y - it.h, dir })
+      if (leaving) {
+        const edge = x + dir * (it.w / 2 + 3)
+        b.d('#a9cfc4', edge - 2, it.y - 3, 5)
+        b.d('#75ada9', edge + dir * 4 - 1, it.y, 3)
+      }
+    }
   },
 }
 

@@ -134,8 +134,8 @@ const bedroom = [
   at(92, 11, lamp({ look: 'candle', dx: -11, dy: -12, radius: 84 })),
 ]
 
-/** Thirty-one jars on four boards. The gap is Tuesday. A finger along them and each has a tone of its own. */
-const [across, gap] = [8, 12]
+/** Fourteen jars on three boards. The gap is Tuesday. A finger along them and each has a tone of its own. */
+const [across, gap] = [5, 7]
 const jars = at(
   95,
   11,
@@ -149,9 +149,10 @@ const jars = at(
     word: prompts.tap,
     does: (it, w) => void w.noise('glass-note', it.x, it.y - 30, { note: (it.times * 3) % 8 }),
     paint(b, x, y, u, it) {
-      const last = (it.times * 5) % (4 * across)
-      for (let row = 0; row < 4; row++) {
-        const v = y - 8 - row * 18
+      const tapped = (it.times * 3) % (3 * across - 1)
+      const last = tapped < gap ? tapped : tapped + 1
+      for (let row = 0; row < 3; row++) {
+        const v = y - 8 - row * 21
         shelf(b, x - 33, v, 66)
         for (let n = 0; n < across; n++) {
           const own = row * across + n
@@ -159,7 +160,7 @@ const jars = at(
           const sounds = u && own === last
           jar(
             b,
-            x - 28 + n * 8,
+            x - 24 + n * 12,
             v - (sounds ? 1 : 0),
             12,
             0.25 + ((own * 7) % 10) / 14,

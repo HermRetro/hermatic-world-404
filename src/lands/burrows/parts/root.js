@@ -158,7 +158,30 @@ function crumbs(it, w) {
       return void w.puff({ x, y: y + v + 2, count: 1, spread: 8, gravity: 260, life: 0.6, colors: ['#7a3f49', '#c57351'] }) // prettier-ignore
 }
 
+// It takes just as long for an echo to come out as it would for a parcel.
+// There is no guessing which of two mouths will deliver the stone.
+function knock({root,end},w) {
+  root.echo={end, at:w.time}
+  end.puffed=w.time
+  w.noise('knock',end.u,end.v)
+  if (w.hero.ground && !w.hero.vx) {
+    const far=other(root,end)
+    w.glance(far.u,far.v,1.8)
+  }
+}
+
+function answer(it,w) {
+  const {end,at}=it.echo
+  if(w.time-at<(it.takes ?? Math.max(shortest,it.line.length/pace)))return
+  const far=other(it,end)
+  it.echo=null
+  far.puffed=w.time
+  w.call('knock',far.u,far.v,far.thing,144)
+}
+
 const ear = {
+  touchedBy: { bobbin: knock, fork: knock },
+  acceptsTool: ({root},w)=>w.meets(root)&&!root.inside&&!root.vine,
   always: true,
   layer: -2,
   reach: 12,
@@ -194,7 +217,7 @@ const kind = {
     it.mouths = mouths
     it.line = grown(points)
     it.halts = []
-    it.inside = it.vine = it.last = null
+    it.inside = it.vine = it.last = it.echo = null
     it.said = it.twitched = -9
     const { left, right, top, bottom } = it.line
     const way = lined({ track: bark({ middle, thick: 6 }) }, it, w).back
@@ -213,6 +236,7 @@ const kind = {
     }
   },
   step(it, w, dt) {
+    if (it.echo) answer(it,w)
     if (it.inside) move(it, w, dt)
     // What somebody gave her lies `still` until she has had it in her hands.
     if (w.carried?.still) w.carried.still = false
@@ -225,6 +249,15 @@ const kind = {
         for (const end of it.mouths) if (before(end, one)) return swallow(it, w, one, end)
   },
   paint(it, b, w) {
+    if(it.echo&&!it.inside&&!it.vine){
+      const {end,at}=it.echo
+      const u=Math.min(1,(w.time-at)/(it.takes ?? Math.max(shortest,it.line.length/pace)))
+      if(w.reduced)glow(it,b,w,(end.which?1-u:u)*it.line.length)
+      else {
+        const {x,y}=it.line.at((end.which?1-u:u)*it.line.length)
+        if (!buried(w,x,y-middle)) b.disk('#fff3bb',R(x),R(y)-middle,4,2)
+      }
+    }
     const { s } = it.inside ?? it.vine ?? {}
     if (s === undefined || s < 8 || s > it.line.length - 8) return
     if (w.reduced) return glow(it, b, w, s)

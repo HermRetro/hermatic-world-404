@@ -2,6 +2,7 @@ import { ink } from '../../../../art/brush.js'
 import { size } from '../../../kit/tiles.js'
 import { toward } from '../../../kit/numbers.js'
 import { flying, limp, long, pinned, spreadOut, words } from '../../look/flags.js'
+import { handsFree, remember } from './signal.js'
 import { prints } from '../../texts.js'
 import { lines, read, weathers } from './grammar.js'
 
@@ -15,7 +16,7 @@ const [first, then] = [0.38, 0.17]
 const [pole, twist, light] = ['#452b3e', '#8a5a4c', '#d48a59']
 
 const wordsOf = (it, w) => (it.bare ? [] : [...words, ...(it.more?.(it.land, w) ?? [])])
-const limpNow = (it, w) => it.calm === true || (!!it.calm && w.meets(it, it.calm))
+const limpNow = (it, w) => !it.draft && (it.calm === true || (!!it.calm && w.meets(it, it.calm)))
 const same = (a, b) => a.every((one, n) => one === b[n])
 /** The one sentence that stays when she goes: what the mast of the sky has asked for. */
 const stays = (it) => it.up && weathers.includes(read(it.clips)?.thing)
@@ -46,8 +47,10 @@ function lower(it, w) {
   announce(it, w)
 }
 
-function hoist(it, w, h) {
-  h.hold = it.hand = null
+function hoist(it, w) {
+  if (it.hand && w.hero.hold === it.held) w.hero.hold = null
+  it.hand = null
+  remember(it)
   it.up = it.hers = true
   it.rise = it.pinned ? 0.6 : 0
   w.call('ropes', it.x, it.y, it, 160)
@@ -121,7 +124,7 @@ function handle(it, w, h, input, dt) {
     h.buffer = h.coyote = 0
     return
   }
-  if (up || (input.use && it.clips.some(Boolean))) return hoist(it, w, h)
+  if (up || (input.use && it.clips.some(Boolean))) return hoist(it, w)
   if (input.use) return void (h.hold = it.hand = null)
   if (down) {
     hand.clip = (hand.clip + 1) % clips
@@ -134,11 +137,13 @@ function handle(it, w, h, input, dt) {
 }
 
 const lineKind = {
+  ...handsFree(wordsOf,lower,hoist),
   // What is said counts wherever she is meanwhile.
   always: true,
   layer: -3,
   reach: 10,
   start(it) {
+    it.draft = 0
     it.flies = !!it.clips0
     it.first = Array.from({ length: clips }, (_, n) => it.clips0?.[n] ?? null)
     home(it)
@@ -172,6 +177,7 @@ const lineKind = {
     return 'operate'
   },
   step(it, w, dt) {
+    if (it.draft) it.draft = Math.max(0,it.draft-dt)
     if (it.answer && w.time >= it.answer.at) {
       w.noise('thread', it.x, it.y - 30, { note: it.answer.note, volume: 0.5 })
       it.answer = null
@@ -296,6 +302,7 @@ export const line = ({ mast, says, pinned: wide = 0, ...more }) => ({
 
 /** Takes everything down that she has hoisted: she has gone. */
 export function strikeAll(land) {
+  delete land.state.sent
   for (const it of land.things)
     if (it.kind === lineKind && !stays(it) && (it.up !== it.flies || !same(it.clips, it.first))) home(it)
 }

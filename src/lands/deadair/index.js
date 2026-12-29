@@ -17,8 +17,8 @@ import { rooms } from './rooms/index.js'
 import { secrets } from './secrets/index.js'
 import { toys } from './toys/index.js'
 
-// The inside of a television that nobody has switched off. Ground is noise and air is noise: one sees the ground
-// while one walks, and whatever lives while one stands. Four programmes run in the same halls.
+// The inside of a television that nobody has switched off. The ground holds its grain. The sky resolves
+// into the programme behind it when someone stands still. Four programmes run in the same halls.
 export default withBackdrop(
   {
     id: 'deadair',

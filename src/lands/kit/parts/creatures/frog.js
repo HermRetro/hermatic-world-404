@@ -8,9 +8,9 @@ const tiny = [
   '.......KKKK.....',
   '......KfwCKKK...',
   '...KKKKfCKKffK..',
-  '..KffffFffffffK.',
+  '..KffYfFffFfffK.',
   '.KfFFFFFfKKKKKK.',
-  '.KFFDFFFFeeeeeK.',
+  '.KFFDFFDFeeeeeK.',
   'KFDFFFFFeeeeeK..',
   'KFFDDKFDFKeeKK..',
   '.KKfffKKfffKffK.',
@@ -167,6 +167,10 @@ const kind = animal('frog', {
     const d = sided(b, it.x, it.y, it.dir)
     blob(d, it.dye?.e ?? colors.e, u, v, full, full - 1)
     d('#fff5d9', u - 1, v - full + 2, 2, 1)
+    if (full > 2) {
+      d(it.dye?.F ?? colors.F, u - 1, v + full - 2, 3)
+      d('#fff5d9', u - 2, v - full + 3)
+    }
   },
 })
 

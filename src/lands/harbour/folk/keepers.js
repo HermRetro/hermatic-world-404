@@ -7,7 +7,7 @@ import { murmurs, people as words } from '../texts.js'
 import { lately } from './heard.js'
 import { teaTime } from './tea.js'
 
-// Ada tests the air with one wet finger, Bram reads it from eleven glasses. By day each stands before the own door,
+// Ada tests the air with one wet finger, Bram reads it from five glasses. By day each stands before the own door,
 // after dark they sit at a table, and once both letters have come they sit at one. They speak about whatever she
 // has just said, about what has changed since, about the weather, and otherwise about each other.
 const { ada, bram } = words

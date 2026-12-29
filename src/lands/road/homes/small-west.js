@@ -16,7 +16,7 @@ const S = Math.sin
 // ---- the owl's snag
 
 const snag = placeOf('burrows-4')
-const bough = { x: snag.x + 21, y: 122 }
+const bough = { x: snag.x + 21, y: snag.y + 2 }
 const trunk = still(90, 90, (b) => {
   const { d, line } = b
   const foot = 88
@@ -103,6 +103,8 @@ const house = still(50, 90, ({ d }) => {
   d(ink, x - 1, 38, 3, 3)
   d(ink, x - 7, 40, 15, 3)
   d(wood.light, x - 6, 41, 13, 1)
+  d(ink, x - 5, 83, 11, 7)
+  d('#573148', x - 4, 85, 9, 4)
 })
 function finch({ d }, x, y, way, wing, tone) {
   d(ink, x - 3, y - 3, 7, 5)

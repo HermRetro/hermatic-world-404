@@ -20,8 +20,13 @@ const ear = {
   layer: 6,
   start: (it) => (it.at = null),
   hear(it, w, { name, x, y }) {
-    if (name !== 'tune:lullaby' || w.kept(it) || it.at !== null || !lies(it.land)) return
+    if (w.kept(it) || it.at !== null || !lies(it.land)) return
     if (Math.hypot(x - it.x, y - it.y) > within) return
+    if (name==='fork-hum') {
+      it.stirred=w.time
+      w.noise('tune:lullaby',it.x,it.y,{notes:2,soft:true})
+    }
+    if (name !== 'tune:lullaby') return
     it.at = w.time
     w.noise('great-breath', it.x, it.y, { range: 900 })
   },
@@ -34,7 +39,7 @@ const ear = {
   },
   // Long before that one can see where the feathers are: they rise a little when something hums.
   paint(it, b, w) {
-    const age = it.at === null ? 9 : w.time - it.at
+    const age = w.time - (it.at ?? it.stirred ?? -9)
     if (age > 1.6 || w.kept(it)) return
     const lift = w.reduced ? 2 : R(3 * Math.sin((age / 1.6) * Math.PI))
     for (let n = 0; n < 5; n++) b.d('#f3c98f', it.x - 22 + n * 10, it.y - 4 - lift - (n % 2), 7, 2)

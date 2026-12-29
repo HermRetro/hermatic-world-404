@@ -1,12 +1,12 @@
 import * as art from '../../kit/parts/rides/art.js'
 import { emit } from '../../../lighting/lights.js'
 import { ink, peach, cream } from '../../../art/brush.js'
-import { gantry, lift, top } from './shaft.js'
+import { lastSpan } from '../../../trails/court.js'
+import { lift, top } from './shaft.js'
 
 // She stands where the candle stood. The light of the great lantern runs over the wall, and on the wall
 // somebody has carved a heron, a tower and a taller heron.
-const { brass, wood } = art
-const high = 84
+const { brass } = art
 
 const cage = art.sprite(42, 66, (b) => {
   b.disk(ink, 21, 5, 5)
@@ -115,8 +115,7 @@ export const lantern = lift({
   },
   live(it, b, w) {
     const { x } = it.ends[0]
-    gantry(b, w, it.ends[0], high, 29, { ...wood, face: wood.dark, light: wood.face })
-    art.chain(b, x, top(it) - high + 5, it.y - 64, it.y)
+    art.chain(b, x, lastSpan.top + 5, it.y - 64, it.y)
     for (const one of carvings) {
       const [u, y] = spotOf(it, one)
       const far = Math.abs(y + 16 - (it.y - 26))
@@ -126,10 +125,17 @@ export const lantern = lift({
       carve(b, one.rows, u, y, light, shade, looks)
     }
   },
-  paint(it, b) {
-    emit(b.ctx, it.x, it.y - 26, 96, undefined, 1.1)
+  paint(it, b, w) {
+    const near = Math.min(1,Math.max(0,(160-Math.abs(w.hero.x-it.x))/90))
+    emit(b.ctx, it.x, it.y - 26, 30+66*near, undefined, 0.3+0.8*near)
     cage(b.ctx, it.x, it.y + 1)
     b.d(cream, it.x - 1, it.y - 44, 3, 4)
+    if (near < 1) {
+      b.ctx.save()
+      b.ctx.globalAlpha*=(1-near)*0.53
+      b.d('#281d36',it.x-13,it.y-45,26,37)
+      b.ctx.restore()
+    }
   },
   near: (it, b) => bars(b.ctx, it.x, it.y + 1),
 })

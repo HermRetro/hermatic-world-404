@@ -53,6 +53,7 @@ function duck(b, x, y, dir) {
 }
 
 const tubs = {
+  touchedBy:{ bobbin:true,key:true },
   always: true,
   layer: -1,
   reach: 14,
@@ -115,13 +116,21 @@ const tubs = {
     duck(
       b,
       R(x + (left ? -apart : apart - 26) + swim * sinks),
-      y - 5 - R(full * sinks),
+      y - 5 - R(full * sinks) - leap(it,w),
       swim > 0 ? 1 : -1,
     )
   },
   over(it, b) {
     for (const side of [-1, 1]) tub(b, R(it.x) + side * apart, R(it.y), true)
   },
+}
+
+// A little passenger shows what the soft side does before she steps onto it.
+function leap(it,w) {
+  if (it.right < 0.9) return 0
+  if (w.reduced) return 16
+  const flight = Math.min(1,((w.time-it.at)%3)/0.92)
+  return R(4*flight*(1-flight)*60)
 }
 
 const cross = {

@@ -41,6 +41,7 @@ const kind = {
   start(it) {
     it.began = null
     it.dents = []
+    it.last = []
     it.bell = null
   },
   /** What the ear at the door has heard. */
@@ -50,6 +51,7 @@ const kind = {
       if (it.began !== null) return
       it.began = w.time
       it.bell = call.by
+      it.last = it.dents
       it.dents = []
       return
     }
@@ -75,7 +77,12 @@ const kind = {
     const foot = it.y - 7
     const home = w.kept(it)
     const now = it.began === null ? null : w.time - it.began
-    if (it.shown || home)
+    // Warm wax keeps the last impression. Wiping it for another
+    // attempt exposes the faint old cuts beneath the moving needle.
+    if (!home) for (const {at,voice} of it.last) {
+      b.d('#655364',x+R(at*pace),foot-heights[voice]-2,1,5)
+    }
+    if (it.shown || home || it.land.kept.sawWatch)
       for (const [voice, at] of [['bell', 0], ...Object.entries(it.pins)]) pin(voice, at)
     else {
       // Three pins that nobody has set wait in the corner.

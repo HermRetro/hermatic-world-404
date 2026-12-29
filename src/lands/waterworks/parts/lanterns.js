@@ -149,7 +149,19 @@ function rod(b, x, y, live, it, w) {
   }
   b.d(ink, x - 2, foot, 5, 4)
   b.d('#ed965b', x - 1, foot, 3, 3)
+  // A tide line cuts across the foot of the rod. When the circuit is live
+  // but there is still air below it, the reflection stays on the water.
+  b.d('#77bfb8',x-14,foot-7,10,1)
+  b.d('#77bfb8',x+5,foot-7,10,1)
   if (!live) return
+  if (!touches(it)) {
+    for (const dir of [-1,1]) {
+      b.d('#ffcc87',x+dir*8-2,foot-7,5,2)
+      b.d('#ffcc87',x+dir*10-1,foot-10,2,4)
+    }
+    const level=R(levelOf(it.land,'n'))
+    if (it.land.kept.n>0) b.d('#ffcc87',x-5,level,11,1)
+  }
   const run = w.reduced ? 0.5 : (w.time * 1.6) % 1
   b.d('#fff3bb', x - 1, y - 14 + R(run * (foot - y + 10)), 3, 5)
   emit(b.ctx, x, foot, 34, undefined, 0.7)

@@ -1,5 +1,6 @@
 import { rolling } from '../../kit/behind/marks.js'
 import { lampLit } from '../fold.js'
+import { inTheMist } from './first.js'
 
 // In the fog, wherever she stands, stands the hill she has just come over: once very large, once smaller and
 // once hardly at all. It has the same terraces, the same tree and the same lamp, and when hers is out, so
@@ -81,6 +82,8 @@ export function again() {
     },
     live(b, s) {
       const land = s.w.lands.get('samehill')
+      const behind = Math.max(0, 1 - 1.5 * inTheMist(s, land))
+      if (!behind) return
       const { lit = 1, tree, was, u = 1 } = land.state.again ?? {}
       const trees = [
         [was, 1 - u],
@@ -94,11 +97,11 @@ export function again() {
           if (x + 14 * square < s.left || x - 14 * square > s.right) continue
           const y = s.foot + R(line(middle) - 8 * square)
           for (const [name, there] of trees)
-            fade(b, there, () =>
+            fade(b, there * behind, () =>
               grown(b, x - wayOf(name) * 6 * square, y, square, name === 'now' ? 3.4 : 16),
             )
           for (const [name, there] of lights)
-            fade(b, there, () => post(b, x + wayOf(name) * 6 * square, y, square, lit))
+            fade(b, there * behind, () => post(b, x + wayOf(name) * 6 * square, y, square, lit))
         }
     },
   }

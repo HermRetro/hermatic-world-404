@@ -661,8 +661,10 @@ test('Puzzle 15, the wrong way: letting go too early, or without an umbrella, is
   run('use', 60)
   for (let n = 0; n < 200 && Math.abs(h.x - X(199.5)) > 4; n++)
     run(h.x < X(199.5) ? 'use+right' : 'use+left', 4)
-  run('use', 120 * 60, () => rowOf(h) < 2.2)
-  assert.ok(rowOf(h) < 2.2)
+  // Wait for the highest point, now with enough clearance to stay on board.
+  const topSeat=()=>h.ground?.hub?.rest>3 && rowOf(h)<3
+  assert.ok(run('use',120*60,topSeat))
+  assert.equal(rowOf(h),2.75)
   run('', 500)
   assert.ok(rowOf(h) > 29, 'she lies in the lake: ' + rowOf(h))
   assert.ok(!h.old)

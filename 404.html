@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#101939" />
     <title>World 4-04</title>
     <link rel="icon" href="/assets/favicon.png" />
-    <link rel="stylesheet" href="/src/page/world.css" />
+    <link rel="stylesheet" href="/src/page/explore.css" />
     <style>
       body {
         margin: 0;
@@ -24,7 +24,7 @@
         min-height: 100svh;
         overflow: hidden;
         display: grid;
-        place-content: start center;
+        place-content: space-between center;
         /* The squared paper the world is made on, before any script has arrived. */
         background: radial-gradient(circle at 1px 1px, #34468a 1px, transparent 1.5px) 0 100% / 5svh 5svh;
       }
@@ -52,7 +52,7 @@
         height: 100%;
         width: 100%;
         object-fit: cover;
-        object-position: 50% bottom;
+        object-position: 78% center;
         image-rendering: pixelated;
       }
       #fallback h1 {
@@ -76,7 +76,7 @@
           0 7px #11142e;
         padding: 1rem 1.5rem;
         text-decoration: none;
-        margin-bottom: 2rem;
+        margin-bottom: max(9svh, 2rem);
       }
       @media (max-height: 520px) {
         #fallback h1 {
@@ -98,12 +98,11 @@
   </head>
   <body>
     <main id="fallback">
-      <noscript><img src="/assets/sunset.png" alt="" /></noscript>
+      <img src="/assets/lake.png" alt="" />
       <h1><span>404</span>Page not found</h1>
       <a href="/">Back to HermRetro</a>
     </main>
     <main id="scene" hidden aria-label="World 4-04">
-      <div id="F" aria-hidden="true"><canvas></canvas></div>
       <canvas id="game" aria-hidden="true"></canvas><canvas id="avatar" aria-hidden="true"></canvas>
       <header id="hud">
         <a id="home" href="/" aria-label="HermRetro home">HERM<span>RETRO</span></a>
@@ -125,7 +124,7 @@
             />
           </svg>
         </button>
-        <button id="night" aria-label="Moonlight" title="Moonlight">
+        <button id="night" aria-label="Moonlight" title="Moonlight" aria-keyshortcuts="N">
           <svg id="moon" viewBox="0 0 16 16">
             <path
               d="M6 0h4v2H8v2H7v4h1v1h1v1h2v1h3V9h2v3h-1v1h-1v1h-2v1H5v-1H3v-1H2v-2H1V9H0V5h1V3h2V2h1V1h2Z"
@@ -139,162 +138,17 @@
       </header>
       <h1 id="message" aria-live="polite">Level not found</h1>
       <div id="area" aria-live="polite"></div>
-      <p id="words" class="unseen" role="status"></p>
-
+      <div id="keys" aria-hidden="true"><kbd>A</kbd><kbd>D</kbd><kbd>Space</kbd></div>
+      <div id="crossing" hidden><kbd>E</kbd><span aria-live="polite"></span></div>
       <dialog id="journal" aria-labelledby="heading">
         <h2 id="heading"></h2>
         <div id="location" aria-live="polite"></div>
-        <div id="inside">
-          <div id="sheet">
-            <canvas
-              id="chart"
-              width="720"
-              height="192"
-              role="img"
-              aria-label="Discovered trails"
-            ></canvas>
-            <div id="lenses" hidden>
-              <button id="nearer" aria-label="Closer" title="Closer (+)">
-                <svg viewBox="0 0 12 12"><path d="M5 1h2v4h4v2H7v4H5V7H1V5h4z" /></svg>
-              </button>
-              <button id="farther" aria-label="Farther" title="Farther (-)">
-                <svg viewBox="0 0 12 12"><path d="M1 5h10v2H1z" /></svg>
-              </button>
-              <button id="here" aria-label="Where she is" title="Where she is (Home)">
-                <svg viewBox="0 0 12 12"><path d="M1 3h10v2h-1v1H9v1H8v1H7v1H5V8H4V7H3V6H2V5H1z" /></svg>
-              </button>
-            </div>
-          </div>
-          <div id="shelf" role="toolbar" aria-label="Shelf" hidden></div>
-        </div>
-        <div id="stats"></div>
+        <canvas id="chart" width="546" height="223" role="img" aria-label="World map"></canvas>
         <div id="choices">
           <button id="resume">Continue</button>
-          <button id="field" aria-label="Field notes" hidden>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path fill="#fff0bb" d="M2 2h11v12H2z" />
-              <path fill="#a5534b" d="M2 2h3v12H2zM9 1h2v6l-1-1-1 1z" />
-              <path fill="#724957" d="M7 9h5v1H7zm0 2h4v1H7z" />
-            </svg>
-            <span>Field notes</span>
-          </button>
           <button id="again">Start over</button>
         </div>
-        <section id="notebook" aria-labelledby="field-title" hidden>
-          <header>
-            <button id="field-back" data-note="back"></button>
-            <h2 id="field-title" data-note="title"></h2>
-            <button id="field-action" data-note="save"></button>
-          </header>
-          <div id="spread">
-            <div id="field-left">
-              <div id="field-map">
-                <canvas id="pin-map" role="application" tabindex="0"></canvas>
-                <div id="map-tools">
-                  <button id="field-in" aria-label="Closer">+</button>
-                  <button id="field-out" aria-label="Farther">−</button>
-                  <button id="field-home" aria-label="Centre on pin">◎</button>
-                </div>
-              </div>
-              <div id="pad">
-                <canvas id="sketch" width="256" height="160" role="application" tabindex="0"></canvas>
-                <div id="pencils">
-                  <button data-pencil="1"></button>
-                  <button data-pencil="2"></button>
-                  <button data-pencil="3"></button>
-                  <button data-pencil="0"></button>
-                  <button id="undo" data-note="undo"></button>
-                </div>
-              </div>
-            </div>
-            <article id="field-page">
-              <div id="field-place"></div>
-              <div id="stamp"></div>
-              <canvas id="drawing" width="128" height="80" role="img"></canvas>
-              <div id="observation"></div>
-              <textarea id="field-text" rows="3" spellcheck="true" dir="auto"></textarea>
-              <div id="attachments">
-                <select id="clip"></select>
-                <button id="read-clip" data-note="read"></button>
-              </div>
-            </article>
-          </div>
-          <footer>
-            <div id="paging">
-              <button id="previous-pin" aria-label="Previous note">◀</button>
-              <span id="folio"></span>
-              <button id="next-pin" aria-label="Next note">▶</button>
-            </div>
-            <button id="move-pin" data-note="move"></button>
-            <button id="edit-pin" data-note="edit"></button>
-            <button id="thread" data-note="link"></button>
-            <button id="remove-pin" data-note="remove"></button>
-          </footer>
-          <p class="unseen" id="field-told" role="status"></p>
-        </section>
-        <div id="leaves" hidden>
-          <canvas id="paper" aria-hidden="true"></canvas>
-          <p id="told" class="unseen" aria-live="polite"></p>
-          <button id="back" aria-label="Turn back" title="Turn back (A)">
-            <svg viewBox="0 0 12 12"><path d="M8 1v10H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1V1z" /></svg>
-          </button>
-          <button id="turn" aria-label="Turn" title="Turn (D)">
-            <svg viewBox="0 0 12 12"><path d="M4 1v10h1v-1h1V9h1V8h1V7h1V5H8V4H7V3H6V2H5V1z" /></svg>
-          </button>
-          <button id="away" aria-label="Put away" title="Put away (Esc)">
-            <svg viewBox="0 0 12 12">
-              <path
-                d="M2 1h2v1h1v1h2V2h1V1h2v2H9v1H8v1H7v2h1v1h1v1h1v2H8v-1H7V9H5v1H4v1H2V9h1V8h1V7h1V5H4V4H3V3H2z"
-              />
-            </svg>
-          </button>
-        </div>
       </dialog>
-      <div class="pad climb">
-        <button
-          data-key="up"
-          aria-keyshortcuts="W"
-          aria-label="Climb or enter"
-          title="Climb or enter (W)"
-        >
-          <svg viewBox="0 0 16 16">
-            <path d="M3 0h2v2h6V0h2v16h-2v-2H5v2H3zm2 4v3h6V4zm0 5v3h6V9z" fill-rule="evenodd" /></svg
-          ><span>W</span>
-        </button>
-      </div>
-      <div class="pad move">
-        <button data-key="left" aria-label="Move left" aria-keyshortcuts="A" title="Move left (A)">
-          <svg aria-hidden="true" viewBox="0 0 12 12">
-            <path d="M5 1h2v2H5v2h7v2H5v2h2v2H5V9H3V7H1V5h2V3h2Z" /></svg
-          ><span>A</span></button
-        ><button data-key="right" aria-label="Move right" aria-keyshortcuts="D" title="Move right (D)">
-          <svg aria-hidden="true" viewBox="0 0 12 12">
-            <path d="M5 1h2v2H5v2h7v2H5v2h2v2H5V9H3V7H1V5h2V3h2Z" /></svg
-          ><span>D</span>
-        </button>
-      </div>
-      <div class="pad jump">
-        <button data-key="use" aria-keyshortcuts="E" hidden></button>
-        <button
-          data-key="drop"
-          aria-label="Descend or interact"
-          aria-keyshortcuts="S"
-          title="Descend or interact (S)"
-        >
-          <svg aria-hidden="true" viewBox="0 0 12 12">
-            <path d="M5 1h2v2H5v2h7v2H5v2h2v2H5V9H3V7H1V5h2V3h2Z" /></svg
-          ><span>S</span></button
-        ><button
-          data-key="jump"
-          aria-label="Space to jump"
-          aria-keyshortcuts="Space"
-          title="Jump (Space)"
-        >
-          <svg aria-hidden="true" viewBox="0 0 12 12">
-            <path d="M5 1h2v2H5v2h7v2H5v2h2v2H5V9H3V7H1V5h2V3h2Z" /></svg
-          ><span>Space</span>
-        </button>
-      </div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

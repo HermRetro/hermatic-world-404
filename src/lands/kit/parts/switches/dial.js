@@ -37,6 +37,7 @@ const drum = shelf((...faces) =>
 const handleOf = (it) => R(Math.sin(it.at * Math.PI * 2) * 3)
 
 const dialKind = {
+  touchedBy: { key: true },
   start(it, w) {
     const { faces, right } = it
     if (it.keep && w.on(it.land, it.sets)) it.face = faces.indexOf(right)

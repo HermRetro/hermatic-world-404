@@ -68,15 +68,15 @@ function bed(b, x, y, long, what) {
   }
 }
 
-// Under the roof of the cave they hang thick as washing, but not over the water, where the well comes down.
+// A bed per column of roof, with air between the cords and the way down the well clear.
 export const [bedsFrom, bedsTo] = [250, 263]
 const roofOf = (col) => (col > 258 && col < 262 ? 43 : 42)
 
 /** What hangs in one of the three places over a column, where whoever sleeps in it lies, or null. */
 function bedOf(col, n) {
-  if (speck(col, n, 71) > 0.93) return null
+  if (n !== (col + 1) % 3) return null
   const long = 6 + R(speck(col, n, 72) * 36)
-  return { x: X(col) + 3 + n * 5, y: Y(roofOf(col)) + 2, long, what: R(speck(col, n, 73) * 2.98 - 0.49) }
+  return { x: X(col) + 6 + n * 2, y: Y(roofOf(col)) + 2, long, what: R(speck(col, n, 73) * 2.98 - 0.49) }
 }
 export function bedAt(col, n) {
   const bed = bedOf(col, n)

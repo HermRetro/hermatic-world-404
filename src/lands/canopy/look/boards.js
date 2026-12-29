@@ -134,7 +134,7 @@ function fungus(b, s, west, east) {
 // Seven ladders tied end to end, the lowest first: how many rows each has, how wide it is, how far apart its
 // rungs are, and its wood.
 /** @type {[number, number, number, string, string][]} */
-const ladders = [
+export const ladders = [
   [4, 11, 8, '#a45658', '#ffcc87'],
   [8, 13, 9, '#9f514b', '#d48a59'],
   [3, 10, 6, '#b9a06a', '#fff3bb'],

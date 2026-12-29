@@ -35,16 +35,32 @@ function give(it, w) {
   w.call('crack', x, y, it, 120)
 }
 
+// Catch the two hanging threads with the bobbin. The stitches hold one
+// visitor for a few seconds, long enough to reach the next pair.
+function darn(it,w) {
+  it.stitch = 3.5
+  w.noise('thread',it.x,it.y,{ note: 3 })
+}
+
 const biscuitKind = {
+  acceptsTool: (it) => !it.missing && !it.stitch,
+  touchedBy: {bobbin:darn},
+  toolPoint: (it) => ({x:it.x,y:it.y-4}),
   layer: 1,
   start(it, w) {
-    it.missing = 0
+    it.missing = it.stitch = 0
     // Whether she is more than it bears.
     it.shy = true
     it.high = [-1, 1].map((side) => roofOver(w, it.x + side * (it.w / 2 - 7), it.y - size) ?? it.y - 60)
   },
   box: (it) => (it.missing || it.shy ? null : boxOf(it)),
   step(it, w, dt) {
+    it.stitch = Math.max(0,it.stitch-dt)
+    if (it.stitch && w.load(it) <= 1.01) {
+      it.shy = false
+      return
+    }
+    it.stitch = 0
     it.shy = w.hero.weight() > crumb
     if (!it.missing) {
       if (trodden(it, w)) give(it, w)
@@ -72,6 +88,11 @@ const biscuitKind = {
     else {
       slice(b, x - half, y, wide)
       slice(b, x + half - wide, y, wide)
+    }
+    if (it.stitch) {
+      const color = it.stitch < 0.65 ? '#e17c50' : '#a5f3ee'
+      for (const d of [-1,1]) b.line(color,x+d*(half-7),y-6,x-d*(half-7),y+thick-1,1)
+      b.d(color,x-2,y-1,5,4)
     }
   },
 }

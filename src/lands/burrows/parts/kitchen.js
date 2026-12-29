@@ -110,6 +110,16 @@ const kind = {
       b.d('#2b3654', x - 9, it.homeY, 18, 2)
       b.d('#7fb6bd', x - 7, it.homeY, 14, 1)
       b.d('#dfeee0', x - 4, it.homeY, 5, 1)
+      // A good fit leaves a ring on the stone. A smaller pot leaves the
+      // outer edges showing. A larger one covers both, even in silence.
+      const pot=under(it,w,n)
+      const edge=8-wanted[n]
+      const fits=pot && it.right[n] && pots[pot.sort][2]===wanted[n]
+      for(const side of [-1,1]) {
+        const u=x+side*edge
+        b.d(fits?'#fff3bb':'#8f8191',u,it.homeY-4,1,4)
+        b.d(fits?'#ffcc87':'#6d637f',u+(side>0?0:-2),it.homeY-1,3,1)
+      }
       // The end of a root, cut off, as thick as the pot that belongs there.
       const half = 3 + (3 - wanted[n])
       b.d(ink, x - half - 1, it.top - 2, 2 * half + 2, 9)

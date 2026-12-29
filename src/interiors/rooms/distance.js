@@ -91,7 +91,7 @@ function harbour(b, w, t) {
   disk('#292946', x, -58, 24, 8)
   line('#292946', x + 15, -56, x + 34, -60, 4)
   for (const dir of [-1, 1]) line('#292946', x + 30, -59, x + 39, -60 + dir * 6, 3)
-  d(w?.found.has('harbour/whale') ? cream : '#8b7190', x - 14, -58, 4, 3)
+  d(w?.on?.(null, 'harbour/whale') || w?.found.has('harbour/whale') ? cream : '#8b7190', x - 14, -58, 4, 3)
 }
 
 function aerials(b, w, t) {

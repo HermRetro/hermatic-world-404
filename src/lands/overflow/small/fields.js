@@ -9,6 +9,7 @@ import { box, brass, ink, knob, letterTones, out, part, R, red, slate, wobble } 
 // It was put here to be louder than the rest, and has a spring.
 const exclaims = toy({
   id: 'exclamation',
+  reach: 8,
   w: 12,
   h: 40,
   word: prompts.push,
@@ -239,4 +240,4 @@ const dig = toy({
 })
 
 export const wordsAsGround = [at(162, 35, exclaims), at(183, 35, bell), at(197, 30, wonders)]
-export const hall = [at(161, 55, stamp), at(175, 55, pigeonhole), at(179, 57, dig), at(191, 55, tickets)]
+export const hall = [at(161, 55, stamp), at(175, 55, pigeonhole), at(179, 57, dig), at(194, 55, tickets)]

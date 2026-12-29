@@ -79,7 +79,7 @@ export const murmurs = {
 }
 
 export const signs = {
-  // Goat's stake at x -1290, successively shorter.
+  // Goat's stake at x -1297, successively shorter.
   goat: 'DO NOT UNTIE.\nIT EATS.\nN.',
   goatAgain: 'UNTIED. OF COURSE.\nN.',
   goatLast: 'N.',

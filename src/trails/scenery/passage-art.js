@@ -71,6 +71,20 @@ export function cleft({ layer, d }, edge) {
   }
 }
 
+// A low root behind the bark sled. Its track, which continues below the
+// path, is the way in. Save the tall stone cleft for the opposite end.
+function sledBank({ layer, d, ground }) {
+  layer([[-58, 8], [-41, -17], [-31, -42], [-14, -51], [5, -49], [16, -45], [22, -18], [23, 7]],
+    '#1a1d36', '#292641', '#374057')
+  layer([[-46, 7], [-27, -15], [-24, -33], [-12, -42], [8, -41], [17, -23], [19, 6]],
+    '#10152b', '#21213b')
+  for (let x=-34; x<=-12; x++) {
+    const y = Math.round(ground(x) - 3 - (x + 34) * 0.37)
+    d('#433041', x, y, 1, 4)
+    d('#65404c', x, y)
+  }
+}
+
 function pineBank(b) {
   const { layer, rock, line, hanging, tuft, ground } = b
   layer(
@@ -379,6 +393,7 @@ export function buildMouth(site, open = true) {
   if (site.mouth === 'gate') return outcrop(site, 88, 90, (b) => portal(b, false))
   if (site.mouth === 'snowshed' || site.style === 'star-rail')
     return outcrop(site, 56, 67, (b) => portal(b, true))
+  if (site.key === 'main:-19') return outcrop(site, 58, 56, sledBank)
   if (!site.trail || site.style === 'root-hollow') return outcrop(site, 94, 102, pineBank)
   return outcrop(site, 79, 108, (b) => grotto(b, site.style === 'crystal-deep', open))
 }

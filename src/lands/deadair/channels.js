@@ -21,7 +21,7 @@ const slowest = 0.4
 // Nothing solid changes by standing still, only the picture. She counts as moving for so long after a step.
 const lingers = 0.35
 const slow = 20
-// Once the ground has gone, the far picture comes up in its place, slowly, and is let go faster.
+// As the ground dims, the far picture comes up in its place, slowly, and is let go faster.
 const settles = 0.8
 const [comes, goes] = [1.6, 0.4]
 
@@ -100,7 +100,7 @@ export function step(land, w, dt) {
 /** Whether she stands, as the picture sees it. */
 export const stands = (land, w) => w.time - land.state.moved > lingers
 
-/** Whether the ground has quite gone, so that something else can stand in its place. */
+/** Whether the broadcast behind the ground has begun coming into focus. */
 export const developed = (land, w) => !w.reduced && w.time - land.state.moved > settles
 
 /** What a room shows while a programme is on; for `page` of things. */

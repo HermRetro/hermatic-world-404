@@ -115,7 +115,15 @@ function leaf({ build, cut }, half, face) {
       const s = Math.floor((across - 14) / 2)
       b.d(wood[2], s - 2, 7, 18, 18)
       b.d(wood[1], s - 1, 8, 16, 16)
-      sign(b, face === 'bright' ? glow[0] : glow[1], cut, s, 9, 2, half > 0)
+      sign(
+        b,
+        face === 'bright' ? glow[0] : face === 'quiet' ? '#a87f85' : glow[1],
+        cut,
+        s,
+        9,
+        2,
+        half > 0,
+      )
       b.d(glow[2], half ? 1 : across - 3, 29, 2, 5)
     }
     b.d(wood[3], half ? 0 : across - 1, 0, 1, high)
@@ -149,7 +157,7 @@ export const paintFrame = ({ ctx }, one, x, y) =>
   once('frame ' + one.head, () => frame(one.head))(ctx, x, y)
 
 /** Its shutters, `open` from 0 to 1. `bright` is the light a tall flame has left behind. */
-export function paintShutters(b, one, x, y, open, bright) {
+export function paintShutters(b, one, x, y, open, bright, quiet = false) {
   if (!open) {
     b.d(bright ? glow[1] : glow[2], x + wide / 2 - 1, y + 1, 2, tall - 2)
     b.d(bright ? glow[0] : glow[1], x + wide / 2 - 1, y + 10, 2, tall - 18)
@@ -157,7 +165,7 @@ export function paintShutters(b, one, x, y, open, bright) {
   }
   const lean = Math.cos(open * swing * Math.PI)
   const w = Math.max(2, Math.round((Math.abs(lean) * across) / 2) * 2)
-  const face = lean < 0 ? 'back' : bright ? 'bright' : 'front'
+  const face = lean < 0 ? 'back' : bright ? 'bright' : quiet ? 'quiet' : 'front'
   for (const half of [0, 1]) {
     const hinge = half ? x + wide - 1 : x + 1
     const inward = lean >= 0 ? 1 : -1

@@ -19,6 +19,20 @@ const thin = [
   [78, 32, 34],
 ]
 
+// The three thin walls cannot resolve through wet ink, just as
+// they cannot close through a boot, a bottle or the traveller.
+function printedWall(w) {
+  const mark = w.gear.tools.pocket.print
+  if (!mark || mark.floor.land) return null
+  return (
+    thin.find(
+      ([col, , bottom]) =>
+        Math.abs(mark.x - corner[0] - (col * block + 8)) <= 12 &&
+        Math.abs(mark.y - corner[1] - (bottom + 1) * block) < 4,
+    ) ?? null
+  )
+}
+
 const middle = (n, from, shift = 0) => from + n * block + block / 2 + shift * 16
 
 /** Whether any of these lights reaches the middle of a block. A beam lights all blocks whose middle is in it. */
@@ -129,12 +143,23 @@ export function page(x, y, w, land) {
   return sharp[row * across + col] ? 'now' : moved ? 'coarse1' : 'coarse'
 }
 
+// A clock change must honour the same open hatches and wet footprints as a lamp.
+function focused(land, lights, shift, previous, print) {
+  const next = survey(lights, shift, previous)
+  for (const blocks of land.state.asked.values()) for (const i of blocks) next[i] = 1
+  if (print) {
+    const [col, top, bottom] = print
+    for (let r = top; r <= bottom; r++) next[r * across + col] = 0
+  }
+  return next
+}
+
 /** Moves the block lines of the album one square to the right, or back. True once it holds everywhere. */
 export function shiftLines(land, w, on) {
   const shift = on ? 1 : 0
   if (land.state.shift === shift) return true
   land.state.focus.key = ''
-  return w.change(land, { shift, sharp: survey(sources(w.lights), shift, null) })
+  return w.change(land, { shift, sharp: focused(land, sources(w.lights), shift, null, printedWall(w)) })
 }
 
 // She rises with the ground under her by one square at most. Any more, and the place waits for her.
@@ -144,12 +169,12 @@ const kindly = { if: 'lift', up: 16, aside: 0, or: 'wait' }
 export function step(land, w) {
   const { focus, sharp, shift } = land.state
   const lights = sources(w.lights)
-  const now = key(lights)
+  const print = printedWall(w)
+  const now = key(lights) + (print ? ' ink' + print[0] : '')
   if (now === focus.key && w.time < focus.until) return
   if (now !== focus.key) focus.until = Infinity
   focus.key = now
-  const next = survey(lights, shift, sharp)
-  for (const blocks of land.state.asked.values()) for (const i of blocks) next[i] = 1
+  const next = focused(land, lights, shift, sharp, print)
   let changed = false
   for (let i = 0; i < next.length; i++) {
     if (next[i] === 2) {
@@ -166,7 +191,11 @@ export function step(land, w) {
     focus.lastTurn = w.time
     focus.turned.set(i, w.time)
   }
-  if (changed) w.change(land, { sharp: next }, kindly)
+  if (!changed) return
+  w.change(land, { sharp: next }, kindly)
+  // A single awkward footprint can force the whole change to roll
+  // back. The lamps may never move again. Recheck after the grace time.
+  if (land.state.sharp !== next) focus.until = Math.min(focus.until, w.time + slack)
 }
 
 /** The map that shows if everything were lit by these lights and nobody stood in the way, for tools and tests. */

@@ -4,6 +4,14 @@ import { seat } from './bench-art.js'
 // What lies on the bench while it walks about: a cup, or a coat.
 const R = Math.round
 
+// The lip is easier to reach from the end of the seat. Leave
+// its middle free for sitting or sharing the bench.
+export function atCup(cup, h) {
+  const side = Math.sign(cup.x - cup.under.x) || -1
+  const gap = side * (h.x - cup.x)
+  return gap >= -10 && gap <= 17
+}
+
 /** What lies on it comes along wherever it goes. `x` and `y` are where it has stood before this step. */
 export function bring(it, w, x, y) {
   const rests = it.x === x && it.y === y

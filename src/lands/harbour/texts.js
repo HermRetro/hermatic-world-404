@@ -89,7 +89,7 @@ export const people = {
     rain: ['No rain.', "On my hat? That's old rain."],
     again: 'Back already? I have you down for tomorrow.',
     // Each tap on a thermometer sends him to the next one.
-    tap: 'Eleven thermometers. I go by the friendly one.',
+    tap: 'Five thermometers. I go by the friendly one.',
     // The barometer before the dark reading.
     glass: "The glass said it. The word wasn't even printed.",
     // At the chart before sent:bram.

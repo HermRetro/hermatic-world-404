@@ -9,7 +9,7 @@ import { leftOf } from '../../kit/tiles.js'
 import { prints } from '../texts.js'
 import { boards, faded, iron, lying, standing } from './wood.js'
 
-// Where the rain is kept. Every drip from the vault has a vessel of its own under it, nineteen in all, and every
+// Where the rain is kept. Every drip from the vault has a vessel of its own under it, eleven in all, and every
 // vessel a note. A gutter hangs over them on two chains: whoever tips it sends the water along the whole row.
 const R = Math.round
 const S = Math.sin
@@ -22,7 +22,6 @@ const looks = {
   jar: { rows: [4, 3, 5, 6, 6, 6, 6, 6, 6, 6, 6, 5], tones: glass, clear: true },
   goblet: { rows: [5, 5, 5, 5, 4, 3, 1, 1, 1, 1, 2, 4], tones: glass, clear: true },
   bowl: { rows: [9, 9, 9, 8, 7, 5, 4], tones: [faded[1], faded[2], faded[4]] },
-  basin: { rows: [14, 14, 13, 13, 12, 11, 9], tones: [iron[1], iron[2], iron[3]] },
   cup: { rows: [4, 4, 4, 4, 3, 3], tones: ['#8d7f78', '#c9b9a0', '#fff3d6'], ear: true },
   pot: { rows: [7, 8, 8, 8, 8, 8, 8, 7], tones: [iron[0], iron[1], iron[2]], ear: true },
   bottle: { rows: [2, 2, 2, 2, 3, 5, 6, 6, 6, 6, 6, 6, 6, 5], tones: ['#1f4a43', '#3f7a62', '#a9b27a'] },
@@ -53,22 +52,14 @@ const picture = (name) =>
 // From the west to the east: column, row of the floor it stands on, what it is, its note.
 /** @type {[number, number, string, number][]} */
 const row = [
-  [288.2, 51, 'tumbler', 9],
+  [288.1, 51, 'tumbler', 9],
   [290.4, 52, 'jar', 5],
-  [291.6, 52, 'cup', 12],
-  [292.6, 52, 'bottle', 2],
-  [293.9, 53, 'basin', -5],
-  [295.2, 53, 'tumbler', 7],
-  [296.1, 53, 'goblet', 14],
-  [297, 53, 'bowl', 0],
-  [298, 53, 'jar', 4],
-  [300.9, 53, 'tumbler', 11],
-  [301.7, 53, 'pot', -3],
-  [302.8, 53, 'goblet', 16],
-  [303.6, 53, 'cup', 9],
-  [304.4, 53, 'bottle', 5],
-  [305.4, 53, 'bucket', -7],
-  [306.4, 53, 'tumbler', 12],
+  [292.4, 52, 'bottle', 2],
+  [295.8, 53, 'goblet', 14],
+  [297.6, 53, 'bowl', 0],
+  [299.6, 53, 'pot', -3],
+  [301.4, 53, 'cup', 9],
+  [303.4, 53, 'bucket', -7],
   [307.3, 52, 'jar', 2],
   [308.4, 52, 'goblet', 7],
   [310.9, 51, 'bowl', -2],
@@ -82,7 +73,8 @@ const every = (n) => 3.2 + 5.1 * speck(n, 3, 57)
 
 const glasses = {
   layer: -1,
-  reach: 24,
+  reach: 12,
+  touchedBy:{bobbin:true, key:true},
   first: () => -8,
   start(it) {
     it.at = -99
@@ -270,7 +262,7 @@ export const cellar = [
     h: 60,
   }),
   at(311, 49, { kind: plaster, w: 80, h: 96, dx: 4 }),
-  at(312, 49, { kind: can, w: 30, h: 20 }),
-  at(314, 49, { kind: sorry, w: 30, h: 12, dx: -2, dy: -22, free: true }),
+  at(314, 49, { kind: can, w: 30, h: 20 }),
+  at(315, 49, { kind: sorry, w: 30, h: 12, dx: -7, dy: -30, free: true }),
   at(287, 49, { kind: corner, w: 36, h: 48, dx: 4 }),
 ]

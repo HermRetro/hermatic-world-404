@@ -33,7 +33,7 @@ export const slabs = [
   bell('top-bell', 69, 12),
 
   at(110, 50, house()),
-  bell('terrace-bell', 96, 50),
+  bell('terrace-bell', 96, 50, { dx: -4 }),
 
   // Two small ones that only go down: from the island to the needle, and from there to the hay.
   at(146, 47, slab({ id: 'island', wide: 3, drift: 0 })),

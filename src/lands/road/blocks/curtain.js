@@ -190,7 +190,9 @@ const bodies = bells.map(({ long }) => {
 })
 
 const crystal = {
-  reach: 7,
+  touchedBy:{fork:true,bobbin:true},
+  // Each knot gets the width of its string's lane, even on the steep part of the cave.
+  reach: 3,
   layer: 0,
   start: (it) => (it.struck = -9),
   prompt: () => prompts.strike,

@@ -19,13 +19,13 @@ const ways = [
     [3, 27.4, 23.2],
     [5, 25, 32],
     [7, 21, 32],
-    [9, 16.4, 27.3],
+    [9, 16.9, 27.3],
   ],
   [
     [3, 26.2, 23.2],
     [4.5, 23, 29],
     [7.5, 19, 30],
-    [9, 15.2, 27.3],
+    [9, 14, 27.3],
   ],
 ]
 const [half, thick] = [16, 4]
@@ -52,6 +52,13 @@ const dove = {
   always: true,
   layer: 3,
   steps: 'cloth',
+  touchedBy: {
+    flag(it, w) {
+      it.called = w.time
+      w.noise('bird', it.x, it.y)
+    },
+  },
+  acceptsTool: (it) => flies(it.land.kept.t),
   box(it) {
     if (!flies(it.land.kept.t)) return null
     const [x, y] = [R(it.x), R(it.y)]
@@ -77,7 +84,10 @@ const dove = {
     d(ink, turned ? 9 : 11, on ? -1 : 0, 2, 2)
     d(beak, turned ? 5 : 14, 1, 3, 2)
     // Under her both wings are spread and hold still.
-    const lift = on || w.reduced ? 0 : beats[Math.floor(t * 18 + it.n * 2) % beats.length]
+    const lift =
+      on || w.reduced || w.time - it.called < 2.5
+        ? 0
+        : beats[Math.floor(t * 18 + it.n * 2) % beats.length]
     for (const way of [-1, 1])
       for (let i = 0; i < 13; i++) {
         const v = R((lift * i * i) / 144)

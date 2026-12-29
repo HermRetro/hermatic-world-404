@@ -53,7 +53,7 @@ before(async () => {
     build: {
       outDir: folder,
       minify: false,
-      lib: { entry: 'src/native.mjs', formats: ['es'], fileName: () => 'native.mjs' },
+      lib: { entry: 'src/road-native.mjs', formats: ['es'], fileName: () => 'native.mjs' },
     },
   })
   create = (await import(join(folder, 'native.mjs'))).default
@@ -184,4 +184,15 @@ test('She can place and connect two notes with only the controls of the desktop 
   assert.equal(notes().entries.length, 2, 'she changed her mind')
   game.tap('down', 'right', 'right', 'enter', 'right', 'enter')
   assert.equal(notes().entries.length, 1)
+})
+
+test('The bag shares its pockets with the page. Enter casts and E stays free', () => {
+  const game = play({ found: ['item:fork', 'gear:cable'] })
+  game.tap('map', 'left', 'left', 'enter', 'right', 'enter')
+  assert.equal(game.inspect().tool, 'cable')
+  assert.equal(phase(game), 'playing')
+  game.tap('enter', 'map', 'left', 'left', 'enter', 'down', 'use')
+  assert.equal(game.inspect().tool, 'fork')
+  game.tap('enter')
+  assert.equal(phase(game), 'playing')
 })

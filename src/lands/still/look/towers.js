@@ -213,6 +213,15 @@ function birds({ d }, y, x, t) {
 const [plain, fold, rim] = ['#b8917c', '#a98277', '#ead09f']
 const wide = 1280
 
+/** One tower and the moving floors above its foundations, independent of the room clock. */
+export function clockTower(b, index, x, foot, time) {
+  const one = all[index]
+  b.ctx.save()
+  b.ctx.translate(x - one.x, 0)
+  tower(b, { foot }, one, time, false)
+  b.ctx.restore()
+}
+
 export function towers() {
   const line = rolling(wide, [
     [2, 3],

@@ -58,6 +58,7 @@ function onward(b, end, line) {
 export const clothesline = ride({
   w: 24,
   h: 46,
+  reach: 8,
   word: 'Grab',
   call: 'Tug',
   ring: 'creak',
@@ -90,8 +91,8 @@ export const clothesline = ride({
     const y = R(end.y) - grip
     if (end.which) {
       // Wound round the trunk of the pine.
-      for (let u = 0; u < 46; u += 2) rope(b, R(end.x + u), y + R(10 * (1 - (1 - u / 46) ** 2)))
-      for (let i = 0; i < 4; i++) b.d(i % 2 ? cord : shine, end.x + 42, y + 5 + i * 3, 12, 2)
+      for (let u = 0; u < 16; u += 2) rope(b, R(end.x + u), y + R(6 * (1 - (1 - u / 16) ** 2)))
+      for (let i = 0; i < 4; i++) b.d(i % 2 ? cord : shine, end.x + 10, y + 2 + i * 3, 12, 2)
       return
     }
     if (it.land.state.tree !== 'tall') return onward(b, end, it.line)

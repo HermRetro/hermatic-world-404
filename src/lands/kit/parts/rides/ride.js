@@ -104,6 +104,7 @@ function plan(it, w) {
  * - `into` the name of the land its far end lies in, when that is another one: it stops on the way until
  *   that land has arrived, and turns back if it does not come
  * - `bore` false draws no tunnel, `(x, y) => bool` says where there is rock
+ * - `concealed` the ways in do not answer until the ride's `when` holds
  * - `brisk` a factor on its speed
  * - `even` it keeps that speed whether she pushes or not; without a key a ride goes at 0.6 of it otherwise
  * - `calls` as above, for this one alone; false keeps it silent
@@ -300,6 +301,9 @@ const stop = {
     const { ride: it, which, s, when } = end
     const { art } = it
     if (!w.meets(it, when)) return null
+    // The obstruction itself is the invitation at this end. Once it is
+    // gone the same space can be used for travel.
+    if (it.concealed && !w.meets(it)) return null
     if (art.oneway && which === 1) return climbable(it, w) ? art.up : null
     if (stuck(it, w)) return prompts.stuck
     if (waits(it, s))

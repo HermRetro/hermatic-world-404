@@ -251,6 +251,6 @@ export const westTrifles = [
   at(48, 27, board),
   at(52, 29, duck({ range: 40, free: true })),
   at(54, 27, nest),
-  at(57, 27, pipes),
+  at(57, 27, { ...pipes, dx:8, reach: 7 }),
   at(63, 27, { ...frog(), range: 20 }),
 ]

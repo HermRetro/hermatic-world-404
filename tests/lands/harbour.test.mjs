@@ -269,7 +269,7 @@ test('The great balance leans towards her', () => {
 
 test('She can tug at the washing in the loft from the floor she stands on', () => {
   for (const [name, col] of [
-    // A little aside: right under them Nell's page on the sewing table and the small boots come first.
+    // Try the edges as well as the middle of the cloth, clear of Nell's page.
     ['fish', 82],
     ['cake', 89],
     ['spectacles', 96],

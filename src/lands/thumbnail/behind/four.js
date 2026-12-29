@@ -5,7 +5,7 @@ import { dotAt, dotted } from '../look/figure.js'
 // Four squares go home over the nearest hills. The last one always climbs over the others and comes down in front.
 // Everything here turns into something when a lamp shines on it, only these stay what they are, and hold still.
 
-const size = 16
+const size = 8
 const steps = [
   ['aa', 'aa'],
   [' ab', 'aa '],
@@ -14,7 +14,7 @@ const steps = [
   [' aa', ' aa'],
 ]
 // How far each of these is, in dots, and how long it takes.
-const beat = 0.27
+const beat = 0.18
 
 const act = {
   name: 'four',

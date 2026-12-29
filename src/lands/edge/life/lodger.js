@@ -100,6 +100,7 @@ const readingLamp = toy({
 const stops = 2.4
 const pendulum = toy({
   id: 'pendulum',
+  touchedBy: { bobbin: true, key: true },
   w: 20,
   h: 60,
   layer: -4,
@@ -166,9 +167,9 @@ export const lodger = [
   at(18, 45, { kind: table, era: 'now', w: 46, h: high }),
   at(18, 45, odd({ ...odds.edge, free: true, dx: -12, dy: -high })),
   at(19, 45, note({ id: 'dinner', leaves: papers.lodger, look: 'letter', stays: true, dx: 14 })),
-  at(14, 44, armchair),
-  at(15, 44, { ...readingLamp, dx: 2 }),
-  at(23, 45, { ...picture, dx: 0 }),
-  at(25, 45, pendulum),
+  at(14, 44, { ...armchair, dx: -4, reach: 1 }),
+  at(15, 44, { ...readingLamp, dx: 7, reach: 2 }),
+  at(23, 45, { ...picture, dx: -5, reach: 2 }),
+  at(25, 45, { ...pendulum, reach: 3 }),
   at(16, 45, mouse({ id: 'lodger-mouse' })),
 ]

@@ -12,7 +12,9 @@ import { middleOf, edgeOf } from './spot.js'
 // them to a place where somebody can get in, and waits there for a moment.
 const R = Math.round
 const seats = 8
-const radius = 13 * 16
+// Keep the boarding step level with the meadow and leave room
+// for her head under the ceiling at the top of the old page.
+const span = (era) => 13 * 16 - (era==='then'?8:0)
 const drop = 32
 const lamps = 32
 
@@ -40,6 +42,7 @@ const angleOf = (n) => (n * 2 * Math.PI) / seats
 /** Whether the drowned one turns by itself: at night, in fog, and always once somebody has seen to it. */
 export function turns(land, w) {
   if (w.on(land, 'low')) return false
+  if (land.state.borrowed>w.time) return true
   return w.on(land, 'wheel') || w.on(land, 'fair') || w.hour() >= 20 || w.hour() < 5.5 || foggy(land)
 }
 
@@ -62,7 +65,7 @@ function stopAtTheTop(it, w) {
   it.speed = 0
   it.trip.eighths = 0
   it.rest = it.view = minute
-  w.noise('settle', it.x, it.axle - radius)
+  w.noise('settle', it.x, it.axle - it.radius)
   const seat = it.land.things.find((one) => one.hub === it && one.n === blinking)
   done(w, seat)
 }
@@ -99,8 +102,16 @@ function run(it, w, dt) {
   it.part = Math.floor(it.part) % seats
   it.speed = 0
   it.rest = waits[it.era]
-  if (it.era === 'then') return
-  const [x, y] = [it.x, it.axle - radius + drop]
+  if (it.era === 'then') {
+    // The little flag waits for her at the crest.
+    const seat=w.hero.ground
+    if (seat?.hub===it && (it.part+seat.n)%seats===0) {
+      it.rest=4
+      w.noise('settle',seat.x,seat.y)
+    }
+    return
+  }
+  const [x, y] = [it.x, it.axle - it.radius + drop]
   w.call('splash', x, y, it, 150, { sound: 'pour' })
 }
 
@@ -109,18 +120,18 @@ const hub = {
   layer: -3,
   start(it) {
     it.x = middleOf(it.land, it.col)
-    it.axle = edgeOf(it.land, it.at)
-    it.y = it.axle + radius
+    it.axle = edgeOf(it.land, it.at) + 13 * 16 - it.radius
+    it.y = it.axle + it.radius
     Object.assign(it, { part: 0, rest: 1, view: 0, speed: 0, sway: 0, trip: null, lit: 0 })
   },
   step: run,
   paint(it, b, w, t) {
     const { rim, wood } = paints[it.era]
-    const { x, axle: y } = it
+    const { x, axle: y, radius } = it
     const turn = angleOf(it.part + shift(it, w))
     const at = (a, r) => [x + r * Math.sin(a), y - r * Math.cos(a)]
     const rail = (color, a, r, a1, r1, thick) => bar(b, color, ...at(a, r), ...at(a1, r1), thick)
-    if (it.era === 'then') legs(b, x, y)
+    if (it.era === 'then') legs(b, x, y, radius)
     for (let n = 0; n < seats; n++) {
       const a = turn + angleOf(n)
       rail(rim[0], a, 12, a, radius - 6, 5)
@@ -150,7 +161,7 @@ const hub = {
   },
 }
 // In the meadow it stands on two pairs of legs. The drowned one has kept its own, see look/fair.js.
-function legs(b, x, y) {
+function legs(b, x, y, radius) {
   for (const side of [-1, 1]) {
     bar(b, ink, x, y, x + side * 78, y + radius + drop, 9)
     bar(b, '#bf7161', x, y, x + side * 78, y + radius + drop, 6)
@@ -161,6 +172,7 @@ const shift = (it, w) => (it.sway && !w.reduced ? 0.03 * it.sway * Math.sin(it.s
 
 const rings = {}
 function ring(era) {
+  const radius=span(era)
   return (rings[era] ??= still(2 * radius + 12, 2 * radius + 12, (b, wide) => {
     const m = wide / 2
     const { rim } = paints[era]
@@ -218,6 +230,7 @@ function stool(era, odd) {
 }
 
 const spotOf = (it, w) => {
+  const {radius}=it.hub
   const a = angleOf(it.hub.part + it.n + shift(it.hub, w))
   return [R(it.hub.x + radius * Math.sin(a)), R(it.hub.axle - radius * Math.cos(a)) + drop]
 }
@@ -260,6 +273,15 @@ function takeOn(it, h) {
 
 const seat = {
   always: true,
+  // A single lamp can carry the wheel through half a turn. Only
+  // the switch in the booth will keep it going all day.
+  touchedBy:{lens(it,w) {
+    it.land.state.borrowed=w.time+21
+    w.noise('light',it.x,it.y-28)
+    return 'operate'
+  }},
+  acceptsTool:(it,w)=> it.era==='now' && !turns(it.land,w) && !w.on(it.land,'low'),
+  toolPoint:it=>({x:it.x,y:it.y-28}),
   layer: 1,
   reach: 10,
   start(it, w) {
@@ -321,11 +343,17 @@ const seat = {
     stool(it.era, it.n % 2)(b.ctx, x, y)
     // One of them blinks, whether the others burn or not.
     const odd = it.era === 'now' && it.n === blinking
-    const lit = odd ? w.reduced || (t * 0.7) % 1 < 0.5 : it.hub.lit > it.n / seats
+    const lit = it.land.state.borrowed>w.time || (odd ? w.reduced || (t * 0.7) % 1 < 0.5 : it.hub.lit > it.n / seats)
     b.d(ink, x - 2, y - 30, 5, 5)
     b.d(lit ? '#fff3bb' : '#6d6262', x - 1, y - 29, 3, 3)
     if (lit) emit(b.ctx, x, y - 26, 64, '#ffcc87', 1.4)
-    if (it.era === 'then') return
+    if (it.era === 'then') {
+      if (w.hero.ground===it && it.y<edgeOf(it.land,8)) {
+        b.d('#6d6262',x-14,y-46,2,17)
+        for (let i=0;i<6;i++) b.d(i<3?'#fff3bb':'#ffcc87',x-25+Math.abs(3-i)*2,y-46+i,11-Math.abs(3-i)*2,1)
+      }
+      return
+    }
     // Weed under it, and pearls of air along the lip of its roof while it is under water.
     for (const [u, long] of [
       [-13, 9],
@@ -347,9 +375,10 @@ const oldSeat = { ...seat, reach: 0, prompt: undefined, use: undefined }
 
 /** The wheel with its eight seats. `col`, `at` are column and row of its axle, `era: 'then'` the one of the old page. */
 export function wheel({ col, at, id, era = 'now' }) {
+  const radius=span(era)
   const all = { col, at, free: true, x: 0, y: 0, era }
   return [
-    { ...all, id, kind: hub, w: 2 * radius, h: 2 * radius },
+    { ...all, id, kind: hub, radius, w: 2 * radius, h: 2 * radius },
     ...Array.from({ length: seats }, (_, n) => ({
       ...all,
       id: `${id}:${n}`,

@@ -5,6 +5,7 @@ import { hand, holderOf, load, release } from '../../kit/parts/loads/load.js'
 import { east, keepNear, sight, under, west } from '../fold.js'
 import { answered, touched } from '../puzzles/answer.js'
 import { isRight } from '../puzzles/as-it-was.js'
+import { atCup } from './bench-guests.js'
 import { seat } from './bench-art.js'
 import { homeland } from './find.js'
 import { placeIn } from './thrice.js'
@@ -82,6 +83,7 @@ function drink(it, w) {
     return 'operate'
   }
   it.full--
+  land.state.lastSip = w.time
   // Once the hill has been answered there is nothing left to say with it.
   kept.sips = Math.min(3, kept.sips + 1)
   w.noise(it.full ? 'pour' : 'water', it.x, it.y, { range: 900, volume: 1.6 })
@@ -129,6 +131,11 @@ const own = load({
     if (it.hidden) return
     const { state } = homeland(it)
     const top = y - high
+    const since = w.time - (it.tapped ?? -2)
+    if (since < 0.8) {
+      const span = R(w.reduced ? 8 : 5 + since * 18)
+      for (const side of [-1, 1]) b.d('#ffcc87', x + side * span, top - 3, 2, 5)
+    }
     if (it.full) {
       b.d(tea[1], x - 5, top, 9, 1)
       b.d(tea[3], x - 4 + (w.reduced ? 0 : R(1.5 + 1.5 * S(t * 2))), top, 3, 1)
@@ -151,6 +158,21 @@ const kind = {
   ...base,
   always: true,
   ringed: true,
+  // A struck cup answers in the key of how full it is. In the flood
+  // the same ripple runs along the great rim behind it.
+  touchedBy: {
+    ...base.touchedBy,
+    fork(it, w) {
+      w.play(it, 4 - it.full, { name: 'glass-note', range: 300, up: 6 })
+      it.tapped = w.time
+      if (it.land.kept.hill === 7 && offers(it)) return drink(it, w)
+      touched(it.land, w, it)
+    },
+  },
+  acceptsTool(it, w, tool) {
+    if (!base.acceptsTool(it, w) || it.hidden) return false
+    return tool !== 'fork' || w.time - (it.tapped ?? -1) > 0.45
+  },
   reach: 12,
   // She drinks before she sits down, and sits down before she carries it away. Where it stands wrong in the last
   // hill she takes it first, or the bench would never give it back.
@@ -184,7 +206,7 @@ const kind = {
     if (it.unseen > patience) dress(it, w)
   },
   prompt(it, w) {
-    if (it.hidden) return null
+    if (it.hidden || (it.under?.name === 'bench' && !atCup(it, w.hero))) return null
     return offers(it) ? 'Drink' : base.prompt(it)
   },
   use: (it, w, h) => (offers(it) ? drink(it, w) : base.use(it, w, h)),

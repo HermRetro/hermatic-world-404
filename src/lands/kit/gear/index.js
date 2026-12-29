@@ -4,6 +4,7 @@ import { handheld } from './handheld.js'
 import { cable } from './cable.js'
 import { umbrella } from './umbrella.js'
 import { caplamp } from './caplamp.js'
+import { pocket } from './pocket.js'
 
 /**
  * What her hands can do. A thing in reach always answers E first, then what she
@@ -26,7 +27,8 @@ import { caplamp } from './caplamp.js'
  * drop(h, why)          let go of everything, because she is being wound back
  */
 export function createGear(w) {
-  const tools = [carry(w), stick(w), handheld(w), cable(w), umbrella(w), caplamp(w)]
+  const coat = pocket(w)
+  const tools = [carry(w), stick(w), handheld(w), cable(w), umbrella(w), caplamp(w), coat]
   // Asked many times in every step: three places for what comes along instead of a list each time.
   const first = (name, a, b, c) => {
     for (const tool of tools) {
@@ -43,7 +45,10 @@ export function createGear(w) {
     tools: Object.fromEntries(tools.map((tool) => [tool.name, tool])),
     has: (name) => w.found.has('gear:' + name),
     give: (name) => w.found.add('gear:' + name),
-    press: (h, input, dt) => !!first('press', h, input, dt),
+    press(h,input,dt) {
+      coat.tick(h)
+      return !!first('press', h, input, dt)
+    },
     use: (h) => !!first('use', h),
     weight(h) {
       let least = 1

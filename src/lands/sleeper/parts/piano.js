@@ -39,7 +39,8 @@ function sound(it, w, note, soft) {
 
 const kind = {
   layer: -1,
-  reach: 26,
+  reach: 6,
+  touchedBy: {fork:true, key:true},
   start: (it) => Object.assign(it, { after: [], down: Array(notes).fill(0) }),
   prompt: () => prompts.press,
   use(it, w, h) {

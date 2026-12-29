@@ -13,7 +13,9 @@ export const shapes = new Map()
 
 export function shapeOf(name, w, h, paint) {
   const known = shapes.get(name)
-  if (known?.paint === paint) return known
+  // The same painter can make a family of sizes. A small pot drawn
+  // with the big one's canvas sinks through its base and its wearer's hat.
+  if (known?.paint === paint && known.w === w && known.h === h) return known
   const shape = { paint, w, h, image: null, shades: new Map() }
   shapes.set(name, shape)
   return shape

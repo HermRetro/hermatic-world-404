@@ -67,7 +67,7 @@ const kind = {
       w.puff({ x, y: y - 120, wide: 160, count: 18, vy: 20, spread: 16, gravity: 60, life: 1.6 })
     }
     if (it.opening > 0 && (it.opening -= dt) <= 0) {
-      if (number.dot === null) kept.gold = true
+      kept.gold = number.dot === null && !kept.divided
       done(w, it, { x: it.door, y: it.y + 50 })
       w.glance(it.door, it.y + 60, 1.8)
     }

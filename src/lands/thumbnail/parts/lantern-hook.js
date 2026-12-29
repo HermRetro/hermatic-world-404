@@ -54,7 +54,10 @@ function bell(b, x, y, lean) {
 }
 
 const kind = {
-  reach: 16,
+  reach: 13,
+  touchedBy: { fork: true, bobbin: true },
+  acceptsTool: (it, w) => !w.carried && !it.has && w.time - it.rung >= 1,
+  toolPoint: (it) => ({ x: it.x - 14, y: it.y - 23 }),
   layer: -1,
   sign: { x: 0, y: -12 },
   start(it, w) {

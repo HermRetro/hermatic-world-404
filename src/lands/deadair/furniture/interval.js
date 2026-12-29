@@ -344,7 +344,7 @@ export const interval = [
   at(150, 46, house({ dy: 2, dx: 8, free: true })),
   at(154, 43, moor({ dy: 4, free: true })),
   at(151, 41, stage({ dy: 14, free: true })),
-  at(131, 55, pottery),
+  at(132, 55, pottery),
   at(123, 51, projector({ dy: -8, free: true, throws: 92 })),
   at(122, 55, tray({ dx: 2 })),
   at(134, 51, sconce({ dx: 8, free: true })),

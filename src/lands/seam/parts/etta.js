@@ -21,6 +21,17 @@ const storey = 5 * size
 const seen = { x: 400, y: 230 }
 const feedFor = 7
 
+// Give the reader room at the glass, the weighing pan and the five gaps.
+// Keep the landing clear when she first appears. After that the reader
+// can walk up to her and talk without chasing her down the shelf.
+function crowded(it, x, y) {
+  if (!it.turned && Math.abs(it.arrival.x - x) < 45 && Math.abs(it.arrival.y - y) < 43) return true
+  const { land } = it
+  const close = (from, to, row) =>
+    x > lineAt(land, from) && x < lineAt(land, to) && Math.abs(y - floorOf(row)) < 40
+  return close(102, 112, 32) || close(150, 161, 29) || close(139, 154, 52)
+}
+
 /** Where she could work beside the line just now, or null if there is no floor on that side. */
 function spotAt(it, w, side) {
   const { line } = it.land.state
@@ -28,7 +39,9 @@ function spotAt(it, w, side) {
   for (let n = 0; n < list.length; n++) {
     const x = line + side * list[(it.turned + n) % list.length]
     const y = groundAt(w, x, w.hero.y, storey)
-    if (y !== null && !w.plane.filled(R(x), y - 34, y - 2)) return { x, y }
+    if (y === null || crowded(it, x, y)) continue
+    if ([-20, 0, 20].every((dx) => !w.plane.filled(R(x) + dx, y - 32, y - 7)))
+      return { x, y }
   }
   return null
 }
@@ -36,11 +49,23 @@ function spotAt(it, w, side) {
 /** Beside the line if there is a floor on either side of it, or else on her thread before it. */
 function workAt(it, w) {
   const floor = spotAt(it, w, it.shore) ?? spotAt(it, w, -it.shore)
-  return floor ?? { x: it.land.state.line + it.shore * 30, y: w.hero.y - 26, hangs: true }
+  return floor ?? bedAt(it, w)
 }
 
 // The slider of the zip is her bed: she hangs below it as long as the lamp over the tank is out.
-const bedAt = (it, w) => ({ x: it.land.state.line - 14, y: w.hero.y - 30, hangs: true })
+function bedAt(it, w) {
+  const { line } = it.land.state
+  const floor = groundAt(w, line - 14, w.hero.y, storey) ?? w.hero.y
+  for (const off of [-14, 14, -26, 26, -56, 56, -88, 88]) {
+    const x = line + off
+    for (const rise of [76, 58, 40]) {
+      const y = floor - rise
+      if (!crowded(it, x, y) && [-22, 0, 22].every((u) => !w.plane.filled(R(x) + u, R(y) - 33, R(y))))
+        return { x, y, hangs: true }
+    }
+  }
+  return { x: line, y: floor - 30, behind: true }
+}
 
 // The edge of the front desk, with all feet but four on the wall.
 const deskAt = (it) => ({ x: lineAt(it.land, 57), y: floorOf(35), feeds: true })
@@ -151,6 +176,7 @@ function stepped(base) {
     const night = w.on(it.land, 'night')
     // Whoever puts out the lamp does not want to hear the rest.
     if (night && it.telling) base.leave(it, w)
+    if (it.newcome) it.arrival = { x: w.hero.x, y: w.hero.y }
     it.shy = !!it.discreet?.(w, it)
     notice(it, w)
     changeSides(it, w, dt)
@@ -159,7 +185,13 @@ function stepped(base) {
     const goal = night ? bedAt(it, w) : it.feeds ? deskAt(it) : workAt(it, w)
     // She does not walk away from somebody who is talking to her.
     const walks = !it.telling && walkTo(it, w, goal, dt)
-    it.hangs = !!goal.hangs && !walks
+    // The crawl below the shelf is narrower than her legs. She takes
+    // the far side of the masonry until the next opening.
+    if (!it.telling && (goal.behind || w.plane.filled(R(it.x), R(it.y) - 24, R(it.y) - 9))) {
+      it.away = true
+      return
+    }
+    it.hangs = !!goal.hangs || !!it.wall
     it.homeX = it.x
     it.homeY = it.y
     it.act = night && !walks && !it.telling ? 'lie' : undefined

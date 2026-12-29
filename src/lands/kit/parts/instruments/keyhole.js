@@ -50,6 +50,8 @@ function wingOf(it) {
 }
 
 const keyholes = {
+  touchedBy: { key: true },
+  winds: true,
   always: true,
   runsOn: true,
   stands: true,

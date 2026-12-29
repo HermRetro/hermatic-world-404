@@ -1,3 +1,4 @@
+import { leaves } from './behind/leaves.js'
 import { catFace, paw } from './behind/cat.js'
 import { glide, tiptoe } from './behind/close.js'
 import { etta, falling, readings, sameFish, tinyTank } from './behind/library.js'
@@ -131,7 +132,10 @@ export const behind = {
   paint(ctx, scene) {
     const parts = partsOf(scene)
     for (const name of Object.keys(sides))
-      within(ctx, parts[name], () => as(name, scene.land, (one) => one.paint(ctx, scene)))
+      within(ctx, parts[name], () => {
+        as(name, scene.land, (one) => one.paint(ctx, scene))
+        leaves(ctx, scene, name)
+      })
   },
   // Whoever passes close by ends at the line like everybody else.
   front(ctx, scene) {

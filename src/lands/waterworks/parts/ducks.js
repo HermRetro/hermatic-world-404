@@ -18,8 +18,9 @@ export const duckRow = (more = {}) =>
     lasts: 1.2,
     does: (it, w) => void w.play(it, it.times % 5, { name: 'duck', up: 14 }),
     paint({ d }, x, y, u, it, t) {
-      if (!it.world) return
-      const n = count(it, it.world)
+      const n = it.ducks
+      if (!n) return
+      x = R(it.homeX)
       // His end of today's sandwich, for whoever brings them.
       d('#a8703f', x - 50, y - 4, 8, 4)
       d('#e8c59a', x - 49, y - 4, 6, 3)
@@ -37,6 +38,14 @@ export const duckRow = (more = {}) =>
         if (k === R(t / 7) % n && t % 7 > 6.8) d(dye, a + 7, y - 9 + low)
       }
     },
-    lives: (it, w) => void (it.world = w),
+    // Only the little row belongs to the toy. Keeping a link to the
+    // whole world here would make its wiring include every other puzzle.
+    lives(it, w) {
+      const n = count(it, w)
+      if (n === it.ducks) return
+      it.ducks = n
+      it.w = Math.max(1, n) * 12
+      it.x = it.homeX - (most - Math.max(1, n)) * 6
+    },
     ...more,
   })

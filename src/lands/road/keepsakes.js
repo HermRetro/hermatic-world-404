@@ -1,22 +1,12 @@
+import { calHat, ashHat, solHat } from '../../art/keepsakes.js'
+import { badge, beech, gleam } from '../../art/found.js'
 import { ink, peach } from '../../art/brush.js'
 import { pattern } from '../../frontier/art/actors/pattern.js'
 import { got } from '../kit/text/gained.js'
 
 // Six things that people of the lands have left on the old ring road round the sea.
 // The brass badge, the chipped rim and the tag on the sparrow are small enough to miss in the grass.
-const cap = pattern(-10, -11, [
-  '....KKKKKKKKKKK.....',
-  '..KKMTTTTTTTTTTKK...',
-  '.KMTTTTTTTTttttttK..',
-  '.KTTTTTtttttGGGttK..',
-  '..KttttttttGYwYGK...',
-  '...KttttttttGGGK....',
-  '...KYYYYYYYYYYGK....',
-  '...KBBBBBBBBBBBK....',
-  '...KNNNNNNNggggPKKK.',
-  '...KtttttKPPPPPPPPPK',
-  '...KKKKKKKKKKKKKKKK.',
-])
+const cap = pattern(-10, -10, calHat)
 
 const bowls = pattern(-13, -9, [
   'KKKKKKKKKKKK.KKKKKKKKKKKK',
@@ -30,26 +20,7 @@ const bowls = pattern(-13, -9, [
   '...KKKKKK.......KKKKKK...',
 ])
 
-const nightcap = pattern(
-  -10,
-  -13,
-  [
-    '........KKKKKKK......',
-    '......KKwwwwggPKK....',
-    '.....KwwgggPPPVVKKK..',
-    '....KgggPPVVVg.gwwgK.',
-    '...KggPPVVVwwK.KwwwK.',
-    '..KgPPVVVwwwgK.KgwgK.',
-    '..KPVVVwwwwggK..KKK..',
-    '.KPVVwwwwggVPK.......',
-    '.KKKKKKKKKKKKKK......',
-    'KwwwwwwwwwwwwggK.....',
-    'KwwwwwwwwwwggggK.....',
-    'KggggggggggggVPK.....',
-    '.KKKKKKKKKKKKKK......',
-  ],
-  { V: '#a285be', g: '#dcd4ed' },
-)
+const nightcap = pattern(-13, -12, solHat)
 
 const coat = pattern(-12, -12, [
   '....KKKKK.....KKKKK.....',
@@ -66,20 +37,7 @@ const coat = pattern(-12, -12, [
   '.KKKKKKKKKKKKKKKKKKKKKK.',
 ])
 
-const hat = pattern(-12, -12, [
-  '......KKKKK.KKKKK.......',
-  '.....KYYYRRKRRRLLK......',
-  '.....KRRRLLLLLLBBK......',
-  '.....KRLLLLLLLLBBK......',
-  '....KRLLLLLLLLLBBBK.....',
-  '....KMTTTTTTTTTTttK.....',
-  '....KTTTttttttttttK...KK',
-  'KKKKRRRRRRRLLLLLLLBKKKRY',
-  'KYYRRRLLLLLLLLLLLLLLLRRK',
-  '.KRRLLLLLLLLLLLLLLBBKKK.',
-  '..KKKBBBBBBBBBBBBKKK....',
-  '.....KKKKKKKKKKKK.......',
-])
+const hat = pattern(-12, -12, ashHat)
 
 // A wind-up key behind the wing and a paper tag tied to one foot.
 const sparrow = pattern(
@@ -125,6 +83,7 @@ function luggage(b, x, y, id) {
   }
   d(ink, x - 3, top + 6, 7, 3)
   d('#c58363', x - 2, top + 7, 5)
+  if (id === 'rail') badge(b, x, top + 8)
   return top
 }
 
@@ -156,7 +115,8 @@ function ledge(b, x, y, id) {
   if (!snowy) return y - 14
   b.disk('#9bb4d2', x, y - 12, 18, 4)
   b.disk('#e4f6ff', x - 1, y - 14, 17, 3)
-  b.d('#e4f6ff', x - 14, y - 17, 29)
+  b.d(ink, x - 14, y - 17, 29, 2)
+  b.d('#82a7b7', x - 12, y - 15, 26, 1)
   for (const u of [-8, 9, 12]) b.d('#b8d6f0', x + u, y - 11, 2, u === 9 ? 7 : 4)
   return y - 17
 }
@@ -193,18 +153,29 @@ export function pickUp(g) {
   return true
 }
 
-export function paintLeft(b, g, { id, ox, W, t, ground }) {
+export function paintLeft(b, g, { id, ox, W, t, ground, lights, restored }) {
   const one = left[id]
   if (!one || !g.wild) return
   const x = one.x - ox
   if (x < -22 || x > W + 22) return
   const y = one.rest(b, x, Math.round(ground(one.x)), id)
   if (g.wild.found.has(one.item)) return
+  b.disk('#ffe9bd26', x, y - 10, 17, 9)
+  if (id === 'basin' && restored) {
+    for (let j = 0; j < 35; j++) {
+      b.d('#8afaff29', x - 5 + j * 0.56, y - j * 4 - 3, 10, 4)
+      b.d('#93fff659', x + j * 0.56, y - j * 4 - 3, 1, 4)
+    }
+  }
   one.draw(b, x, y)
-  // A glint now and then, as on everything that wants to be found.
-  if (!g.world.reduced && t % 3.2 > 0.52) return
-  b.d('#332d55aa', x - 10, y - 19, 3, 5)
-  b.d('#332d55aa', x - 11, y - 18, 5, 3)
-  b.d('#fff5d9', x - 9, y - 19, 1, 5)
-  b.d('#fff5d9', x - 11, y - 17, 5)
+  if (id === 'ember' && lights?.every(Boolean)) {
+    const p = g.world.reduced ? 1 : Math.min(1, (t % 10) / 3)
+    beech(b, x + 4 + Math.round(Math.sin(p * 12) * (1 - p) * 23), y - 13 - Math.round(96 * (1 - p)))
+  }
+  if (id === 'glass') {
+    b.d(ink, x + 1, y - 8, 4, 4)
+    b.d(peach, x + 2, y - 7, 2, 2)
+    b.d(ink, x + 2, y - 6)
+  }
+  gleam(b, x - 8, y - 21, t)
 }

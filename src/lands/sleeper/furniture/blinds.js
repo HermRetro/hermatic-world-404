@@ -77,7 +77,7 @@ function clothOf(view, w, h) {
 
 const kind = {
   layer: -3,
-  reach: 15,
+  reach: 14,
   start(it) {
     it.down = 0
     it.pulled = false
@@ -98,7 +98,7 @@ const kind = {
   },
   paint(it, { d, disk, ctx }) {
     const { wide, high } = it
-    const [x, y] = [R(it.x - wide / 2), R(it.y - it.up - high)]
+    const [x, y] = [R(it.x - it.pull), R(it.y - it.up - high)]
     const cloth = clothOf(it.view, wide, high)
     const long = R(hem + (high - hem) * it.down)
     ctx.save()
@@ -112,28 +112,31 @@ const kind = {
     d('#a5643c', x - 2, y - 3, wide + 4, 4)
     d(peach, x - 2, y - 3, wide + 4, 1)
     const cord = R(high * 0.72 + 9 * it.down)
-    d('#c9b8a0', x + wide - 9, y + 2, 1, cord)
-    disk(ink, x + wide - 9, y + cord + 3, 3)
-    disk('#ed965b', x + wide - 9, y + cord + 3, 2)
+    d('#c9b8a0', x + it.pull, y + 2, 1, cord)
+    disk(ink, x + it.pull, y + cord + 3, 3)
+    disk('#ed965b', x + it.pull, y + cord + 3, 2)
   },
 }
 
 /**
  * Over the window from column `from` to `to` (not included), rows `top` to `sill`; she stands on `floor`.
- * @param {{ from: number, to: number, top: number, sill: number, floor: number, view: string }} window
+ * @param {{ from: number, to: number, top: number, sill: number, floor: number, view: string, left?: boolean }} window
  */
-export const blind = ({ from, to, top, sill, floor, view }) =>
-  at((from + to) >> 1, floor - 1, {
+export const blind = ({ from, to, top, sill, floor, view, left = false }) => {
+  const pull = left ? 20 : (to - from) * size - 9
+  return at((from + to) >> 1, floor - 1, {
     kind,
     id: 'blind-' + from + '-' + sill,
     era: 'now',
     free: true,
-    dx: (from + to) % 2 ? 0 : -8,
+    dx: (from - ((from + to) >> 1)) * size - 8 + pull,
+    pull,
     window: from + ',' + sill,
-    w: (to - from) * size,
+    w: 14,
     h: 40,
     wide: (to - from) * size,
     high: (sill - top) * size,
     up: (floor - sill) * size,
     view,
   })
+}

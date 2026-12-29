@@ -15,6 +15,7 @@ const shut = (it, w) => !w.on(it.land, it.sets)
 const all = (it) => it.land.kept.round >= it.stops
 
 const kind = {
+  touchedBy:{bobbin:true},
   layer: 1,
   reach: 12,
   start(it) {

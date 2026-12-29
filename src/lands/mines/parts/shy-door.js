@@ -67,18 +67,25 @@ function startle(it, w) {
 const kind = {
   layer: 3,
   start(it) {
+    it.solid = false
     it.shut = 0
     it.heard = -99
   },
   hear: startle,
   box(it) {
-    return it.shut < 1 ? null : { left: it.x - 15, right: it.x + 15, top: it.y - 48, bottom: it.y }
+    return it.solid ? { left: it.x - 16, right: it.x + 16, top: it.y - 48, bottom: it.y } : null
   },
   step(it, w, dt) {
     if (running(it, w.hero)) startle(it, w)
-    const loud = w.time - it.heard < quiet
+    // A footprint on the sill counts just like a physical prop.
+    const print = w.gear.tools.pocket.print
+    const held = print && Math.abs(print.x-it.x)<18 && Math.abs(print.y-it.y)<5
+    const loud = !held && w.time - it.heard < quiet
     const free = !loud || !between(it, w)
     const goal = loud && free ? 1 : 0
+    // Keep the passage blocked while the lips are parting. Once somebody
+    // is in the gap they yield, even to the last step of a run.
+    it.solid = it.shut > 0.12 && (it.solid || !between(it,w))
     if (it.shut === goal) return
     const before = it.shut
     // Shutting is quicker than opening.
@@ -108,7 +115,8 @@ const kind = {
       const [x, y] = [it.x + side * 14, top - 21]
       if (listens) {
         for (let n = -5; n <= 5; n++) b.d(ink, x + n, y + 1 - R((n * side) / 4), 1, 2)
-        for (const n of [-1, 0, 1]) b.d('#605878', x - side * 7, y + n * 3, 2, 1)
+        for (let n = 0; n < 3; n++)
+          b.d(w.time-it.heard < n+1 ? '#f2c2ac' : '#605878', x - side * 8, y + (n-1) * 3, 2, 1)
         continue
       }
       const h = w.hero

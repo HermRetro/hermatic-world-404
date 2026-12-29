@@ -22,10 +22,11 @@ const named = (it, name) => thing(it.land, name)
 const answersAfter = 1.7
 const sill = {
   id: 'sill',
-  w: 30,
+  w: 24,
   h: 26,
   kind: touchable({
     word: 'knock',
+    touchedBy: { fork: true },
     rest: 2.6,
     layer: -3,
     reach: 5,
@@ -63,6 +64,7 @@ const cupOnHook = {
   h: 28,
   kind: touchable({
     word: 'tap',
+    touchedBy: { fork: true },
     layer: -1,
     reach: 5,
     // A cup on a hook says a note, and it is not always the same one.
@@ -162,6 +164,7 @@ const pole = {
   h: 40,
   kind: touchable({
     word: 'shake',
+    touchedBy: { bobbin: true, umbrella: true },
     reach: 4,
     layer: -4,
     answer(it, w) {
@@ -175,7 +178,7 @@ const pole = {
 
 export const lastPost = [
   at(207, 23, visitorsBook),
-  at(209, 23, sill),
+  at(209, 23, { ...sill, dx: 3 }),
   at(212, 23, cupOnHook),
   at(202, 24, sign({ id: 'wait-here', text: signs.shelter, font: 'small' })),
   at(214, 23, pole),

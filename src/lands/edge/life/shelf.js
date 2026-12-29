@@ -84,6 +84,7 @@ const cat = toy({
 // Knocked at, it is knocked at from the other side of the chalk as well.
 const door = toy({
   id: 'drawn-door',
+  touchedBy: { bobbin: true, key: true },
   w: 24,
   h: 40,
   layer: -4,
@@ -106,6 +107,7 @@ const door = toy({
 
 const lamp = toy({
   id: 'drawn-lamp',
+  touchedBy: { bobbin: true, key: true },
   w: 24,
   h: 60,
   layer: -4,
@@ -135,6 +137,7 @@ const lamp = toy({
 // The cup on his table. Somebody drew it full.
 const cup = toy({
   id: 'drawn-cup',
+  touchedBy: { umbrella: true },
   w: 26,
   h: 36,
   layer: -4,
@@ -149,6 +152,8 @@ const cup = toy({
 // All he looks at is the stand for the hat he does not have. With ink one can draw.
 const hatStand = toy({
   id: 'hat',
+  touchedBy: { ink: true },
+  reach: 5,
   w: 22,
   h: 50,
   layer: -4,
@@ -226,13 +231,13 @@ const boat = toy({
 
 export const shelf = [
   at(49, 87, { ...door, dx: 3 }),
-  at(60, 87, { ...cup, dx: 0 }),
-  at(61, 87, { ...lamp, dx: -8 }),
+  at(58, 87, { ...cup, dx: 8, reach: 3 }),
+  at(56, 87, { ...lamp, reach: 4 }),
   at(51, 87, { ...cat, dx: 8 }),
   at(63, 87, hatStand),
   at(67, 87, boat),
   at(74, 84, gloves()),
-  at(83, 87, piano),
-  at(86, 87, tub()),
+  at(83, 87, { ...piano, dx: 10, reach: 3 }),
+  at(86, 87, { ...tub(), dx: 8, reach: 3 }),
   at(95, 87, snail({ id: 'shelf-snail', speed: 9 })),
 ]

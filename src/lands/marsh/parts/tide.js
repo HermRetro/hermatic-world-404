@@ -123,6 +123,7 @@ export const audience = ({ song, heads }) => ({
 
 const beat = 0.62
 const baton = {
+  touchedBy:{bobbin:true,key:true},
   reach: 12,
   layer: 1,
   start(it) {
@@ -133,8 +134,12 @@ const baton = {
   use(it, w) {
     it.tapped = w.time
     w.noise('knock', it.x, it.y - 20)
-    // They know what is meant only if they have sung it before.
-    if (it.land.state.sung) it.next = { n: 0, at: w.time + 0.8 }
+    // Every real lamp she has passed leaves a pin on the stand.
+    // Once the row is full the frogs rehearse it without taking an
+    // order. They can lower the lake for her only after she has led.
+    const {sung,lamps}=it.land.state
+    if (sung || it.song.every((note,i)=>lamps?.[i]===note))
+      it.next = { n: 0, at: w.time + 0.8, rehearsal:!sung }
     return 'operate'
   },
   step(it, w) {
@@ -144,12 +149,12 @@ const baton = {
     const voice = it.land.things.find(
       (one) => one.size && one.on !== undefined && one.note === it.song[next.n],
     )
-    if (voice) sing(voice, w, true)
+    if (voice) sing(voice, w, !next.rehearsal)
     it.tapped = w.time
     next.n++
     next.at = w.time + beat
   },
-  // A stand for notes with nothing on it but a little stick.
+  // A stick, then one mark for every light she has heard.
   paint(it, b, w) {
     const x = R(it.x)
     const { y } = it
@@ -162,7 +167,15 @@ const baton = {
     b.d('#4a4450', x - 8, y - 29, 16, 8)
     b.d('#6d6262', x - 8, y - 29, 16, 1)
     b.d('#c57351', x - 8, y - 22, 16, 1)
-    b.line('#fff3bb', x - 5, y - 24 + down, x + 7, y - 28 + down, 1)
+    const {lamps,sung}=it.land.state
+    if (!lamps && !sung) b.line('#fff3bb', x - 5, y - 24 + down, x + 7, y - 28 + down, 1)
+    else for(const [i,note] of it.song.entries()) {
+      const on=sung || lamps?.[i]===note
+      const current=it.next && i===it.next.n-1
+      const at=x-7+i*2
+      b.d(on?'#fff3bb':'#8d7f78',at,y-23-(on?note:0),1,current?3:1)
+      if(current) b.d('#fff3bb',at,y-33,1,3)
+    }
   },
 }
 

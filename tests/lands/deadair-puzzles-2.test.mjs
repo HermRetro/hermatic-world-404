@@ -244,7 +244,12 @@ test('10: with the mat of the Serial on the doorstep of Sol somebody comes in wh
     run('down', 2400, () => w.on(land, 'dot')),
     dog.mode + ' ' + dog.phase,
   )
+  assert.ok(Math.abs(dog.x - X(144.25)) < 4)
+  assert.ok(Math.abs(dog.x - h.x) > 40)
+  assert.ok(to(144.5))
+  run('', 240)
   assert.ok(Math.abs(dog.x - X(149.5)) < 4)
+  assert.ok(Math.abs(dog.x - h.x) > 40)
   // From now on he goes before her, with his lamp.
   run('', 300)
   to(131)

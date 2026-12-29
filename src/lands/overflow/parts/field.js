@@ -1,6 +1,7 @@
 import { span } from '../../kit/parts/movers/machinery.js'
+import { trail } from '../look/trail.js'
 import { dot, wide as round } from './dot.js'
-import { drawLetter, heightOf, highOf, spelled, wide, wordOf } from './words.js'
+import { drawLetter, heightOf, highOf, slip, spelled, turn, wide, wordOf } from './words.js'
 
 // A gap that can be written shut. As soon as she stands before it the caret runs ahead and sets the word she
 // has, letter by letter, and takes away again what she has left behind her.
@@ -173,6 +174,7 @@ const kind = {
   },
   paint(it, b, w) {
     const [left, floor] = [leftOf(it), floorOf(it)]
+    if (it.trail) trail(it, b, w, left, floor)
     frame(b, left, floor, it.w)
     for (const [n, on] of it.set.entries()) if (on) letter(it, b, w, n)
     // The line under the word is what carries it. It comes out of the edge it began at.
@@ -230,6 +232,7 @@ export const field = ({ long, ...more }) => ({
 
 const raised = 34
 const post = {
+  touchedBy: { ink: turn },
   layer: -3,
   paint(it, b, w) {
     const text = wordOf(it.land)
@@ -237,6 +240,7 @@ const post = {
     // Over her head, so that she can read it where she stands.
     const [x, y] = [R(it.x), R(it.y) - raised]
     const left = x - (long >> 1)
+    slip(it, b, x, y - 38)
     b.d(ink, x - 2, y - 14, 5, 14 + raised)
     b.d('#605878', x - 1, y - 14, 3, 14 + raised)
     b.d('#a9a2c0', x - 1, y - 14, 1, 14 + raised)

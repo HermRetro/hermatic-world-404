@@ -14,11 +14,13 @@ const { iron, wood } = art
 const there = (it, w) => w.on(it.land, 'dug')
 
 const shovel = {
+  touchedBy:{bobbin:true,fork:true,key:true},
   layer: 0,
   sign: { x: 0, y: -8 },
   prompt: (it, w) => (there(it, w) ? prompts.touch : null),
   use(it, w) {
     it.rung = w.time
+    it.land.things.find((one)=>one.kind===sandwich).called=true
     w.noise('clank', it.x, it.y - 20)
     return 'operate'
   },
@@ -51,13 +53,15 @@ const sandwich = {
   use(it, w) {
     it.tried = w.time
     w.noise('rustle', it.x, it.y)
-    done(w, it)
+    if(it.called || w.kept(it)) done(w,it)
+    else w.noise('clank',it.x-17,it.y)
     return 'operate'
   },
   paint(it, b, w) {
     if (!there(it, w)) return
     const { x, y } = it
     const since = w.time - (it.tried ?? -9)
+    if(!it.called && since<guarded) b.d(cream,x-14,y-38,6,2)
     const out = since > guarded ? 0 : Math.min(1, since * 6, (guarded - since) * 4)
     art.lamp(b, x - 22, y - 44)
     emit(b.ctx, x - 22, y - 36, 54, undefined, 0.9)

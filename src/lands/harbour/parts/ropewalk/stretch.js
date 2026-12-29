@@ -19,6 +19,7 @@ const least = 12
 
 const squares = (it, x) => Math.max(0, (x - it.x) / size)
 const rings = (n) => Math.floor(n / 8)
+const full = (it, n) => Math.min(it.long, n + it.wound)
 
 function take(it, w, h) {
   it.end = { x: h.x, y: h.y - 20 }
@@ -58,6 +59,9 @@ const phases = {
         x: h.x,
         y: h.y - 20,
       })
+    const taut = full(it,n) >= it.long - 0.2
+    if (taut && !it.taut) w.noise('twang',h.x,h.y,{pitch:1.25})
+    it.taut = taut
     if (rings(n) !== it.rings) {
       it.rings = rings(n)
       it.hum = 1
@@ -84,7 +88,8 @@ const phases = {
 
 function letGo(it, w, h, n) {
   if (n < 2) return drop(it, h)
-  it.pulled = n
+  it.pulled = full(it,n)
+  it.wound = 0
   it.phase = 'back'
   it.hold.stance = 'hang'
   it.hold.prompt = () => null
@@ -124,8 +129,19 @@ const stretchKind = {
   always: true,
   layer: 0,
   reach: 16,
+  winds: true,
+  acceptsTool: (it) => it.phase === 'loose' && !it.wound,
+  touchedBy: {
+    key(it, w) {
+      // One turn of the stop takes up the first length of slack.
+      it.wound = 6
+      w.noise('key-ratchet', it.x, it.y - 16)
+    },
+  },
   prompt: () => 'Take hold',
   start(it) {
+    it.wound = 0
+    it.taut = false
     it.top = it.land.top + it.up * size
     it.phase = 'loose'
     it.pulled = it.hum = it.cat = 0

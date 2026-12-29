@@ -20,13 +20,14 @@ function sock({ d }, x, y, tone, dir = 1, stripes = null) {
 const striped = (b, x, y, dir) => sock(b, x, y, '#c4545c', dir, '#fff3bb')
 
 const washing = {
+  touchedBy:{bobbin:true},
   layer: -2,
   reach: 20,
   start(it) {
     it.at = -99
     it.from = 0
   },
-  prompt: () => 'Tug',
+  prompt: (it,w) => w.hero.x<it.x-30 ? null : 'Tug',
   first: () => -8,
   use(it, w, h) {
     it.at = w.time
@@ -137,6 +138,7 @@ const body = still(56, 62, ({ d, disk }, w, h) => {
   d('#5fb7a2', 2, 44, w - 4, 1)
 })
 const roller = {
+  touchedBy:{key:true,bobbin:true},
   layer: -1,
   always: true,
   start(it) {

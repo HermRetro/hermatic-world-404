@@ -150,11 +150,14 @@ export function wildlifeArt(b, g, t, ox, oy, W, H, stag, kingfisher) {
   for (let x = Math.floor(ox / 70) * 70; x < ox + W + 60; x += 70) {
     const c = g.world.zones[regionAt(x)]
     if (c.event !== 'swarm') continue
-    for (let i = 0; i < 23; i++) {
-      const u = x + S(i * 11 + t * 0.46) * 43,
-        v = floorAt(x) - 43 + S(i * 8 + t) * 29
-      disk('#ffe89325', u, v, 3)
-      d(cream, u, v)
+    // The swarm drifts above the walking line in long, uneven waves.
+    // Keep low pinpricks of light for the entrance and its own insects.
+    for (let i = 0; i < 8; i++) {
+      const phase = 0.14*x+i*4.2
+      const u = x + S(phase + t * 0.43) * 36
+      const v = floorAt(u) - 96 + S(phase*0.4 + t*0.67)*15 + S(0.02*u+t*0.42)*16
+      if(S(t*1.6+phase*2)>0.35) disk('#ffe89320', u, v, 3)
+      d(S(t*1.6+phase*2)>0 ? '#ffedac' : '#bf9c6d', u, v)
     }
   }
 }

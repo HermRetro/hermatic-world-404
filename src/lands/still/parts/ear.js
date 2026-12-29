@@ -3,7 +3,7 @@ import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { gate } from '../../kit/parts/gates/gate.js'
-import { pace, reached, source } from './slowring.js'
+import { pace, source } from './slowring.js'
 
 // The door of the Stop has no handle and no lock, but a large ear of plaster over it. It hears nothing of what is
 // done beside it. Only the ring of the bell, when it has come all this way, opens it, for four seconds of T. From
@@ -13,12 +13,26 @@ const lasts = 4
 const [ink, dark, mid, plaster, light] = ['#2a2440', '#7e6258', '#c9b698', '#f1e6c8', '#fffbe6']
 
 /** For how much longer it hears the bell, in seconds of T, or 0. */
-function hears(it) {
-  const far = reached(it.land)
-  if (far === null) return 0
+function ageAt(it) {
+  const { t, rung } = it.land.kept
+  // The visible wave leaves the valley before the echo dies.
+  const far = (t - rung) * pace + 8
   const [x, y] = source(it.land)
-  const age = (far - Math.hypot(it.x - x, it.y - 70 - y)) / pace
-  return age < 0 || age > lasts ? 0 : lasts - age
+  return (far - Math.hypot(it.x - x, it.y - 70 - y)) / pace
+}
+
+// The plaster remembers a little longer than the door. The fork can
+// draw out the dying sound. It cannot invent a stroke of the bell.
+function hears(it) {
+  const age = ageAt(it)
+  if (age < 0) return 0
+  if (age < lasts) return lasts - age
+  return it.echo === it.land.kept.rung ? Math.max(0, 2 * lasts - age) : 0
+}
+
+function fading(it) {
+  const age = ageAt(it)
+  return age >= lasts && age < 2 * lasts && !hears(it)
 }
 
 const ear = still(38, 50, ({ d, disk }) => {
@@ -53,15 +67,25 @@ const kind = {
   always: true,
   layer: 0,
   reach: 20,
+  toolPoint: (it) => ({ x: it.x + 13, y: it.y - 42 }),
+  acceptsTool: (it, w) => w.hero.x > it.x && !w.kept(it) && fading(it),
+  touchedBy: {
+    fork(it, w) {
+      it.echo = it.land.kept.rung
+      w.noise('glass-chime', it.x, it.y - 70)
+    },
+  },
   // Beside the ear, whose four marks are to be seen.
   sign: { x: 32 },
   start(it, w) {
+    it.echo = null
     it.left = hears(it)
     it.knocked = -9
     if (!w.kept(it)) w.set(it.land, it.sets, it.left > 0)
   },
   step(it, w) {
     const left = hears(it)
+    if (it.echo != null && (ageAt(it) < lasts || ageAt(it) >= 2 * lasts)) it.echo = null
     if (!w.kept(it) && left > 0 !== it.left > 0) {
       w.set(it.land, it.sets, left > 0)
       if (left > 0) w.noise('bell', it.x, it.y - 70, { note: 2 })
@@ -95,6 +119,12 @@ const kind = {
       const lit = open || it.left > n
       b.d(ink, x - 14 + n * 7, y - 49, 6, 5)
       b.d(lit ? '#fff3bb' : dark, x - 13 + n * 7, y - 48, 4, 3)
+    }
+    if (!open && fading(it)) {
+      for (let n = 0; n < 2 * lasts - ageAt(it); n++) {
+        const u = x + 9 + n * 3
+        b.d('#8cc6d0', u, y - 78 - n, 1, 5 + n * 2)
+      }
     }
     // The bolt on the side of the Stop.
     const u = x - 20 - (open ? 6 : 0)

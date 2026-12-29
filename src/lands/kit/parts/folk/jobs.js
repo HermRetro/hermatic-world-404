@@ -3,7 +3,7 @@ import { dyes } from './figure.js'
 import { paperOf } from './papers.js'
 
 // Work anybody can be given by name. A job runs through eight drawings, `pace` of them a second, and says
-// for each where the arms are, `near` and `far` as elbow and hand counted from the near shoulder, and what
+// for each where the hands are, `near` and `far` counted from the near shoulder, and what
 // is in them: `prop(b)` before the body, `front(b)` before the hands. `at` turns such a place into one of
 // the drawing, `ground` is how deep the floor lies under the feet of whoever sits higher or lower.
 // `deep` is for what may hang below the floor. `sound` is a name and the drawing with which it is heard.
@@ -30,17 +30,17 @@ export const jobs = {
   writes: {
     pace: 5,
     does: (n, at) => ({
-      near: [4, 6, 9 + (n % 3), 6 + (n & 1)],
-      far: [-3, 9, 5, 10],
+      near: [7 + (n % 3), 5 + (n & 1)],
+      far: [5, 10],
       gaze: n === 7 ? 0 : -1,
       prop(b) {
-        const [x, y] = at(6, 8)
+        const [x, y] = at(5, 7)
         b.d(ink, x - 1, y - 1, 13, 5)
         b.d('#a45658', x, y + 2, 11, 1)
         b.d(cream, x, y, 11, 2)
       },
       front(b) {
-        const [x, y] = at(9 + (n % 3), 6 + (n & 1))
+        const [x, y] = at(7 + (n % 3), 5 + (n & 1))
         b.line(ink, x, y + 2, x + 3, y - 6, 3)
         b.line('#efa855', x + 1, y + 2, x + 4, y - 5)
       },
@@ -49,8 +49,8 @@ export const jobs = {
   reads: {
     pace: 1,
     does: (n, at, ground, p) => ({
-      near: [5, 7, 9, 5],
-      far: [-1, 8, 7, 8],
+      near: [9, 5],
+      far: [7, 8],
       gaze: n === 7 ? 0 : -1,
       prop: (b) => held(paperOf(p?.holds), b, at(8, 4), n),
     }),
@@ -61,17 +61,17 @@ export const jobs = {
       const u = [0, 1, 2, 2, 1, 0, -1, -1][n]
       const v = [0, 0, 1, 2, 2, 2, 1, 0][n]
       return {
-        near: [6, 5, 10 + u, 6 + v],
-        far: [-10, 5, -7, 9],
+        near: [8 + u, 4 + v],
         gaze: -1,
         prop(b) {
-          const [x, y] = at(10 + u, 6 + v)
-          stick(b, [x, y - 4], [x + 3, ground - 9])
-          for (const side of [-1, 1]) b.d(ink, x - u + 3 + side * 6, ground - 4, 2, 4)
-          b.d(ink, x - u - 5, ground - 12, 18, 10)
-          b.d('#454a68', x - u - 4, ground - 10, 16, 7)
-          b.d('#928a9c', x - u - 4, ground - 10, 3, 7)
-          b.d('#efa855', x - u - 4, ground - 11, 16, 1)
+          const [x] = at(10, 0)
+          const [hx, hy] = at(8 + u, 4 + v)
+          stick(b, [hx - 1, hy - 3], [x + 3 + u, ground - 9])
+          for (const side of [-1, 1]) b.d(ink, x + 3 + side * 6, ground - 4, 2, 4)
+          b.d(ink, x - 5, ground - 12, 18, 10)
+          b.d('#454a68', x - 4, ground - 10, 16, 7)
+          b.d('#928a9c', x - 4, ground - 10, 3, 7)
+          b.d('#efa855', x - 4, ground - 11, 16, 1)
         },
       }
     },
@@ -85,14 +85,14 @@ export const jobs = {
         [7, -7, -8],
         [6, -9, -8],
         [8, -4, -2],
-        [11, 5, 6],
-        [11, 5, 6],
+        [9, 5, 6],
+        [9, 5, 6],
         [10, 3, 4],
         [9, 0, -1],
       ][n]
       return {
-        near: [5 + (n > 3 ? 1 : 0), n > 3 && n < 7 ? 3 : -1, u, v],
-        far: [-1, 7, 8, 10],
+        near: [u, v],
+        far: [8, 10],
         gaze: -1,
         front(b) {
           const [x, y] = at(u, v)
@@ -108,10 +108,10 @@ export const jobs = {
   sews: {
     pace: 5,
     does(n, at) {
-      const pull = [0, 1, 3, 5, 7, 8, 5, 2][n]
+      const pull = [0, 1, 2, 3, 3, 3, 2, 1][n]
       return {
-        near: [6 + (pull >> 2), 4, 9 + pull, 8 - pull],
-        far: [-3, 9, 4, 10],
+        near: [7 + pull, 7 - pull],
+        far: [4, 10],
         gaze: -1,
         prop(b) {
           const [x, y] = at(3, 9)
@@ -122,7 +122,7 @@ export const jobs = {
           b.d(peach, x + 7, y + 3, 3, 3)
         },
         front(b) {
-          const [x, y] = at(9 + pull, 8 - pull)
+          const [x, y] = at(7 + pull, 7 - pull)
           const [u, v] = at(9, 11)
           b.line(cream, u, v, x + 2, y)
           b.d(ink, x + 1, y - 1, 4, 3)
@@ -137,11 +137,11 @@ export const jobs = {
     does(n, at, ground) {
       const u = [0, 2, 5, 8, 9, 6, 3, 1][n]
       return {
-        near: [5 + (u >> 2), 4, 8 + (u >> 1), 2],
-        far: [-1, 9, 6 + (u >> 1), 9],
+        near: [7 + (u >> 2), 2],
+        far: [7 + (u >> 1), 9],
         gaze: -1,
         prop(b) {
-          const [x, y] = at(7 + (u >> 1), -5)
+          const [x, y] = at(6, -5)
           const foot = x + 2 + u
           stick(b, [x, y], [foot, ground - 7])
           for (let i = 0; i < 7; i++) {
@@ -160,8 +160,8 @@ export const jobs = {
     does(n, at, ground) {
       const pull = [0, 2, 4, 6, 6, 4, 2, 0][n]
       return {
-        near: [7, 0, 10, pull - 5],
-        far: [2, 5, 10, 9 - pull],
+        near: [10, pull - 5],
+        far: [10, 9 - pull],
         gaze: 1,
         prop(b) {
           const [x, y] = at(10, 0)
@@ -186,19 +186,19 @@ export const jobs = {
     does(n, at) {
       const turn = [0, 0, 1, 1, 0, 0, 2, 2][n]
       return {
-        near: n > 5 ? [5, 7, 3, 9] : [8, -1, 13, -5 + turn],
-        far: [-3, 8, -1, 9],
+        near: n > 5 ? [3, 9] : [10, -4 + turn],
+        far: [-1, 9],
         gaze: -1,
         prop(b) {
           const [x, y] = at(1, 10)
-          stick(b, [x + 3, y - 3], [x + 14, y - 14], ['#603449', '#bf7161'], 5)
+          stick(b, [x + 3, y - 3], [x + 11, y - 13], ['#603449', '#bf7161'], 5)
           b.disk(ink, x, y, 7, 6)
           b.disk('#98544e', x, y, 6, 5)
           b.disk('#e69468', x - 1, y - 1, 4, 3)
           b.disk(ink, x + 1, y - 1, 1)
-          b.line(cream, x - 2, y + 1, x + 13, y - 14)
-          b.d(ink, x + 12, y - 17, 5, 3)
-          b.d(peach, x + 13, y - 16, 3)
+          b.line(cream, x - 2, y + 1, x + 10, y - 13)
+          b.d(ink, x + 9, y - 16, 5, 3)
+          b.d(peach, x + 10, y - 15, 3)
         },
       }
     },
@@ -208,8 +208,8 @@ export const jobs = {
     does(n, at, ground) {
       const dip = [0, 0, 1, 0, 0, 0, 2, 0][n]
       return {
-        near: [5, 6, 10, 5],
-        far: [-2, 8, 6, 9],
+        near: [10, 5],
+        far: [6, 9],
         gaze: -1,
         deep: true,
         prop(b) {
@@ -231,8 +231,7 @@ export const jobs = {
       const up = n > 3 && n < 6
       const [u, v] = up ? [7, -4] : [8, 5]
       return {
-        near: [6, up ? 1 : 7, u, v],
-        far: [-10, 6, -8, 9],
+        near: [u, v],
         gaze: up ? 0 : undefined,
         prop: (b) => cup(b, ...at(u - 1, v)),
         front(b) {
@@ -247,18 +246,17 @@ export const jobs = {
     pace: 5,
     does(n, at) {
       const [u, v] = [
-        [12, 2],
-        [14, 0],
-        [15, 2],
-        [14, 5],
-        [12, 6],
-        [11, 4],
+        [9, 2],
+        [10, 0],
+        [10, 2],
+        [10, 4],
         [9, 5],
-        [9, 5],
+        [8, 4],
+        [7, 5],
+        [7, 5],
       ][n]
       return {
-        near: [7, 3, u, v],
-        far: [-10, 5, -8, 9],
+        near: [u, v],
         gaze: n > 5 ? 0 : -1,
         front(b) {
           const [x, y] = at(u, v)
@@ -275,11 +273,10 @@ export const jobs = {
       const tip = n > 1 && n < 7
       return {
         deep: true,
-        near: [6, 4, 10, tip ? 2 : 6],
-        far: [-10, 6, -8, 9],
+        near: [9, tip ? 1 : 5],
         gaze: -1,
         prop(b) {
-          const [x, y] = at(11, tip ? 3 : 8)
+          const [x, y] = at(10, tip ? 2 : 7)
           b.d(ink, x - 1, y - 2, 11, 9)
           b.d('#4a9392', x, y - 1, 9, 7)
           b.d('#99e3ca', x, y - 1, 9, 1)
@@ -295,8 +292,8 @@ export const jobs = {
     does(n, at) {
       const u = [0, 1, 2, 1][n % 4]
       return {
-        near: [5, 7, 8, 6 + (u >> 1)],
-        far: [-2, 9, 3, 8 - (u >> 1)],
+        near: [8, 6 + (u >> 1)],
+        far: [3, 8 - (u >> 1)],
         gaze: -1,
         prop(b) {
           const [x, y] = at(5, 7)
@@ -314,8 +311,8 @@ export const jobs = {
   opens: {
     pace: 4,
     does: (n, at) => ({
-      near: [6, 5, n % 2 ? 12 : 10, 2],
-      far: [-1, 8, 7, 6],
+      near: [n % 2 ? 10 : 8, 2],
+      far: [7, 6],
       gaze: -1,
       prop: (b) => held(paperOf('envelope'), b, at(9, 4), n),
     }),

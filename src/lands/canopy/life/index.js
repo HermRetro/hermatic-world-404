@@ -55,7 +55,7 @@ export const life = [
   at(100, 54, beasts.fireflies({ id: 'arch-lights', count: 8 })),
   // The needles.
   dive,
-  at(38, 71, beasts.hedgehog({ id: 'needle-hedgehog' })),
+  at(38, 69, beasts.hedgehog({ id: 'needle-hedgehog' })),
   at(24, 77, beasts.mouse({ id: 'cone-mouse', nest: 32, gathers: false })),
   snails,
   touch,

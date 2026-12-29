@@ -34,6 +34,7 @@ export const watchmen = (options) => ({
     },
     step(it, w, dt) {
       const posing = w.time < it.until
+      if (it.near && posing && it.posed === 1) it.land.kept.sawWatch = true
       it.posed = Math.max(0, Math.min(1, (it.posed ?? 0) + (posing ? dt : -dt) / 0.7))
       if (!posing && w.time > it.halt) it.walked = (it.walked + pace * dt) % (2 * beat)
       it.five = w.on(it.land, 'fifth')
@@ -62,13 +63,13 @@ export const watchmen = (options) => ({
         const swing = s.w.reduced ? 0 : waves ? 4 : one.swings && posed ? 2 : 0
         const sway = R(swing * S(s.w.time * 3))
         const v = y - high - 3
-        d(
-          ink,
-          Math.min(x, u),
-          Math.min(y - 9, v - 1),
-          Math.abs(u - x) + 1,
-          Math.abs(y - 9 - v) + 1 > 12 ? 12 : 1,
-        )
+        // Their hands follow the moving handles, even above their heads.
+        const rise = v - 1 - (y-9)
+        const steps = Math.max(Math.abs(rise), Math.abs(u+sway-x))
+        for (let i=0; i<=steps; i++) {
+          const t = i / Math.max(1,steps)
+          d(ink, R(x+(u+sway-x)*t), R(y-9+rise*t), 1, 2)
+        }
         d(ink, u + sway - 2, v - 1, 5, 6)
         if (one.out) {
           // His has gone out. One sees only the glass.

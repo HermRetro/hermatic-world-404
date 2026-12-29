@@ -28,10 +28,8 @@ export const companions = [
   at(113, 52, thought({ ideas: [ideas.fish, ideas.hills], after: 5 })),
 
   // What did not turn out well lies on the floor of the Hall, and answers when she walks by.
-  at(98, 35, scrap({ look: 'slip' })),
   at(123, 35, scrap({ look: 'ball' })),
   at(129, 35, scrap({ look: 'slip' })),
   at(137, 35, scrap({ look: 'boat' })),
-  at(142, 35, scrap({ look: 'ball' })),
   at(116, 53, scrap({ look: 'slip' })),
 ]

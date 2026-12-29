@@ -35,8 +35,8 @@ export const notes = [
   beside(109, 10, hall.between),
 
   beside(153, 26, signs.street, { width: 150 }),
-  beside(165, 29, street.bench, { dy: -2 }),
-  beside(163, 34, street.manhole, { arrow: [1, 0.8, 1.6, 1.6] }),
+  beside(164, 23, street.bench, { dy: -4 }),
+  beside(163, 33, street.manhole, { arrow: [1, 0.8, 1.6, 2.6] }),
   beside(183, 25, street.house),
   beside(163, 43, prints.cellar),
   beside(233, 35, lastLine.horizon),

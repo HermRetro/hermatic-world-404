@@ -58,9 +58,9 @@ const roots = [
   ), // prettier-ignore
   at(125, 91, mouth({ to: [[0, -4, 2], [-7, -9, 3], [-7, -31, 3], [-2, -33, 1], [-2, -36]] })), // prettier-ignore
   at(3, 92, mouth({ to: [[0, 6, 3], [114, 6, 3], [114, -21]] })), // prettier-ignore
-  at(95, 69, mouth({ to: [[0, 11, 3], [-78, 11, 3], [-78, 23]], when: 'sneeze', corked: 0 })), // prettier-ignore
+  at(95, 69, mouth({ to: [[0, 11, 3], [-78, 11, 3], [-78, 23]], when: 'sneeze', concealed: true, corked: 0 })), // prettier-ignore
   // He lies on this one until he turns over.
-  at(74, 69, mouth({ to: [[0, 9, 3], [-70, 9, 3], [-70, 6]], when: 'giant' })), // prettier-ignore
+  at(74, 69, mouth({ to: [[0, 9, 3], [-70, 9, 3], [-70, 6]], when: 'giant', concealed: true })), // prettier-ignore
 ]
 
 const shut = [

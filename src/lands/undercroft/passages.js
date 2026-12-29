@@ -58,9 +58,33 @@ const lids = [
   at(139, 76, lid({ sets: 'trapdoor', wide: 1, below: true })),
 ]
 
+// The post flag points up. A spring can flip it later so she has
+// time to get off. Flagging an occupied car never steals a ride.
+function postLift() {
+  const [car,track]=lift({id:'mail-lift',path:[[0,19]]})
+  function send(it,w){
+    it.answered[1]=true
+    it.kind.summon(it,w,it.homeY-it.h)
+    return 'operate'
+  }
+  return [{...car,kind:{
+    ...car.kind,
+    acceptsTool:(it,w)=>it.along===it.length && it.along===it.goal && !w.load(it),
+    touchedBy:{flag:send,key:send},
+    toolPoint:it=>({x:it.x+16,y:it.y-it.h-6}),
+    paint(it,b){
+      car.kind.paint(it,b)
+      const x=Math.round(it.x)+16, y=Math.round(it.y)-it.h
+      b.d('#2b1c36',x-1,y-14,3,14)
+      b.d('#c57855',x,y-13,1,13)
+      b.d('#b8645f',x-8,y-12,8,5)
+      b.d('#fff3bb',x-6,y-11,4,2)
+    }
+  }},track]
+}
 const lifts = [
   // Letters between the counter and the lane. At the bottom it is a step in everybody's way.
-  at(101, 36, lift({ id: 'mail-lift', path: [[0, 19]] })),
+  at(101, 36, postLift()),
   // One lever at each end, and a lid over it that gives way the first time it comes up.
   at(147, 96, lift({ id: 'hoist', path: [[0, -40]], when: 'hoist', speed: 110, style: 'iron' })),
   at(145, 95, lever({ sets: 'hoist' })),

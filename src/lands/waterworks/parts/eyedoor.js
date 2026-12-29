@@ -1,8 +1,9 @@
 import { ink, cream } from '../../../art/brush.js'
-import { size, topOf } from '../../kit/tiles.js'
+import { size } from '../../kit/tiles.js'
 import { reveal } from '../../kit/parts/movers/machinery.js'
 import { toward } from '../../kit/numbers.js'
-import { gives, linesOf } from '../doors.js'
+import { doors, gives, linesOf } from '../doors.js'
+import { rows } from '../waters.js'
 
 // A round door of brass with two panes. In each stands a line, as high as the water on that side, and the
 // door gives only when both are one line. It never closes on anybody.
@@ -56,8 +57,12 @@ function leaf(it, b, w) {
   const [wide, tall] = [it.w, it.h]
   const [x, y] = [R(left), R(top)]
   const open = w.reduced ? Number(!it.solid) : it.open
+  // Both panes use the same scale all the way up to the highest possible
+  // flood. At the Throat even the lowest mark is above the lintel.
+  const {sides,sill} = doors[it.eye]
+  const high = Math.min(...sides.flatMap(side=>rows[side] ?? side ?? sill))
   const parts = linesOf(it.eye, it.land.kept).map((row) =>
-    row === null ? null : (topOf(it.land.row0 + row) + 3 - top) / tall,
+    row === null ? null : 0.1 + 0.8*(row-high)/(sill-high),
   )
   // The frame is let into the wall and stays; the leaf goes back into it.
   for (const [u, v, w1, h1] of [
@@ -95,7 +100,11 @@ function leaf(it, b, w) {
     const half = R((long - 9) / 2)
     pane(b, u + 3, v + 7, half, tall - 16, parts[0])
     pane(b, u + 5 + half, v + 7, half, tall - 16, parts[1])
-    if (!it.solid) d(cream, u + long / 2, v + 3, 2, 2)
+    // The two teeth meet at the surface. A dry pane rests on the bottom stop.
+    for (const side of [0,1]) {
+      const height=R((parts[side]??1)*(tall-16))
+      d(cream, u+half+2+side*3,v+6+height,3,2)
+    }
   }
 }
 

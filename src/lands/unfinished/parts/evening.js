@@ -1,6 +1,7 @@
 import { warm } from '@hermretro/hermatic-engine/rendering/batch'
 import { emit } from '../../../lighting/lights.js'
 import { done } from '../../kit/parts/finds/done.js'
+import { windows } from '../look/neighbours.js'
 
 // Four drawings that are one evening. A dotted line goes from ring to ring and turns warm where both ends are
 // there. Once all four are, the kettle boils and somebody looks at the empty chair; and when she sits down on it,
@@ -89,7 +90,7 @@ const kind = {
     return { x: it.x + it.lamp.x, y: it.y + it.lamp.y, radius: w.kept(it) ? 120 : 90 }
   },
   paint(it, b, w, t) {
-    for (const [n, { corner, size }] of it.windows.entries()) if (n < it.shone) window(b, corner, size)
+    windows(it, b, w, t)
     for (let n = 1; n < it.rings.length; n++) thread(it, b, w, it.rings[n - 1], it.rings[n])
     if (!has(it, w, it.lamp.name)) return
     const [x, y] = [it.x + it.lamp.x, it.y + it.lamp.y]
@@ -99,15 +100,6 @@ const kind = {
   over(it, b, w, t) {
     if (has(it, w, 'table')) steam(it, b, w, t)
   },
-}
-
-// A lit window that is still a drawing: warm lines, and light put in by hand, stroke beside stroke.
-function window(b, [x, y], [wide, high]) {
-  for (let v = 2; v < high; v++)
-    for (let u = 1; u < wide; u++) if ((u + v) % 4 === 0) b.d('#c57351', x + u, y + v)
-  for (const v of [0, high]) b.d(glowing, x, y + v, wide + 1, 1)
-  for (const u of [0, wide >> 1, wide]) b.d(glowing, x + u, y, 1, high)
-  emit(b.ctx, x + wide / 2, y + high / 2, 30, warm, 0.35)
 }
 
 function thread(it, b, w, from, to) {
@@ -150,7 +142,8 @@ function steam(it, b, w, t) {
  */
 export const evening = ({ windows, pane: [wide, high], ...more }) => ({
   ...more,
-  windows: windows.map(([x, y]) => ({
+  windows: windows.map(([x, y, forRing]) => ({
+    forRing,
     corner: [R(x), R(y)],
     size: [R(wide * 16), R(high * 16)],
     middle: [x + wide * 8, y + high * 8],

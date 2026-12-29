@@ -3,7 +3,8 @@ import { write } from '../../kit/text/write.js'
 import { cord } from '../../kit/parts/switches/cord.js'
 import { rope } from '../../kit/parts/movers/machinery.js'
 import { mention, sizeOfText } from '../../kit/parts/notes/shared.js'
-import { go, lineOf, stop } from '../line.js'
+import { go, lineOf, standing, stop } from '../line.js'
+import { ask } from './wanting.js'
 
 // The red cord. The first pull stops the whole country, the next one, on whichever cord, lets it go on.
 const size = 16
@@ -24,9 +25,19 @@ function pulled(it, w) {
 
 const kind = {
   ...base,
-  reach: 22,
+  touchedBy: {
+    ...base.touchedBy,
+    // Once stopped, the conductor can ask the carriages if this is
+    // really Little Wanting without letting the brake go.
+    flag(it,w) {
+      ask(it.land)
+      w.noise('bell',it.x,it.y)
+    }
+  },
+  acceptsTool:(it,w,tool)=>tool!=='flag'||(standing(it.land) && !it.land.state.outing && !w.on(it.land,'arrival')),
+  reach: 20,
   // Whatever else hangs or stands about there, the hand goes to the cord.
-  first: () => 20,
+  first: (it, w) => Math.abs(w.hero.x-it.x) <= 17 ? 23 : 1,
   step(it, w, dt) {
     base.step(it, w, dt)
     if (it.plate) mention(it, w, it.plate.text)
@@ -73,7 +84,7 @@ const kind = {
  * floor. `carriage` is the carriage it hangs in, counted from the tail, `text` what the plate beside it says and
  * `plate` how far the middle of that is from the end of the cord.
  */
-export function redCord({ carriage, text, plate = [0, 7], ...more }) {
+export function redCord({ carriage, text = null, plate = [0, 7], ...more }) {
   const measured = text && sizeOfText(text, 'small', 120)
   return {
     ...cord({ sets: 'pull-' + carriage, ...more }),

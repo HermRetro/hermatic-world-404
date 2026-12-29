@@ -38,6 +38,26 @@ const every = 20
 /** The wave in the roof stops for a breath now and then, and a ring goes out from there: it listens. */
 const knocking = {
   always: true,
+  // The same interval as touching the roof with her head. A ringing
+  // tine can take the place of any one of the three knocks.
+  touchedBy: {
+    fork(it, w, h) {
+      knock(it, w, h)
+    },
+  },
+  toolPoint(it, w) {
+    const h = w.hero
+    if (
+      !inside(it.land, h) ||
+      h.old ||
+      h.x < it.land.left + from * size ||
+      h.x > it.land.left + to * size
+    )
+      return
+    const y = roofAt(it.land, h.x)
+    if (h.y < y + 30) return
+    return { x: h.x, y: y + 2 }
+  },
   layer: 1,
   start: (it) => Object.assign(it, { knocks: [], owed: [], vy: 0, dents: [], listens: 0, at: 0 }),
   step(it, w) {

@@ -60,7 +60,7 @@ const girl = sheet((b) => {
 
 const kind = {
   layer: -3,
-  reach: 14,
+  reach: 7,
   start(it, w) {
     it.stirred = -9
     it.fell = w.kept(it) ? -99 : null
@@ -122,7 +122,7 @@ const kind = {
 export const fallen = (w) => w.found.has('marsh/heron-picture')
 /** Both drawings with what is written under the first of them. */
 export const heronPicture = [
-  { id: 'heron-picture', kind, w: wide, h: 74, free: true },
+  { id: 'heron-picture', kind, w: 34, h: 74, free: true },
   onlyIf((w) => !fallen(w), label({ text: labels.stilt, look: 'card', up: 10, dx: 22 })),
 ]
 /** What is written under the second one. */

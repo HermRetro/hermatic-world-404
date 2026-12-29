@@ -11,6 +11,8 @@ const ink = '#11172f'
 // It hangs beside the door. Somebody in there has one as well.
 const bell = touch({
   id: 'house-bell',
+  touchedBy: { fork: true, bobbin: true },
+  reach: 8,
   verb: prompts.ring,
   sound: 'chime',
   lasts: 1.6,
@@ -19,7 +21,7 @@ const bell = touch({
   },
   paint(b, x, y, u) {
     const aside = Math.round(3 * swing(u, 4))
-    b.d(ink, x - 1, y - 15, 13, 2)
+    b.d(ink, x - 1, y - 15, 14, 2)
     b.d(ink, x + 1, y - 13, 1, 3)
     b.d(ink, x - 2 + aside, y - 10, 7, 6)
     b.d('#fffdf2', x - 1 + aside, y - 9, 2, 4)
@@ -32,6 +34,8 @@ const bell = touch({
 const answers = 3.4
 const barrel = touch({
   id: 'barrel',
+  touchedBy: { bobbin: true },
+  reach: 8,
   verb: prompts.knock,
   sound: 'knock',
   lasts: answers,
@@ -60,6 +64,7 @@ const barrel = touch({
 const rises = 5
 const chimney = touch({
   id: 'chimney',
+  touchedBy: { umbrella: true },
   verb: prompts.blow,
   sound: 'fizzle',
   lasts: rises,
@@ -135,6 +140,7 @@ const fish = touch({
 // Somebody's washing. One of two.
 const sock = touch({
   id: 'sock',
+  touchedBy: { bobbin: true, umbrella: true },
   verb: prompts.pull,
   sound: 'line-twang',
   lasts: 1.4,
@@ -154,6 +160,7 @@ const sock = touch({
 
 const string = touch({
   id: 'kite-string',
+  touchedBy: { bobbin: true, umbrella: true },
   verb: prompts.pull,
   sound: 'line-twang',
   lasts: 1.8,

@@ -169,78 +169,6 @@ const back = calm({
   },
 })
 
-/** The dot that stays in the glass of an old set for a while, and becomes smaller. */
-const dot = calm({
-  id: 'last-dot',
-  w: 30,
-  h: 50,
-  word: prompts.tap,
-  lasts: 2,
-  does: (it, w) => void w.noise('glass-tap', it.x, it.y - 30),
-  paint(b, x, y, u) {
-    if (!u) return
-    const half = Math.max(1, R(7 * (1 - u) ** 3))
-    const [p, q] = [x, y - 45]
-    b.d('#dbe3f1', p - half, q, half * 2, 1)
-    b.d('#fff8e0', p - (half >> 1) - 1, q - 1, (half >> 1) * 2 + 2, half > 2 ? 3 : 2)
-    emit(b.ctx, p, q, 34, '#8fb4d0', 0.7 * (1 - u))
-  },
-})
-
-// ---- where Sol listens
-
-const kettle = calm({
-  id: 'sol-kettle',
-  era: 'now',
-  w: 26,
-  h: 34,
-  lasts: 1.9,
-  does: (it, w) => void w.noise('kettle', it.x, it.y - 30, { soft: true }),
-  paint(b, x, y, u) {
-    if (!u) return
-    const hop = Math.abs(R(2 * Math.sin(u * Math.PI * 6)))
-    b.d(ink, x - 5, y - 34 - hop, 10, 3)
-    b.d('#ffcc87', x - 4, y - 33 - hop, 8, 1)
-    for (let n = 0; n < 5; n++) {
-      const v = (u * 2 + n / 5) % 1
-      const size = 1 + R(v * 3)
-      b.d(v < 0.6 ? '#e6e0f0' : '#a9a2c0', x + 12 + R(v * 9), y - 31 - R(v * 22), size, size)
-    }
-  },
-})
-
-/** Five sets on one shelf. Whoever turns one takes the hands of the others along. */
-const dials = [
-  [6, 40, 18],
-  [34, 34, 12],
-  [56, 42, 22],
-  [10, 18, 22],
-  [62, 18, 14],
-]
-const receivers = calm({
-  id: 'sol-dials',
-  era: 'now',
-  w: 26,
-  h: 40,
-  layer: -2,
-  word: prompts.turn,
-  lasts: 2.2,
-  opens: 46,
-  does: (it, w) => void w.noise('tuning', it.x, it.y - 40, { soft: true }),
-  paint(b, x, y, u) {
-    if (!u) return
-    // The shelf reaches from here to behind Sol.
-    const [left, top] = [x - 30, y - 70]
-    for (const [n, [dx, dy, wide]] of dials.entries()) {
-      const hand = R((0.5 + 0.5 * Math.sin(u * 7 + n)) * (wide - 1))
-      b.d('#7fd8c4', left + dx, top + dy, wide, 4)
-      b.d('#d6fff0', left + dx, top + dy, wide, 1)
-      b.d('#ed965b', left + dx + hand, top + dy, 1, 4)
-      emit(b.ctx, left + dx + wide / 2, top + dy + 2, 26, '#7fd8c4', 0.5 * bow(u))
-    }
-  },
-})
-
 export const inside = [
   at(134, 95, { ...hanger, dx: -10 }),
   at(145, 95, { ...gloves, dx: 12 }),
@@ -248,8 +176,5 @@ export const inside = [
   at(122, 55, { ...sweets, dx: 2 }),
   at(145, 55, { ...tin, dx: -5 }),
   at(153, 55, { ...armchair, dx: 4 }),
-  at(132, 71, back),
-  at(149, 71, { ...dot, dx: 6 }),
-  at(148, 15, kettle),
-  at(150, 15, { ...receivers, dx: 4 }),
+  at(125, 71, back),
 ]

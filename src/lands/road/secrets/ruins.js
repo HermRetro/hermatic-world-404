@@ -1,3 +1,5 @@
+import { cryptPerch as perch } from '../../../nature/perches.js'
+import {gate, sluiceTop, lastSpan} from '../../../trails/court.js'
 import { emit } from '../../../lighting/lights.js'
 import { ink, plum, violet, peach, cream } from '../../../art/brush.js'
 import { done } from '../../kit/parts/finds/done.js'
@@ -25,7 +27,26 @@ const sixth = {
     if (!it.air || !h.ground) return
     it.air = false
     if (!on) return
-    // Not stone at all. Wood, and something under it.
+    tap(it,w)
+  },
+  touchedBy:{bobbin:tap,fork:tap},
+  atop(it, b, w) {
+    if (!w.found.has('road/rocks')) return
+    const [x, y] = [R(it.x), R(it.y)]
+    b.d('#7a4a48', x - 4, y + 1, 9, 1)
+    if (!w.kept(it)) {
+      if(w.time-it.at<5) b.d(peach,x-3,y,6,2)
+      return
+    }
+    b.d(ink, x - 6, y - 1, 12, 5)
+    b.d('#1b1836', x - 5, y, 10, 3)
+    b.d('#8a5262', x + 6, y - 7, 2, 8)
+    b.d(peach, x + 6, y - 7, 2, 1)
+  },
+}
+function tap(it,w) {
+    if(!w.found.has('road/rocks') || w.kept(it)) return
+    // Wood, and something under it.
     w.noise('hollow', it.x, it.y)
     it.times = w.time - it.at < 5 ? it.times + 1 : 1
     it.at = w.time
@@ -33,21 +54,14 @@ const sixth = {
       w.noise('creak', it.x, it.y)
       done(w, it, { y: it.y - 6 })
     }
-  },
-  atop(it, b, w) {
-    if (!w.found.has('road/rocks')) return
-    const [x, y] = [R(it.x), R(it.y)]
-    b.d('#7a4a48', x - 4, y + 1, 9, 1)
-    if (!w.kept(it)) return
-    b.d(ink, x - 6, y - 1, 12, 5)
-    b.d('#1b1836', x - 5, y, 10, 3)
-    b.d('#8a5262', x + 6, y - 7, 2, 8)
-    b.d(peach, x + 6, y - 7, 2, 1)
-  },
 }
 // ---- 27, the nest on the last arch
 
-const top = 19
+const top = lastSpan.top
+const foothold = {
+  kind:{box:({x,y})=>({left:x-gate.half,right:x+gate.half,top:y,bottom:y+4,ledge:true})},
+  id:'sluice-cap', x:gate.x, y:sluiceTop(at), w:2*gate.half, h:5, free:true
+}
 const odds = {
   spoon: ({ d }, x, y) => {
     d(ink, x - 1, y - 12, 4, 12)
@@ -111,7 +125,6 @@ const nest = {
 
 // ---- 31, who blinks first
 
-const perch = 3320
 const owlOf = (w) =>
   w.game?.world?.animals?.flat().find((one) => one.kind === 'owl' && one.home === perch) ?? null
 const stare = {
@@ -264,6 +277,7 @@ const oldnest = {
 export const ruinFinds = [
   { kind: sixth, id: 'knot-step', sets: 'knot-out', x: step.x, y: step.y, w: 16, h: 16 },
   trinket({ id: 'knot', draw: knot, when: 'knot-out', x: step.x + 1, y: step.y - 4 }),
+  foothold,
   { kind: nest, id: 'nest', x: 3587, y: top, w: 90, h: 20, free: true },
   { kind: stare, id: 'owl', sets: 'owl-over', x: perch, y: at(perch), w: 20, h: 70 },
   find({

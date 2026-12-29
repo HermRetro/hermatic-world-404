@@ -1,5 +1,5 @@
 import { setTime } from '../src/nature/simulation.js'
-import html from '../404.html?raw'
+import html from './road.html.txt?raw'
 import { preview } from '../src/trails/design.js'
 import { newGame } from '../src/game/index.js'
 import { floorAt, nearest, regionAt } from '../src/trails/atlas.js'

@@ -194,8 +194,17 @@ const kind = {
     it.ready = false
   },
   prompt: (it) => (letterOf(it) ? prints.pull : null),
-  wants: (it, w, one) => (one.what === 'seed' && !letterOf(it) ? 'Plant' : null),
+  wants(it,w,one) {
+    if(one.what==='boot' && one.water>0 && letterOf(it) && !grown(it)) return 'Splash'
+    return one.what === 'seed' && !letterOf(it) ? 'Plant' : null
+  },
   use(it, w) {
+    if(w.carried?.what==='boot') {
+      w.carried.water=0
+      kind.fill(it,w)
+      w.noise('splash',it.x,it.y-3)
+      return 'operate'
+    }
     if (w.carried) {
       plant(it, w, w.carried)
       return 'drop'
@@ -233,7 +242,7 @@ const kind = {
   },
   paint(it, b, w) {
     const [x, y] = [R(it.x), R(it.y)]
-    patch(b.ctx, x, y + 4)
+    patch(b.ctx, x, y + 1)
     const letter = letterOf(it)
     if (!letter) return
     const since = w.time - it.sunk

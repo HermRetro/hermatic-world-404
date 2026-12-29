@@ -8,7 +8,7 @@ const upright = [
   '....KK.KK...',
   '...KhKKhK...',
   '...KrKKrK...',
-  '...KrKKrK...',
+  '...KrKKhK...',
   '...KrKKrK...',
   '...KhKKhK...',
   '...KhhhhKK..',
@@ -19,11 +19,11 @@ const upright = [
   '...KHhqwK...',
   '..KHhhqqK...',
   '..KHhhqqK...',
-  '..KHhhqqhK..',
-  '.KHHhhhqhK..',
+  '..KHhqqqhK..',
+  '.KHHhhqhhK..',
   '.KHhhhhqKK..',
   'KKHhhhhqK...',
-  'wwHHhhhqK...',
+  'wwHhhhqqK...',
   'KKHHHhhhhK..',
   '..KKKKKKKK..',
 ]
@@ -88,6 +88,7 @@ const running = [
 const stands = pose(upright, { foot: 5, colors })
 const washes = pose(washing, { foot: 5, colors })
 const rests = pose(loaf, { foot: 7, colors })
+const sleeps = pose(redraw(loaf, 5, '.KKhhhhhhhhhhhK.', 'KwKhhhhhhhKKKhrK'), { foot: 7, colors })
 const runs = running.map((rows) => pose(rows, { foot: 8, colors }))
 
 const kind = stroller('hare', {
@@ -115,18 +116,21 @@ const kind = stroller('hare', {
       return stands(b, x, y, dir, it.dye, Math.max(0, shown))
     }
     if (it.pace) {
-      const air = w.reduced ? 0 : Math.abs(Math.sin(it.gait * 0.13)) * (it.pace > 60 ? 6 : 4)
+      const air = w.reduced
+        ? 0
+        : (it.leapHeight ?? Math.abs(Math.sin(it.gait * 0.13)) * (it.pace > 60 ? 6 : 4))
       return runs[stepOf(it, 12)](b, x, y - Math.round(air), dir, it.dye)
     }
     const act = it.mood === 'act' ? since(it) : 0
-    if (it.dreams) return rests(b, x, y, dir, it.dye)
+    if (it.dreams) return sleeps(b, x, y, dir, it.dye)
     if (act > 0.3 && act < 2.2) {
       const rub = !w.reduced && Math.floor(act * 4) % 2 ? 1 : 0
-      return washes(b, x, y + rub, dir, it.dye, 21 - rub)
+      return washes(b, x, y, dir, it.dye, 21 - rub)
     }
     const listens = it.gap < 200 || w.lit(x, y - 10) > 0.6 || it.awe > 0
-    ;(listens ? stands : rests)(b, x, y, dir, it.dye)
-    if (listens && blinks(it, t)) sided(b, x, y, dir)('#98544e', 1, -13, 2, 2)
+    const blink = blinks(it, t)
+    ;(listens ? stands : blink ? sleeps : rests)(b, x, y, dir, it.dye)
+    if (listens && blink) sided(b, x, y, dir)(it.dye?.h ?? colors.h, 1, -13, 2)
   },
 })
 /**

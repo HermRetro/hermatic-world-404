@@ -37,7 +37,7 @@ const fires = [
 const lamps = [
   at(61, 5, hung(34, 70)),
   at(77, 7, hung(14)),
-  at(100, 4, hung(40, 70)),
+  at(99, 6, hung(20, 70)),
   at(152, 7, hung(14, 70)),
   at(143, 25, hung(60, 70)),
   at(121, 32, hung(4, 50)),
@@ -95,7 +95,7 @@ const stones = [
 const wild = [
   at(24, 34, middle(2, { radius: 60 })),
   at(45, 37, high(2, { radius: 56 })),
-  at(64, 55, high(2)),
+  at(63, 54, high(2)),
   at(70, 56, middle(2)),
   at(19, 73, high(2, { radius: 60 })),
   at(41, 67, low(2, { radius: 56 })),
@@ -144,7 +144,7 @@ const listeners = [
     { col: 139, row: 73, wide: 50, every: 8 },
   ].map(({ col, row, ...more }) => at(col, row, puddle({ id: `puddle-${col}`, ...more }))),
   ...[49, 64, 94, 109].map((col, n) => at(col, 72, dangling({ id: 'hung-' + col, what: n % 3, dx: 1 }))),
-  at(115, 74, heap({ id: 'heap' })),
+  at(114, 73, heap({ id: 'heap' })),
 ]
 
 const pieces = [

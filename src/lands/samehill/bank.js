@@ -1,3 +1,4 @@
+import { mapViews } from '../kit/map-view.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../art/brush.js'
 import { surface } from './fog.js'
@@ -67,6 +68,7 @@ const states = new WeakMap()
  */
 function shown(land, w, x) {
   const goal = inside(x) ? 0 : 1
+  if (import.meta.env?.DEV && mapViews.has(w)) return goal
   const state = states.get(land)
   if (!state || w.time - state.at > 1 || w.time < state.at) {
     states.set(land, { at: w.time, since: w.time, goal, alpha: goal })

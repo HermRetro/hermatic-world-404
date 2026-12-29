@@ -74,7 +74,8 @@ const kind = {
   paint(it, b, w, t) {
     const k = smooth(it.up)
     const x = it.homeX + (it.goal[0] - it.homeX) * k
-    const y = it.homeY + (it.goal[1] - it.homeY) * k
+    const rest = it.homeY - (it.board ? 0 : 19)
+    const y = rest + (it.goal[1] - rest) * k
     const pull = w.reduced ? 0 : Math.sin(t * (1.1 + it.homeX * 0.013) + it.homeX) * 2
     const on = it.up > 0.05
     // The peg in the ground and the string that holds it back.
@@ -122,8 +123,10 @@ const post = still(16, 58, (b, w, h) => {
 })
 const arm = toy({
   id: 'halt',
-  w: 20,
+  w: 14,
   h: 52,
+  reach: 5,
+  dx: 8,
   word: prompts.raiseSignal,
   lasts: 3,
   does(it, w) {
@@ -162,7 +165,7 @@ export const stair = [
     55,
     listener({ id: 'paper-horn', look: 'cone', tune: 'starlight', sets: lit, faces: 1, dx: -4 }),
   ),
-  at(47, 46, note({ id: 'page:cal-4', lies: 'pinned' })),
+  at(47, 46, note({ id: 'page:cal-4', dx: -6, reach: 9, lies: 'pinned' })),
   at(45, 46, seat({ high: 12, face: 1, draw: bench })),
   at(48, 46, arm),
 ]

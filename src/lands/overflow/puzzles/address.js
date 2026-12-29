@@ -10,7 +10,7 @@ export const homeAddress = [
   at(77, 25, keycap({ id: 'key-back', of: 'address', does: 'back', dx: -5 })),
   at(79, 25, keycap({ id: 'key-enter', of: 'address', does: 'enter', dx: -1 })),
   // Kicked down from up here the step has a way up for good.
-  at(81, 25, cord({ id: 'step-cord', long: 25, side: 1 })),
+  at(81, 25, cord({ id: 'step-cord', long: 25, side: 1, w: 18, reach: 4 })),
   // Behind the door: the only wall in the world that knows what is still missing.
   at(30, 25, siteMap({ id: 'site-map', dx: 8 })),
 ]

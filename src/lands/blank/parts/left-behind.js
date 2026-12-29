@@ -49,7 +49,7 @@ const pots = touch({
   after: (it, w) => w.noise('drip', it.x, it.y - 30, { volume: 0.3 }),
   paint(b, x, y, u) {
     if (u === null) return
-    for (const [n, from] of [-23, -9, 21].entries()) {
+    for (const [n, from] of [-23, -3, 21].entries()) {
       const rise = u * 1.6 - n * 0.25
       if (rise <= 0 || rise >= 1) continue
       const [px, py] = [x + from + Math.round(2 * Math.sin(rise * 9)), y - 14 - Math.round(34 * rise)]
@@ -216,13 +216,13 @@ const single = touch({
 
 export const leftBehind = [
   at(181, 55, letter),
-  at(191, 56, pots),
+  at(194, 56, pots),
   at(188, 56, swept),
   at(172, 56, coat),
   at(194, 47, tin),
   at(4, 56, crate),
   at(18, 55, cloth),
-  at(7, 39, sand),
+  at(23, 52, sand),
   // In the dark by the two highest windows, where only a drawn line leads.
   at(49, 15, { ...single, id: 'low-star-1', rows: 15 }),
   at(37, 13, { ...single, id: 'low-star-2', rows: 13 }),

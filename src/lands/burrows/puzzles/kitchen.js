@@ -15,7 +15,7 @@ export const table = [
   at(49, 73, pot({ id: 'pot-3', sort: 'lessSmall' })),
   // Nobody has ever asked the mayor about his hat.
   at(93, 56, gnome({ id: 'mayor', seat: 20 })),
-  at(93, 55, pot({ id: 'pot-5', sort: 'small', hat: true, free: true, dy: -4 })),
+  at(93, 55, pot({ id: 'pot-5', sort: 'small', hat: true, free: true, dy: -17 })),
   // What the gate has kept from everybody: the larder.
   at(52, 67, shelves({ dx: -10 })),
   at(46, 67, ham({ dy: -6, dx: 12 })),

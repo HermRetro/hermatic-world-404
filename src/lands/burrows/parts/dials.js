@@ -71,7 +71,7 @@ function turned(b, at, x, y) {
 
 const kind = {
   layer: -1,
-  reach: 9,
+  reach: 4,
   start(it) {
     it.at = it.land.kept.dials[it.n]
     it.open = 0
@@ -99,6 +99,11 @@ const kind = {
     turned(b, it.at, x, y - 25)
     b.d('#54303f', x - 7, y - 25, pane, 1)
     frame(b.ctx, x, y)
+    if(it.land.state.pins?.[it.n]===it.land.kept.dials[it.n]){
+      b.d(ink,x-3,y-5,7,5)
+      b.d('#ffcf6d',x-2,y-4,5,4)
+      b.d('#fff3bb',x-1,y-3,3,2)
+    }
     // The worn drawing that belongs to it hangs on a nail over it.
     scrawl(b, it.n, x, y - 34)
   },

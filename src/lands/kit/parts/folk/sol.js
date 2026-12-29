@@ -1,3 +1,4 @@
+import { solHat } from '../../../../art/keepsakes.js'
 import { ink, peach } from '../../../../art/brush.js'
 import { hairs, head, pattern, skins } from './figure.js'
 import { folk } from './folk.js'
@@ -29,20 +30,7 @@ const blanket = pattern(
   ],
   { A: '#63548a', a: '#a285be', D: '#3f3760' },
 )
-const nightcap = pattern(-14, -10, [
-  '....KKKKKK................',
-  '..KKggVVVVKKK.............',
-  '.KVVVVPPPPVVVKK...........',
-  '.KVVKKKPPPPPPVVKK.........',
-  '..KK.KVPYPPPPPPVVK........',
-  '..G.KVVYCYPPPPPPVVK.......',
-  '.YCYKVPPYPPPPYPPPVK.......',
-  '..GKVPPPPPPPPPPPPPVK......',
-  '...KVPPPPYPPPPPPPPVVK.....',
-  '...KPPPPPPPPPPPPPPPPPK....',
-  '..KYGGGGGGGGGGGGGGGGGGK...',
-  '..KKKKKKKKKKKKKKKKKKKKK...',
-])
+const nightcap = pattern(-14, -10, solHat)
 const band = pattern(-9, -2, [
   '....KKKKKKKKKKK...',
   '..KKMMMMMTTTTTKK..',
@@ -72,11 +60,11 @@ function listens(n, at) {
   const writes = n > 8
   const u = [0, 0, 1, 1, 1, 0, 0, 0, 1][n] ?? 0
   return {
-    near: writes ? [5, 7, 8 + (n % 3), 9] : [6, 4, 11, 3 + u],
-    far: [-2, 9, 3, 10],
+    near: writes ? [6 + (n % 3), 6] : [9, 3 + u],
+    far: [3, 10],
     gaze: writes ? -1 : 0,
     prop(b) {
-      const [x, y] = at(8, 11)
+      const [x, y] = at(5, 8)
       b.d(ink, x - 1, y - 13, 15, 14)
       b.d('#98544e', x, y - 12, 13, 12)
       b.d(peach, x, y - 12, 13)
@@ -96,6 +84,7 @@ export const sol = folk({
   voice: 2,
   parts: {
     body: blanket,
+    hem: 11,
     face,
     sleeve: ['#63548a', '#3f3760'],
     skin: skins.tan,

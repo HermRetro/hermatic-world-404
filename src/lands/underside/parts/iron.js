@@ -27,9 +27,23 @@ function shape({ d }) {
   for (const x of [6, 7, 8, 9, 10]) d('#24152f', x, 3, 1, 2)
 }
 
+// Steam goes the wrong way, like everything else in the bath house.
+// The little chevron survives reduced motion and shows which way it pulls.
+function steam(it, b, w, t, x, y) {
+  if (!it.turned) return
+  for (let n = 0; n < 2; n++) {
+    const u = w.reduced ? 0.22 + n / 2 : (t * 0.9 + n / 2) % 1
+    const v = y - 14 - R(10 * (1 - u))
+    const color = u > 0.6 ? '#4a9392' : '#dfe8c4'
+    b.d(color, x - 2, v + 2, 5, 1)
+    b.d(color, x - 4, v, 2, 2)
+    b.d(color, x + 3, v, 2, 2)
+  }
+}
+
 /** She takes it from below as well: it is meant to be reached for overhead. */
 export const iron = (more = {}) =>
-  load({ name: 'iron', w: 16, h: 12, weight: 1, paint: shape, id: 'iron', reach: 22, ...more })
+  load({ name: 'iron', w: 16, h: 12, weight: 1, paint: shape, live: steam, id: 'iron', reach: 22, ...more })
 
 /** The board it belongs on, as a drawing for `twice`. */
 export const boardShape = {

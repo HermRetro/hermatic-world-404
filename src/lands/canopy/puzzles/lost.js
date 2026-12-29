@@ -1,11 +1,13 @@
 import { at } from '../../kit/place.js'
 import { pair } from '../parts/pair.js'
-import { perch } from '../parts/perch.js'
+import { perch,tail } from '../parts/perch.js'
 
 // 4. Taken for Lost: whatever lies on the needles is put away upstairs. So is she.
 export const lost = [
-  at(80, 27, perch({ id: 'high-perch', dx: 8, drop: 38 })),
-  at(22, 45, perch({ id: 'low-perch' })),
+  at(80, 27, perch({ id: 'high-perch', dx: 8 })),
+  at(80,69,tail(42,28)),
+  at(22, 45, perch({ id: 'low-perch', })),
+  at(22,68,tail(23,21)),
   at(
     110,
     73,

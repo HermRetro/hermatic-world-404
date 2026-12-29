@@ -33,8 +33,10 @@ function minute(it, w) {
 }
 
 const kind = {
+  touchedBy: { key:true },
+  winds: true,
+  reach: 5,
   layer: 0,
-  reach: 12,
   start: (it) => Object.assign(it, { wound: 99, struck: 0, out: 99 }),
   prompt: (it) => (it.wound < winding || it.out < show ? null : 'Wind'),
   step(it, w, dt) {

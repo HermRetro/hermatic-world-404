@@ -252,12 +252,12 @@ export function cathedral(b, f) {
   for (let j = 0; j < 4; j++) b.line(j % 2 ? face : wall, 409 + j * 5, 192 - j, 442 + j * 6, 248, 4)
   b.line(ink, 399, 194, 431, 183, 6)
   b.line(edge, 400, 194, 430, 183, 2)
-  for (const x of [22, 88, 173, 245, 361, 442, 490, 557, 666, 793, 920, 1001, 1051, 1196, 1230, 1383]) {
+  for (const x of [22, 173, 245, 361, 442, 490, 666, 920, 1001, 1196, 1230, 1383]) {
     const y = f.ground(x)
     const radius = 8 + rnd() * 21
     foundation(b, f.ground, x, Math.round(radius), y + 3)
     rock(x, y + 4, radius, 7 + rnd() * 26, [ink, shadow, wall, face])
-    for (let j = 0; j < 11; j++) {
+    for (let j = 0; j < 6; j++) {
       const bx = x + rnd() * 28 - 14
       const stem = f.ground(bx)
       const height = 4 + rnd() * 28
@@ -268,7 +268,7 @@ export function cathedral(b, f) {
     }
   }
   // Kelp forests occupy the sheltered hollows between the masonry.
-  for (const x of [13, 35, 153, 187, 516, 535, 647, 672, 786, 804, 925, 1215, 1241, 1405]) {
+  for (const x of [13, 153, 187, 516, 647, 804, 1215, 1241, 1405]) {
     for (let i = -2; i <= 2; i++) {
       const u = x + i * 6 + R(rnd() * 5)
       const lean = rnd() * 0.24 - 0.12
@@ -285,7 +285,7 @@ export function cathedral(b, f) {
       }
     }
   }
-  for (const x of [70, 255, 392, 463, 536, 667, 774, 916, 1187, 1350]) {
+  for (const x of [70, 392, 463, 536, 774, 1187, 1350]) {
     const y = f.ground(x)
     for (let j = 0; j < 3; j++) {
       const a = x + j * 4,
@@ -298,7 +298,7 @@ export function cathedral(b, f) {
   }
   foundation(b, f.ground, 1120, 47, f.ground(1120) - 1)
   bellTower(b, f)
-  for (const x of [54, 246, 394, 510, 674, 785, 923, 1001, 1251, 1381]) coral(b, x, f.ground(x) + 3)
+  for (const x of [54, 246, 394, 510, 674, 923, 1251, 1381]) coral(b, x, f.ground(x) + 3)
   for (const x of [385, 475, 953, 1284]) {
     const y = f.ground(x) - 44
     for (const s of [-1, 1]) weeds(b, x + s * 7, y, 36)
@@ -311,9 +311,22 @@ export function cathedral(b, f) {
   }
 }
 
-export function bubbles({ d }, f) {
+export function bubbles({ d, disk }, f) {
   const { ox, t, W } = f
-  for (const vent of [57, 207, 368, 516, 637, 803, 952, 1120, 1264, 1390]) {
+  // A plume from the bell tower breaks the surface in five rings.
+  // The three diameters repeat the frieze on the arches below.
+  if (f.restored && ox < 1150 && ox + W > 1090) {
+    for (const [i, r] of [7, 5, 3, 5, 7].entries()) {
+      const p = (t * 0.14 + (5 - i) / 5) % 1
+      const u = 1120 - ox + 14 * S(p * 11),
+        h = 160 - p * 119
+      disk('#a7fcea29', u, h, r + 3)
+      disk('#ceffffbc', u, h, r)
+      disk('#467899', u, h, r - 1)
+      d('#fff7c8', u - 2, h - r + 1, 3)
+    }
+  }
+  for (const vent of [57, 207, 368, 516, 803, 1120, 1264, 1390]) {
     const x = vent - ox
     if (x < -16 || x > W + 16) continue
     const pearl = vent === 1120 && f.restored

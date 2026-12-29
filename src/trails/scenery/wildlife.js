@@ -1,3 +1,4 @@
+import { approach } from './clearings.js'
 import { wildlifeArt } from '../../nature/fauna.js'
 import { emit } from '../../lighting/lights.js'
 import { cool } from '@hermretro/hermatic-engine/rendering/batch'
@@ -7,45 +8,10 @@ import { crystalRoof, spike, sheltered } from '../cave-mouths.js'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
 const R = Math.round,
   S = Math.sin,
-  C = Math.cos,
   abs = Math.abs
 // World coordinates also drive the phases so revisiting a clearing never restarts it.
-export function stag({ line, disk, d }, x, y, time, visitor, speed = 0, white = false, ground = null) {
-  const coat = white ? '#e4f5f8' : '#c37859',
-    shade = white ? '#88a5c2' : '#8e4d50'
-  const pace = clamp(speed / 119, 0, 1)
-  const stride = time * (pace > 0.5 ? 17 : 7)
-  const bend = clamp((abs(visitor - x) - 54) / 55, 0, 1) * (0.5 + 0.5 * S(time * 0.89))
-  const lift = R(3 * pace * Math.max(0, S(stride)))
-  for (let j = 0; j < 4; j++) {
-    const a = x + 4 + (j % 2) * 17 + Math.floor(j / 2) * 4
-    // Diagonal pairs alternate contact. Plant each hoof on its own slope.
-    const step = stride + (j === 1 || j === 2 ? Math.PI : 0)
-    const hoof = R(a + (j < 2 ? -3 : 2) + S(step) * Math.min(6, speed * 0.11))
-    const foot = (ground ? ground(hoof) : y) - R(Math.max(0, C(step)) * 5 * pace)
-    line(j < 2 ? shade : coat, a, y - 19 - lift, hoof, foot - 3, 2)
-    d(ink, hoof, foot - 1, 3)
-  }
-  y -= lift
-  disk(shade, x + 15, y - 20, 15, 7)
-  disk(coat, x + 15, y - 22, 15, 5)
-  for (let i = 0; i < 6; i++) d(peach, x + 5 + i * 3, y - 24 + (i % 2) * 2, 2)
-  line(cream, x + 27, y - 21, x + 31, y - 25 - 3 * pace, 2)
-  const u = x - 5 - 9 * bend - 6 * pace
-  const grass = ground && bend ? ground(R(u) - 6) : y
-  const v = y - 36 + (30 + grass - y) * bend + 5 * pace
-  line(shade, x + 1, y - 21, u - 1, v, 5)
-  line(coat, x + 2, y - 22, u, v, 4)
-  disk(coat, u, v, 6, 4)
-  disk(peach, u - 5, v + 2, 3, 2)
-  d(ink, u - 7, v + 1, 2, 2)
-  d(ink, u - 2, v - 1, 2, 2)
-  line(coat, u + 2, v - 3, u + 7, v - 8 + S(time * 3), 2)
-  for (const side of [-1, 1]) {
-    line('#edb282', u + side, v - 3, u + side * 5, v - 13)
-    line('#edb282', u + side * 4, v - 9, u + side * 9, v - 12)
-  }
-}
+import { stag } from '../../art/stag.js'
+export { stag }
 export function kingfisher({ d }, x, y, t, h, flying = false) {
   const distance = Math.hypot(h.x - x, (h.y ?? y) - y)
   const alarm = clamp((72 - distance) / 55, 0, 1)
@@ -132,8 +98,8 @@ export function wildlife(ctx, g, t, x, y, W, H) {
   }
   for (let a = Math.floor(x / 20) * 20; a < x + W + 15; a += 20) {
     const c = g.world.zones[regionAt(a)]
-    if (a >= lakeStart && a < lakeEnd) continue
-    if (c.event === 'bloom' || (a < 0 && c.darkness > 0.4 && a % 100 === 0)) {
+    if ((a >= lakeStart && a < lakeEnd) || approach(a)) continue
+    if ((c.event === 'bloom' && a % 40 === 0) || (a < 0 && c.darkness > 0.4 && a % 100 === 0)) {
       const y = floorAt(a),
         height = 6 + S(a) * 3
       const bright = c.event === 'bloom' ? c.power : c.darkness * 0.47
@@ -145,6 +111,7 @@ export function wildlife(ctx, g, t, x, y, W, H) {
     const b = floorAt(a),
       reach = clamp(1 - Math.hypot(hero.x - a, hero.y - b) / 35, 0, 1)
     if (a > 3920 && a < 6150) {
+      if (a % 60 && a % 80) continue
       const k = (1 + S(t * 2.1 + a)) * (c.event === 'bloom' ? 2.4 : 1)
       if (a % 60 === 0) emit(ctx, a, b - 8, 48, cool, 0.38 + k * 0.21)
       disk('rgba(77,209,222,' + 0.07 * k + ')', a, b - 9, 9)
@@ -156,13 +123,15 @@ export function wildlife(ctx, g, t, x, y, W, H) {
         if (p < 0.35) d('#84cde1', a, top + (b - top - 12) * (p / 0.35) ** 2, 1, 3)
       }
     } else if (a > 6240) {
-      if (g.restored && a > 8240)
+      if (g.restored && a > 8240 && a % 100 === 0)
         for (let j = 0; j < 4; j++) {
           const u = a + 11 * S(t + j + a),
             v = b - 153 + 22 * S(a * 0.02 + t + j)
           d(j % 2 ? '#f7cd94' : '#a8f4e7', u, v, 2, 2)
         }
     } else {
+      // Flowers grow in small drifts. Leave long stretches of bare path.
+      if (Math.abs(a % 140) > 20) continue
       const wind = S(t * 1.8 + a * 0.04) * 2 + c.wind * 3 + reach * hero.dir * 4
       for (let j = 0; j < 3; j++) {
         const root = floorAt(a + j * 3)

@@ -11,8 +11,18 @@ const lift = 22
 
 const frameKind = {
   layer: -2,
-  reach: 4,
+  reach: 2,
+  // A square carries its own flag pattern. Project it back onto an
+  // empty line and decide what to ask of it with the remaining clips.
+  acceptsTool: (it,w) => w.kept(it) && !it.line.up && !it.line.hand,
+  touchedBy: {
+    lens(it,w) {
+      it.line.clips = [it.sky,null,null,null]
+      w.noise('lens-click',it.x,it.y)
+    },
+  },
   start(it) {
+    it.line = it.land.things.find(one=>one.name==='line-crown')
     it.set = -9
   },
   prompt: (it, w) => (!w.kept(it) && w.found.has('sky:' + it.sky) ? 'Set in' : null),
@@ -27,12 +37,16 @@ const frameKind = {
     b.d(ink, x - 2, y - lift, 5, lift)
     b.d('#6b7ba6', x - 1, y - lift, 3, lift)
     b.d('#a9b6cf', x - 1, y - lift, 1, lift)
-    b.d(ink, x - 11, y - lift - 21, 22, 22)
-    b.d('#6b7ba6', x - 10, y - lift - 20, 20, 20)
-    b.d('#a9b6cf', x - 10, y - lift - 20, 20, 1)
-    b.d('#a9b6cf', x - 10, y - lift - 20, 1, 20)
+    b.d(ink, x - 9, y - lift - 21, 18, 22)
+    b.d('#6b7ba6', x - 8, y - lift - 20, 16, 20)
+    b.d('#a9b6cf', x - 8, y - lift - 20, 16, 1)
+    b.d('#a9b6cf', x - 8, y - lift - 20, 1, 20)
     const top = y - lift - 18
     if (w.kept(it)) {
+      if (!it.line.up && it.line.clips[0]===it.sky) {
+        b.d('#fff3bb',x-2,y-lift-25,5,4)
+        pinned(b,it.sky,R(it.line.x)-7,y-13)
+      }
       skyTile(b, it.sky, x, y - lift - 2, w.reduced ? 0 : t)
       emit(b.ctx, x, y - lift - 10, 24, '#a5f3ee', 0.3)
       return
@@ -48,7 +62,7 @@ export const skyFrame = (sky, options) => ({
   kind: frameKind,
   id: 'frame-' + sky,
   sky,
-  w: 14,
+  w: 12,
   h: 40,
   ...options,
 })

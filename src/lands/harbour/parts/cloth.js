@@ -4,7 +4,7 @@ import { spring as settle } from '../../kit/parts/movers/machinery.js'
 const clothKind = {
   layer: -3,
   // She stretches for its hem.
-  reach: 20,
+  reach: 17,
   start(it) {
     it.sway = it.swayV = 0
   },
@@ -27,7 +27,7 @@ const clothKind = {
 /** A large old flag of a word nobody uses any more, hung up by its edge. Its square is the one its foot hangs in. */
 export const cloth = ({ word, zoom = 2, ...more }) => ({
   kind: clothKind,
-  w: long * zoom,
+  w: long * zoom - 8,
   h: high * zoom,
   free: true,
   ...more,

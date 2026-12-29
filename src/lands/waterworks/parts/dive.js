@@ -10,6 +10,21 @@ const lead = ['#8d8aa6', '#5d5a78', '#3b3a55']
 const bottom = {
   layer: 7,
   always: true,
+  paint(it,{d},w) {
+    if(w.kept(it)) return
+    // The fourth stone is already down here, still wearing the same lime
+    // rim as the empty bed by the Eye. Bubbles stream past on both sides.
+    const x=R(it.x)+18,y=R(it.y)
+    d(ink,x-8,y-8,16,8)
+    d(lead[1],x-7,y-8,14,7)
+    d(lead[0],x-5,y-10,10,3)
+    d('#cfeadb',x-6,y-8,2,1)
+    for (const dir of [-1,1]) for(let i=0;i<3;i++) {
+      const f=w.reduced ? 0.15 : w.time*0.28
+      const v=y-8-R(((f+i/3+dir*0.07)%1)*76)
+      d('#7fcac9',x+dir*(11+i*2),v,2,2)
+    }
+  },
   step(it, w) {
     const h = w.hero
     if (

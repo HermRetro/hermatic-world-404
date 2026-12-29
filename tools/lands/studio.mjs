@@ -1,12 +1,14 @@
+import { brush } from '../../src/art/brush.js'
 import { paint, resize } from '../../src/scene/render.js'
 import { newGame, advance, step } from '../../src/game/index.js'
+import { equip } from '../../src/game/inventory.js'
 import { lands, landPack } from '../../src/stream/rules.js'
 import { pack } from '../../src/stream/library.js'
 import { setTime } from '../../src/nature/simulation.js'
 import { patience } from '../../src/lands/kit/paint/patience.js'
 import { foundOf, savedIn } from './gear.mjs'
 import { arrived } from './keys.mjs'
-import { setUnder, setUpon, thingIn } from './setting.mjs'
+import { setAt, setUnder, setUpon, thingIn } from './setting.mjs'
 import bench from 'virtual:bench'
 
 // The workshop page: the real game with a hand on the clock and the camera. In its pictures everything is finished.
@@ -53,6 +55,8 @@ function misnamed(land, found) {
 
 window.studio = {
   patience,
+  // Isolate an actor on a transparent canvas with the game's drawing operations.
+  brush,
   open(options) {
     const { land, x, y, hour = 19.4, weather = 'auto', found = [], gear = [], on = [] } = options
     const { kept = {}, visits = 0, calm = false, change = null, upon = '', over = false } = options
@@ -70,7 +74,11 @@ window.studio = {
     const thing = upon && thingIn(home, upon)
     if (upon && !thing) throw Error(land + ' has nothing by the name of ' + upon)
     lands().visit(game, { land, x: thing?.x ?? x, y: thing?.y ?? y })
+    if (options.tool && !equip(w,options.tool)) throw Error('Missing tool '+options.tool)
     if (thing) setUpon(w, game.hero, thing)
+    // The same small tolerance as the field tests. An exact seat on a
+    // moving floor should not sink through to the bottom of the map.
+    else if (!over) setAt(w, game.hero, x, y)
     if (over) setUnder(w, game.hero, home)
     scene.hidden = false
     document.querySelector('#fallback').hidden = true
@@ -93,9 +101,10 @@ window.studio = {
         down: keys.includes('down'),
         held: keys.includes('jump'),
         holdUse: keys.includes('use'),
+        holdTool:keys.includes('tool'),
       }
       const press = first
-        ? { jump: held.held, use: keys.includes('use'), upTap: held.up, drop: held.down }
+        ? { jump: held.held, use: held.holdUse, tool: held.holdTool, upTap: held.up, drop: held.down }
         : {}
       event = advance(game, { ...held, ...press }) ?? event
       // The last step is always shown, also when it is only one.

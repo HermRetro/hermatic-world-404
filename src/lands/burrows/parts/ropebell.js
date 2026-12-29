@@ -39,6 +39,7 @@ function restless(it, w) {
 
 const kind = {
   reach: 14,
+  touchedBy:{bobbin:true,fork:true,key:true},
   start(it) {
     it.struck = -99
     it.hit = false

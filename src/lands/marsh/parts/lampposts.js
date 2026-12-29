@@ -73,15 +73,11 @@ const kind = {
     if (side || !Math.abs(h.y - it.y)) it.side = side || it.side
     if (Math.abs(h.x - it.x) > 60) it.side = 0
     if (!passed || it.nature === 'false' || w.on(it.land, 'low')) return
-    it.rung = w.time
-    w.play(it, notes[it.height], {
-      name: 'lamp',
-      sound: 'glass-note',
-      up: heights[it.height],
-      over: 16,
-      range: 90,
-    })
+    ring(it,w)
   },
+  touchedBy:{bobbin: ring},
+  acceptsTool:(it,w)=> !w.on(it.land,'low') && (it.nature!=='false' || it.there>0.3),
+  toolPoint:it=>({x:it.x,y:it.y-Math.min(32,heights[it.height])}),
   paint(it, b, w) {
     if (it.there <= 0.02) return
     const { ctx } = b
@@ -92,9 +88,29 @@ const kind = {
   },
 }
 
+function ring(it,w) {
+    if(it.nature==='false') {
+      it.there=0
+      w.noise('hush',it.x,it.y-24)
+      return 'operate'
+    }
+    const heard = it.land.state.lamps ??= []
+    heard[it.place]=notes[it.height]
+    it.rung = w.time
+    w.play(it, notes[it.height], {
+      name: 'lamp',
+      sound: 'glass-note',
+      up: heights[it.height],
+      over: 16,
+      range: 90,
+    })
+    return 'operate'
+}
+
 /** `height` 'low', 'middle' or 'high'; `nature` 'false' is one that only fog makes, 'dark' one only the water has lit. */
-export const lampPost = ({ height, nature = 'true' }) => ({
+export const lampPost = ({ height, nature = 'true', place }) => ({
   kind,
+  place,
   height,
   nature,
   w: 16,

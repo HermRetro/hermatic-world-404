@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { equip } from '../../src/game/inventory.js'
 import canopy from '../../src/lands/canopy/index.js'
 import { hand } from '../../src/lands/kit/parts/loads/holders.js'
 import { open } from '../helpers/land.mjs'
@@ -619,4 +620,21 @@ test('The Round can be begun anywhere, and is not finished by whoever walks', ()
   plain.run('left', 200)
   assert.equal(plain.thing('round').joined.length, 0)
   run('', 10)
+})
+
+test('The Round lets her call the travelling birds back to their seats for a little longer',()=>{
+  const game=winged(17,5,{found:['canopy/curtain','item:flag']})
+  game.run('right+jump',14)
+  flight(game,road.slice(0,2))
+  const tour=game.thing('round')
+  game.place(76,9)
+  game.run('',330)
+  const joined=tour.joined.length
+  assert.ok(joined>=2)
+  assert.ok(equip(game.w,'flag'))
+  game.run('tool')
+  game.run('',300)
+  assert.equal(tour.joined.length,joined)
+  game.run('',260)
+  assert.equal(tour.joined.length,0)
 })

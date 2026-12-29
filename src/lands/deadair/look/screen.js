@@ -4,7 +4,7 @@ import { middle } from '../parts/glass.js'
 import { aloft, calm, calmAt, fray, open } from '../places.js'
 
 // The noise itself. The noise of the ground stays with the ground, the noise of the air drifts against the way
-// she goes, so shapes stand out while she walks. When she stands there is only air, and what lives in it.
+// she goes, so shapes stand out while she walks. When she stands the walls fade to their rims and the broadcast comes up.
 //
 // Everything is painted in colour, ground lighter than `cut` and air darker. Then a place without snow is simply
 // the picture, and in the snow its light and shade are more or fewer light grains.
@@ -77,9 +77,12 @@ export const circles = (scene) =>
 // As much of the picture as has any snow in it. Every pixel of that is thought about, so in the calm rooms there
 // should be little of it, or none.
 const grid = 8
-function snowed({ ox, oy, W, H }) {
+function snowed({ ox, oy, W, H, land }) {
+  // Its programme still runs when the camera is at the Crown below.
+  // The torn edge ends at the boundary, even on a very tall screen.
+  const bottom = Math.min(oy + H, land.bottom)
   const area = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
-  for (let y = Math.floor((oy - 4) / grid) * grid + 4; y < oy + H; y += grid)
+  for (let y = Math.floor((oy - 4) / grid) * grid + 4; y < bottom; y += grid)
     for (let x = Math.floor(ox / grid) * grid; x < ox + W; x += grid) {
       if (x >= area.left && x < area.right && y >= area.top && y < area.bottom) continue
       if (calmAt(x + 4, y + 4)) continue
@@ -112,6 +115,7 @@ export function noise(scene) {
       cut,
       bright,
       shade: 1,
+      reception: w.on(land, 'carrier') ? 0.91 : 0.81,
       fray,
       hush: still,
       stays: w.reduced ? 1 : state.tuned,

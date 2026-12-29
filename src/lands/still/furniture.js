@@ -11,6 +11,7 @@ import { oldBell } from './parts/oldbell.js'
 import { lies, trickle } from './parts/sand.js'
 import { score } from './parts/score.js'
 import { shadow } from './parts/shadow.js'
+import { across } from './look/across.js'
 import * as cellar from './look/cellar.js'
 import * as east from './look/east.js'
 import * as stump from './look/stump.js'
@@ -26,9 +27,10 @@ const language = [
   at(12, 23, campfire({ n: 3 })),
 
   // The scale of the fall. The storeys that move have their own.
-  at(135, 33, clock({ lift: 68 })),
+  at(136, 33, clock({ lift: 68 })),
+  at(131, 31, across(112, 22.72)),
+  at(133, 63, { ...across(80, 34), dx: -1 }),
   at(127, 10, clock({ lift: 56 })),
-  at(132, 65, clock({ lift: 72 })),
   at(29, 65, clock({ lift: 70 })),
   at(28, 55, clock({ lift: 60 })),
   at(91, 52, clock({ stick: true, lift: 30 })),
@@ -67,7 +69,7 @@ const underTheRoad = [
   at(31, 73, { ...cellar.rack(), dx: 8 }),
   at(25, 73, { ...cellar.footprints(), dx: 8 }),
   at(34, 73, cellar.pier({ high: 6 * 16 })),
-  at(28, 73, cellar.truck()),
+  at(26, 73, cellar.truck()),
   at(35, 73, { ...cellar.sconce({ lift: 46, power: 0.6 }), free: true }),
   at(43, 73, cellar.sconce({ lift: 58, out: (t) => t > broken.ground })),
   at(54, 74, cellar.sconce({ lift: 62 })),
@@ -78,15 +80,13 @@ const underTheRoad = [
 const lip = [
   at(121, 33, bucket()),
   at(145, 33, east.easel()),
-  at(149, 32, east.canvases({ times: [0, 12, 40] })),
+  at(149, 32, east.canvases({ times: [0, 40] })),
   at(133, 32, { ...east.sunkenWheel(), dx: 8 }),
   at(141, 26, { ...east.plumb({ long: 15 * 16 }), dx: 6, free: true }),
 ]
 
 const stop = [
-  at(126, 10, { ...east.bench(), dx: 6 }),
-  at(134, 10, { ...east.luggage(), dx: -2 }),
-  at(132, 10, { ...east.punch(), dx: 2 }),
+  at(133, 10, east.punch()),
   at(130, 6, { ...east.waiting({ long: 46 }), free: true }),
   east.signals({ cols: [29, 46, 62, 78, 94, 115], row: 6 }),
   at(10, 10, east.luggage({ small: true })),
@@ -101,7 +101,7 @@ const roof = [
 ]
 
 const loft = [
-  at(11, 34, west.cloakroom()),
+  at(12, 34, west.cloakroom()),
   at(6, 44, west.cards()),
   at(14, 10, west.telescope()),
   // Behind the flap something goes on, once a second. Only who sits still hears it.

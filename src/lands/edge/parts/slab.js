@@ -45,7 +45,11 @@ function leaning(it, w) {
     it.last = [h.x - it.x, h.weight()]
   }
   if (it.last && w.time - it.trusted < trust) add(it.x + it.last[0], it.last[1])
-  if (it.minds) for (const one of it.freight) if (w.rests(one.under, it)) add(one.x, one.weight ?? 1)
+  if (it.minds) {
+    const { print } = w.gear.tools.pocket
+    if (print && w.rests(print.floor, it)) add(print.x, 1)
+    for (const one of it.freight) if (w.rests(one.under, it)) add(one.x, one.weight ?? 1)
+  }
   // Whoever has legs or wings says so itself and lets go in its own time: the goat, the swallows.
   for (const one of it.riders) add(one.x, one.weight)
   return all ? sum / all : null
@@ -226,6 +230,7 @@ const modes = {
 const within = (x, y, call) => (x - call.x) ** 2 + (y - call.y) ** 2 <= (call.range + size) ** 2
 
 const kind = machine({
+  acceptsTool: (it) => it.mode === 'home' && !it.shaking,
   start: (it) =>
     Object.assign(it, {
       mode: 'home',

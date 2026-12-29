@@ -115,8 +115,7 @@ const woodpile = ({ d, disk }, x, y) => {
 
 const round = 80
 const ring = {
-  105: umbels([-9, 34, 11], [3, 52, 15]),
-  114: coil(11),
+  100: umbels([0, 34, 10]),
   118: caps([-4, 5, 4], [3, 8, 5], [9, 3, 3]),
 }
 const beside = {
@@ -126,7 +125,6 @@ const beside = {
   62: umbels([-6, 30, 10], [5, 47, 14]),
   69: coil(12),
   74: umbels([0, 28, 11]),
-  228: umbels([0, 30, 12]),
   219: woodpile,
   236: caps([-3, 4, 3], [3, 6, 4]),
 }

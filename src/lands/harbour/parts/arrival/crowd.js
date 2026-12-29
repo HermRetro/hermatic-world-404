@@ -1,3 +1,4 @@
+import { marked } from '../visitor/prints.js'
 import { ink } from '../../../../art/brush.js'
 import { speck } from '../../../kit/paint/raster.js'
 import { done } from '../../../kit/parts/finds/done.js'
@@ -56,6 +57,7 @@ const empty = {
       const [x, y] = [place(it, n), it.feet[n]]
       chair(b, x, y)
       if (worn.includes(n)) hat(b, n, x, y - seat - 1)
+      else if (n === middle && marked(w,x,y)) b.d('#a5f3ee',x-5,y-seat-1,10,2)
     }
   },
 }
@@ -80,7 +82,9 @@ const crowd = {
       land.kept.arrived = w.visits(land.id)
       done(w, it, { x: place(it, middle), y: it.y - seat - 6 })
     }
-    it.age = 0
+    // A place kept with wet ink lets the band pick up where it left
+    // off. Removing the SHIP flag still ends the performance.
+    if (it.age >= enough || !said(land) || !marked(w,it.x,it.y)) it.age = 0
   },
   paint(it, b, w, t) {
     if (!w.hero.old || !it.feet) return

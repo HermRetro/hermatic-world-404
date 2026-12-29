@@ -12,7 +12,7 @@ export const middle = [
   at(12, 35, blackboard({ id: 'slate', text: signs.oldMouth, width: 118, dx: 6 })),
   at(
     18,
-    35,
+    34,
     trifle({
       id: 'drip-bowl',
       word: 'Tip out',
@@ -137,8 +137,9 @@ export const middle = [
     35,
     trifle({
       id: 'cart-wheels',
+      reach: 4, dx: 4,
       word: 'Spin',
-      w: 50,
+      w: 30,
       h: 40,
       sound: 'wheels',
       rests: 3,

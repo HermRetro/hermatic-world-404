@@ -150,5 +150,4 @@ export const sunk = [
   plug(124, 57),
   // One of each upstairs, where the light falls on it.
   coin(68, 37),
-  thimble(157, 37),
 ]

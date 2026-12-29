@@ -37,6 +37,11 @@ function live(b, s) {
     const top = foot - R(high * part) - up
     b.d(tones.wall, x, top, 4, Math.max(0, s.bottom - top))
     b.d(tones.lip, x, top, 4, 5)
+    // The small cup and the great cup are one. A pair of reflections
+    // runs round the far side of the rim each time the water drops.
+    const age = w.time - (land.state.lastSip ?? -2)
+    if (age < 1.1 && Math.abs(Math.abs(u) - (w.reduced ? 0.42 : age)) < 0.065)
+      b.d('#ffc174', x, top - 2, 4, 5)
     b.d(tones.shade, x, top + 5, 4, 2)
     b.d(tones.stripe, x, top + hem, 4, 24)
     b.d(tones.dark, x, top + hem + 21, 4, 3)

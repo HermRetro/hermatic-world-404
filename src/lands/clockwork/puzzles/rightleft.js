@@ -30,6 +30,13 @@ const liftTrain = train({
   ends: 'lift',
   plate: [-34, 66, true],
   bars: [[-20, 66, 150, 66]],
+  adorn(it,b) {
+    // Three studs in the lift shaft, straight beside the direction flag.
+    for(let n=0;n<wound;n++) {
+      b.disk('#17101c',it.x-40+n*7,it.y-51,3)
+      b.disk(n<it.wound ? '#fff3bb' : '#814345',it.x-40+n*7,it.y-51,2)
+    }
+  },
   begun(it, w) {
     it.wound = w.kept(it) ? wound : 0
   },

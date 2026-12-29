@@ -22,9 +22,31 @@ function measure(it) {
 }
 const ledge = (it) => ({ ...it.box, bottom: it.box.top + 8, ledge: true })
 
+// Cast at the near lip. Solid wood sounds and stands out of the
+// fog. Thread passes through an illusion, leaving a hole in it.
+const sound = {
+  toolPoint(it,w) {
+    const {left,right,top}=it.box
+    if (w.hero.ground===it) return null
+    return { x: Math.max(left+7,Math.min(right-7,w.hero.x+12*w.hero.dir)), y: top-1 }
+  },
+  touchedBy:{ bobbin(it,w,h) {
+    const {x,y}=it.kind.toolPoint(it,w)
+    if (it.kind===hidden || it.bears) {
+      it.shown=w.time+3
+      w.noise('wood',x,y)
+    } else {
+      it.touched={x,at:w.time, thread:true}
+      w.noise('hush',x,y)
+    }
+    return 'operate'
+  }},
+}
+
 // ---- there, and not seen
 
 const hidden = {
+  ...sound,
   layer: -1,
   start(it) {
     measure(it)
@@ -36,7 +58,7 @@ const hidden = {
   step(it, w, dt) {
     const h = w.hero
     // The lamp on the pier shows them, once its missing square is back.
-    const shown = it.lamp && w.found.has(it.lamp) ? 1 : 1 - fogOver(it.land)
+    const shown = it.shown>w.time || it.lamp && w.found.has(it.lamp) ? 1 : 1 - fogOver(it.land)
     it.seen = toward(it.seen, shown, dt * 0.9)
     if (h.ground !== it) return
     // What she has walked on in fog she finds again.
@@ -98,6 +120,8 @@ export const hiddenBoards = ({ from, to, row = 28, piles = [], deep = 170, ...re
 
 const gone = 4
 const mist = {
+  ...sound,
+  acceptsTool:(it)=>it.seen>0.3 && !it.touched,
   layer: -1,
   start(it) {
     measure(it)
@@ -113,13 +137,12 @@ const mist = {
     it.held = on && !there ? it.held + dt : 0
     // If the fog lifts while she stands up here, it waits until she has gone, but not for ever.
     const stays = there || (on && it.held < 3)
-    it.bears = unmirrored(it.land) && (it.seen > 0.3 || on) && stays
+    const solid = unmirrored(it.land)
+    if (it.touched && (solid || (w.time - it.touched.at > gone &&
+      (it.touched.thread || Math.abs(h.x - it.touched.x) > 96)))) it.touched = null
+    it.bears = solid && (it.seen > 0.3 || on) && stays
     it.seen = toward(it.seen, stays && !it.touched ? 1 : 0, dt * (it.touched ? 3.4 : 0.9))
-    if (it.bears || it.seen < 0.3) {
-      if (it.touched && w.time - it.touched.at > gone && Math.abs(h.x - it.touched.x) > 96)
-        it.touched = null
-      return
-    }
+    if (it.bears || it.seen < 0.3) return
     const foot = h.y
     const through = !h.ride && over(it, h) && foot > it.box.top && foot < it.box.top + 26 && h.vy > 0
     if (!through || it.touched) return
@@ -141,7 +164,8 @@ const mist = {
   paint(it, b, w) {
     const { left, top } = it.box
     const { ctx } = b
-    if (it.posts) posts(it, b)
+    if (it.posts && !it.touched) posts(it, b)
+    if (it.shown>w.time && it.bears) b.d('#dff2d2',left,top-1,it.w,1)
     if (!it.touched) return it.art(ctx, left, top, it.seen)
     // From the place she touched it turns to mist to both sides.
     const reach = (w.time - it.touched.at) * 420

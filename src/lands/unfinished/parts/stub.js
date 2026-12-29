@@ -12,6 +12,12 @@ function before(it, w, way) {
   const stops = (x, y) => Math.abs(y - it.y) < 20 && (x - it.x) * way > -6 && (x - it.x) * way < 24
   const h = w.hero
   if (h.sit > 0 && stops(h.x, h.y)) return h
+  const spring = w.awake.find(
+    (one) => one.kind.pencil && one.spring > w.time && one.rubbed && stops(one.x, one.y),
+  )
+  if (spring) return spring
+  const print = w.gear.tools.pocket.print
+  if (print && stops(print.x, print.y)) return print
   return (
     w.awake.find(
       (one) =>

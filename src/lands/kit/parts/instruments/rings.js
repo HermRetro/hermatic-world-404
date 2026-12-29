@@ -27,6 +27,7 @@ function giveWay(it, w) {
 }
 
 const ringed = {
+  touchedBy: { fork: true },
   always: true,
   runsOn: true,
   reach: 22,

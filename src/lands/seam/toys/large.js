@@ -188,10 +188,13 @@ export const hollow = {
   touch: (it, w) => w.call('thud', it.x, it.y, it, 180, { sound: 'hollow' }),
   paint(b, x, y, { u }) {
     const { d } = b
-    d('#1a1530', x - 14, y, 28, 1)
-    d('#1a1530', x - 14, y, 1, 5)
-    d('#1a1530', x + 13, y, 1, 5)
-    d(ink, x - 2, y + 2, 5, 2)
+    // A thin brass lip and a recessed ring mark the loose flagstone.
+    d(ink, x - 15, y - 3, 30, 4)
+    d('#986351', x - 14, y - 2, 28, 2)
+    d(paper.shade, x - 14, y - 2, 28, 1)
+    b.disk(ink, x, y - 3, 5, 3)
+    b.disk('#d6a066', x, y - 3, 4, 2)
+    b.disk(ink, x, y - 3, 2, 1)
     if (u === null) return
     for (const n of [-14, 13]) d(paper.shade, x + n, y - 1 - R(3 * swell(u)), 1, 2)
   },

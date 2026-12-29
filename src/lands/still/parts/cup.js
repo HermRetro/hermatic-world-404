@@ -3,7 +3,7 @@ import { high, right } from '../look/table.js'
 import { broken } from '../tower/times.js'
 import { inTower } from './riding.js'
 
-// One of the six cups stands too near the edge. When the table takes its leap the cup sets out, goes over the edge, and
+// One cup stands too near the edge. When the table takes its leap the cup sets out, goes over the edge, and
 // a second later it is in pieces. Something of hers on the floor there, and it comes down on that instead. That is
 // kept: from then on it lands whole every time.
 const R = Math.round
@@ -13,13 +13,13 @@ const slides = broken.supperRoof + 0.05
 const over = 7.6
 export const down = 8.5
 // From where on the table to where on the floor, in pixels from the middle of the sixth place.
-const [from, edge, to] = [right - 14, right, right + 5]
+const [from, edge, to] = [right - 9, right, right + 8]
 const wide = 15
 
 const fallen = (t) => Math.max(0, Math.min(1, (t - over) / (down - over)))
 const things = (it, w) => {
   const x = it.x + to
-  return it.land.things.find(
+  const held = it.land.things.find(
     (one) =>
       one.hers &&
       !one.gone &&
@@ -27,11 +27,16 @@ const things = (it, w) => {
       Math.abs(one.x - x) < wide &&
       Math.abs(one.y - it.y) < 4,
   )
+  if (held) return held
+  // A fresh pair of ink prints makes a soft landing. A print beside
+  // the foot of the table, or on the floor below, catches nothing.
+  const mark = w.gear.tools.pocket.print
+  if (mark && Math.abs(mark.x - x) < wide && Math.abs(mark.y - it.y) < 4) return { x: mark.x, h: 3 }
 }
 
 const kind = {
   always: true,
-  layer: 0,
+  layer: 2,
   start: (it) => (it.settle(), (it.was = it.land.kept.t)),
   step(it, w) {
     it.settle()
@@ -45,17 +50,25 @@ const kind = {
     const u = fallen(t)
     const along =
       t < slides ? from : t < over ? from + ((edge - from) * (t - slides)) / (over - slides) : edge
-    const x = R(it.x + along + (to - edge) * u)
+    const under = t >= over ? things(it, w) : null
+    const landing = under ? Math.max(under.x - it.x - 5, Math.min(under.x - it.x + 5, to)) : to
+    const x = R(it.x + along + (landing - edge) * u)
     const y = R(it.y)
     if (u === 1 && !saved) return shards(b, x, y, Math.min(1, (t - down) * 3))
-    const under = u === 1 ? things(it, w) : null
-    const foot = y - (u === 1 ? (under?.h ?? 0) : R(high * (1 - u * u)) + 1)
-    const tilt = u > 0 && u < 1 && !saved ? R(3 * Math.sin(u * 5)) : 0
+    // The chair's collision surface is its seat, nine pixels below the back.
+    const top = under && w.boxes.find((box) => box.thing === under)?.top
+    const rest = top == null ? (under?.h ?? 0) : y - top
+    const foot = y - R(high + 1 + (rest - high - 1) * u * u)
+    const tilt = u > 0 && u < 1 && !under && !saved ? R(3 * Math.sin(u * 5)) : 0
     b.d(ink, x - 5, foot - 1, 10, 2)
     b.d(face, x - 4, foot - 1, 8, 1)
     b.d(ink, x - 4 + tilt, foot - 8, 8, 7)
     b.d(ink, x + 4 + tilt, foot - 6, 3, 4)
-    b.d(face, x - 3 + tilt, foot - 7, 6, 5)
+    b.d('#aff0da', x - 3 + tilt, foot - 7, 6, 5)
+    b.d(rim, x + 3 + tilt, foot - 6, 2, 1)
+    b.d(face, x + 5 + tilt, foot - 6, 1, 3)
+    b.d(face, x + 3 + tilt, foot - 4, 2, 1)
+    b.d('#527f87', x - 3 + tilt, foot - 3, 6, 1)
     b.d(rim, x - 3 + tilt, foot - 7, 2, 5)
     b.d(tea, x - 2 + tilt, foot - 7, 4, 1)
     // What rises from it. Only that belongs to nobody's time.

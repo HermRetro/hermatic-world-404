@@ -30,6 +30,7 @@ function flag(b, x, y, way, w, still) {
 }
 
 const kind = {
+  touchedBy: { flag: true },
   net: 'balloon',
   mark: () => 'stop',
   layer: -2,

@@ -2,6 +2,7 @@ import { ink } from '../../../art/brush.js'
 import { at } from '../../kit/place.js'
 import { label } from '../../kit/parts/notes/label.js'
 import { afloat, ice, iceOf } from '../parts/ice.js'
+import { studying } from '../parts/postcard.js'
 import { about } from '../parts/leaves.js'
 import { thawing } from '../parts/thaw.js'
 import { signs } from '../texts.js'
@@ -30,7 +31,7 @@ const watch = {
   step(it, w) {
     const { land } = it
     const high = iceOf(land)
-    const lit = about(land, 'm', 2) && high < 1
+    const lit = (about(land, 'm', 2) || studying(w, land, 'hodge')) && high < 1
     if (lit !== !!w.on(land, 'moonlit')) w.set(land, 'moonlit', lit)
     it.top = Math.max(it.top ?? 0, high)
     if (high || !it.top) return

@@ -198,15 +198,17 @@ export function spring(b, { floors: [low, high] }) {
       disk(peach, x + s * 14, -265, 3)
     }
     d(ink, x - 15, -253, 31, 18)
-    d('#156177', x - 12, -248, 25, x === 307 ? 104 : 269)
-    d('#4eafad', x - 10, -248, 4, x === 307 ? 104 : 269)
-    d('#247e8a', x - 3, -248, 11, x === 307 ? 104 : 269)
+    // The middle fall divides at the two tilting gutters.
+    if (x === 307) continue
+    d('#156177', x - 12, -248, 25, 269)
+    d('#4eafad', x - 10, -248, 4, 269)
+    d('#247e8a', x - 3, -248, 11, 269)
   }
   pipe(b, 10, -325, 538)
   pipe(b, 113, -106, 281)
   pipe(b, 133, -107, 105, true)
   pipe(b, 375, -107, 105, true)
-  for (const x of [226, 365, 400]) {
+  for (const x of [405]) {
     const y = high.y
     d(ink, x - 14, y - 31, 29, 31)
     d('#714151', x - 12, y - 29, 25, 27)
@@ -244,7 +246,11 @@ export function springLife(b, t, lit) {
   const { d, ctx } = b
   ripples(b, t, '#59b6b0')
   for (const x of [18, 307, 547]) {
-    const end = x === 307 ? -144 : x === 18 ? 0 : 21
+    if (x === 307) {
+      spill(b, x, -242, lit ? -144 : -221, t)
+      continue
+    }
+    const end = x === 18 ? 0 : 21
     for (let i = 0; i < 13; i++) {
       const y = -248 + ((t * (lit ? 193 : 87) + i * 53) % (end + 248))
       d(lit ? '#b6ffde' : '#61cfc9', x - 12 + i * 2, y, 1, Math.min(end - y, 6 + (i % 5)))

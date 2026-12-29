@@ -2,10 +2,9 @@ import { ink } from '../../../art/brush.js'
 import { at } from '../../kit/place.js'
 import { spring } from '../../kit/parts/movers/spring.js'
 import { prompts } from '../../words.js'
-import { people } from '../texts.js'
 import { relic } from '../parts/relic.js'
 
-// What stands about in the hall, three things and more on each of the four programmes.
+// What stands about in the hall, a pair of silhouettes for each programme.
 const R = Math.round
 const bow = (u) => Math.sin(Math.min(1, u) * Math.PI)
 
@@ -80,54 +79,7 @@ const umbrellas = relic({
   },
 })
 
-/** Its hand goes round to whatever she would like, and then back to rain. */
-const barometer = relic({
-  id: 'barometer',
-  page: 'now',
-  w: 22,
-  h: 44,
-  layer: -3,
-  word: prompts.tap,
-  lasts: 1.8,
-  does: (it, w) => void w.noise('glass-tap', it.x, it.y - 30),
-  paint(b, x, y, u) {
-    b.d(ink, x - 2, y - 24, 4, 24)
-    b.d('#c98a5b', x - 1, y - 24, 2, 23)
-    b.d(ink, x - 7, y - 2, 14, 2)
-    b.disk(ink, x, y - 32, 11)
-    b.disk('#c98a5b', x, y - 32, 10)
-    b.disk(ink, x, y - 32, 8)
-    b.disk('#fff5d9', x, y - 32, 7)
-    const a = 2.6 + 4.4 * bow(u)
-    b.line(ink, x, y - 32, x + R(6 * Math.sin(a)), y - 32 - R(6 * Math.cos(a)), 1)
-    b.d('#cf554a', x - 1, y - 33, 2, 2)
-  },
-})
-
 // ---- 2, The Serial
-
-const bottles = relic({
-  id: 'milk',
-  page: 'serial',
-  w: 26,
-  h: 20,
-  layer: -1,
-  word: prompts.touch,
-  lasts: 1.2,
-  // Each time another one of the three, each as full as it sounds.
-  does: (it, w) => void w.play(it, (it.times * 2) % 6, { name: 'glass-note', up: 20 }),
-  paint(b, x, y, u, it) {
-    for (const [n, full] of [9, 5, 2].entries()) {
-      const up = u && it.times % 3 === n ? R(3 * bow(u * 2)) : 0
-      const v = x - 9 + n * 9
-      b.d(ink, v - 4, y - 13 - up, 8, 13)
-      b.d(ink, v - 3, y - 18 - up, 6, 6)
-      b.d('#99e3ca', v - 3, y - 12 - up, 6, 11)
-      b.d('#fff5d9', v - 3, y - 1 - full - up, 6, full)
-      b.d('#cf554a', v - 2, y - 19 - up, 4, 2)
-    }
-  },
-})
 
 /** The trunk in the attic. Whatever lives in it does not want to be aired. */
 const trunk = relic({
@@ -227,33 +179,6 @@ const hillock = relic({
   },
 })
 
-const reeds = relic({
-  id: 'reeds',
-  page: 'nature',
-  w: 34,
-  h: 34,
-  layer: 3,
-  word: prompts.shake,
-  lasts: 2,
-  opens: 40,
-  does: (it, w) => void w.noise('leaf', it.x, it.y - 10),
-  // What flies out of them is a frog that thinks better of it.
-  paint(b, x, y, u) {
-    if (u) {
-      const at = x - 14 + R(28 * u)
-      const up = R(26 * bow(u))
-      b.disk(ink, at, y - 6 - up, 6, 5)
-      b.disk('#6aa36f', at, y - 6 - up, 5, 4)
-      b.d('#fff3bb', at + 1, y - 11 - up, 2, 2)
-    }
-    for (let n = 0; n < 9; n++) {
-      const off = u ? R(4 * Math.sin(u * 12 + n) * (1 - u)) : 0
-      const tall = 18 + ((n * 7) % 15)
-      b.line(n % 2 ? '#8fc48a' : '#6aa36f', x - 15 + n * 4, y - 1, x - 14 + n * 4 + off, y - tall, 2)
-    }
-  },
-})
-
 // ---- 4, The Quiz
 
 const microphone = relic({
@@ -307,43 +232,15 @@ const wheel = relic({
   },
 })
 
-const button = relic({
-  id: 'stage-buzzer',
-  page: 'quiz',
-  w: 16,
-  h: 30,
-  layer: 0,
-  word: prompts.press,
-  lasts: 1,
-  does(it, w) {
-    const host = it.land.things.find((one) => one.name === 'quizmaster')
-    w.call('wrong', it.x, it.y - 24, it, 120)
-    if (host && w.awake.includes(host) && w.here(host)) w.say(people.quizmaster.buzzer, host)
-  },
-  paint(b, x, y, u) {
-    b.d(ink, x - 2, y - 22, 5, 22)
-    b.d('#a9c0f2', x - 1, y - 22, 1, 21)
-    b.d(ink, x - 6, y - 2, 13, 2)
-    const down = u && u < 0.4 ? 2 : 0
-    b.disk(ink, x, y - 25 + down, 7, 5)
-    b.disk(u ? '#fff3bb' : '#ed965b', x, y - 25 + down, 6, 4)
-    b.d(ink, x - 8, y - 23, 17, 3)
-  },
-})
-
 export const inHall = [
   at(70, 63, barrow),
   at(86, 67, umbrellas),
-  at(90, 53, barometer),
-  at(88, 75, bottles),
   at(70, 59, trunk),
   // The bed has never been a trampoline. Nobody has ever said so.
   at(75, 59, spring({ id: 'attic-bed', look: 'mattress', power: 4, page: 'serial', clears: 28 })),
   at(80, 64, clock),
   at(98, 75, camera),
   at(74, 75, hillock),
-  at(68, 75, reeds),
   at(66, 73, microphone),
-  at(79, 73, wheel),
-  at(75, 73, button),
+  at(59, 73, wheel),
 ]

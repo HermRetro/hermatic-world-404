@@ -73,6 +73,10 @@ const loud = 2700
 const kind = {
   layer: -1,
   reach: 4,
+  // A near miss leaves the bronze singing for a second. A fork can
+  // sustain that vibration until the street hears it. Bare knuckles cannot.
+  acceptsTool:(it,w)=>it.force===0.4 && w.time-it.shook<1.6,
+  touchedBy:{fork(it,w){ ringOut(it,w);return 'operate' }},
   start(it) {
     it.rang = it.shook = -9
     it.force = 0
@@ -97,6 +101,11 @@ const kind = {
     const age = w.time - it.shook
     const far = w.reduced || age > 2.4 ? 0 : R(it.force * 3 * S(age * 17) * (1 - age / 2.4))
     lying(b.ctx, it.x + far, it.y + 1)
+    if(it.force===0.4 && age<1.6) for(const u of [13,22]) {
+      const x=it.x+u+far
+      b.d('#f0e2cf',x,it.y-40,2,16)
+      b.d('#ffcc87',x-1,it.y-37,1,10)
+    }
   },
 }
 
@@ -115,6 +124,11 @@ function struck(it, w, one) {
     w.call('clank', x, y, it, 200)
     return
   }
+  ringOut(it,w)
+}
+
+function ringOut(it,w){
+  const [x,y]=[it.x+26,it.y-30]
   tremble(it, w, 1)
   it.rang = w.time
   w.shake = Math.max(w.shake, 0.25)

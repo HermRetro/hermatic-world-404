@@ -16,7 +16,7 @@ const S = Math.sin
 const turn = 2 * Math.PI
 const places = 7
 /** Half as wide as it goes round, seconds for one turn, and how high a horse sits over the deck. */
-const [reach, round, saddle, up] = [90, 4.4, 27, 6]
+const [reach, round, saddle, up] = [96, 4.4, 27, 6]
 const runs = 330
 const patience = 40
 
@@ -93,7 +93,15 @@ const deck = {
       const { ctx } = b
       const before = ctx.globalAlpha
       const like = { coat: coatOf(n), up: it.ready === n ? 3 : 0 }
+      if (z < 0) ctx.globalAlpha=before*0.58
       horse(ctx, x, y, like)
+      ctx.globalAlpha=before
+      // A whistle gets one horse ready a turn early. The same
+      // tassel lifts after a full turn in any saddle.
+      if (it.ready===n || (it.chosen===n && it.until>w.time)) {
+        b.d('#ffc861',R(x)+10,R(y)-38,3,7)
+        b.d('#fff3bb',R(x)+9,R(y)-39,5,2)
+      }
       // Behind the pole they stand in the shade of the roof.
       if (z < 0) {
         ctx.globalAlpha = before * 0.4
@@ -246,7 +254,8 @@ function ride(it, w, h, input, dt) {
   if (trip.phase === 'in') {
     if (leap(h, trip, x, y - saddle)) {
       trip.phase = 'round'
-      trip.turns = 0
+      trip.turns = hub.chosen===it.n && hub.until>w.time ? 1 : 0
+      hub.chosen=null
     }
     return
   }
@@ -305,6 +314,21 @@ function sitting(it, hub, w, trip, dt) {
 
 const seat = {
   always: true,
+  touchedBy:{flag(it,w) {
+    it.hub.chosen=it.n
+    it.hub.until=w.time+6
+    w.noise('snuffle',it.x,it.y)
+    return 'operate'
+  }},
+  toolPoint(it,w){
+    if(Math.abs(it.x-w.hero.x)>168 || Math.abs(it.y-w.hero.y)>100) return null
+    // If one saddle is in hand, signal that horse, even as its nose
+    // moves past her. A longer whistle reaches the next one coming.
+    const close=w.target(w.hero)?.it
+    if(close?.kind===seat && close!==it) return null
+    return { x:it.x+Math.max(-22,Math.min(22,w.hero.x-it.x)),y:it.y-24 }
+  },
+  acceptsTool: (it,w)=>w.on(it.land,'carousel') && !!seat.prompt(it,w),
   reach: 12,
   start(it) {
     it.hub = it.land.things.find((one) => one.kind === deck)

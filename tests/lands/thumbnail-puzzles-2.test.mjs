@@ -335,7 +335,10 @@ test('With all five the last frame fills and the block lets her down', () => {
   later.run('up', 300)
   later.run('left+jump', 60)
   later.run('', 60)
-  assert.equal(rowOf(later.h.y), 32, where(later.h))
+  // A passing member of the flock can carry her for the last two squares.
+  const onSheep = later.h.ground?.name?.startsWith('grazer-')
+  assert.equal(rowOf(later.h.y), onSheep ? 30 : 32, where(later.h))
+  assert.ok(colOf(later.h.x) < 182 && later.h.ground)
   const album = reopened(later, 148, 42, { kept: { stamps: 'jlhcs' } })
   album.run('', 60)
   assert.ok(album.w.kept(album.thing('stamp-wall')))

@@ -233,7 +233,14 @@ const kind = {
     // She holds it up first, and is allowed to be glad about it.
     if (has && !it.had && !w.hero.ride) {
       it.had = true
-      if (Math.abs(w.hero.x - it.x) < 60 && Math.abs(w.hero.y - it.y) < 30) capture(it, w)
+      // Wet ink leaves exactly the weight of a visitor. Leave it on
+      // the dais before taking the gift and the porter sees a new exhibit.
+      const mark=w.gear.tools.pocket.print
+      if(mark && Math.abs(mark.x-it.x)<16 && Math.abs(mark.y-it.y)<5){
+        it.land.kept.swap='ink'
+        w.noise('plate',it.x,it.y)
+        w.save()
+      } else if (Math.abs(w.hero.x - it.x) < 60 && Math.abs(w.hero.y - it.y) < 30) capture(it, w)
     }
     if (it.phase) {
       if (it.phase === 'away') leave(it, w, dt)
@@ -269,6 +276,13 @@ const kind = {
     }
     if (it.phase) return
     const { swap } = it.land.kept
+    if(swap==='ink') {
+      for(const u of [-5,5]){
+        b.d(ink,it.x+u-3,it.y-20,6,9)
+        b.d('#5589db',it.x+u-2,it.y-19,4,7)
+        b.d('#dfeee0',it.x+u-1,it.y-18,2,2)
+      }
+    }
     const lines = !it.had ? labels.handheld : swap ? labels.swap : labels.girl
     card(b, lines, it.x, it.y - 60, it.open)
   },

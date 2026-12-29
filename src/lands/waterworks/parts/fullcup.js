@@ -23,6 +23,9 @@ const kind = {
     let more = !sitting ? 0 : h.sit > 0.5 || h.low ? 1 : 0.35
     for (const one of w.awake)
       if (one.weight && one !== w.carried && one.under && inside(one)) more += one.weight >= 2 ? 1 : 0.5
+    // The wet impression of somebody sitting in a bath displaces the same amount.
+    const print=w.gear.tools.pocket.print
+    if(print && inside(print)) more++
     more = Math.min(1, more)
     const before = it.level
     it.level += (more - it.level) * Math.min(1, dt * 3.4)
@@ -115,6 +118,7 @@ const within = still(40, 56, ({ d }) => {
 })
 
 const cupboard = {
+  touchedBy:{ bobbin:true },
   always: true,
   layer: -2,
   reach: 12,

@@ -9,7 +9,7 @@ import { seat } from './bench-art.js'
 import { thing } from './find.js'
 import { placeIn } from './thrice.js'
 
-// A crow. It sits on the lamp in every hill and minds its own business. Whoever comes round for the third time
+// A crow. It sits on the outstretched bracket of the lamp in every hill and minds its own business. Whoever comes round for the third time
 // finds it beside what matters there: it looks at that, and then at her. Spoken to it says what a crow says.
 // Spoken to again it looks at something behind her, where there is nothing.
 const size = 16
@@ -53,13 +53,13 @@ const wings = [
 ].map((rows) => pose(rows, { foot: 5, colors }))
 const [shy, flight] = [3.5 * size, 2.4]
 /** So high over the crest its feet are on the lamp. */
-const lamp = 65
+const lamp = 54
 
 // Where it sits: the floor below it, how high above that, and whether it looks down at something.
 const middle = (land, col) => land.left + (placeIn(land.kept.hill, col) + 0.5) * size
 const crest = (land) => land.top + 20 * size
 const places = {
-  lamp: (land) => ({ x: middle(land, 146), y: crest(land), up: lamp }),
+  lamp: (land) => ({ x: middle(land, 148), y: crest(land), up: lamp }),
   cup: (land) => ({ x: land.left + 140.7 * size, y: crest(land), up: seat, looks: true }),
   // The lowest bough of the tall tree, from where one goes on up.
   bough: (land) => ({ x: land.left + 131.6 * size, y: land.top + 17 * size, up: 0, looks: false }),
@@ -83,8 +83,12 @@ const says = 1.1
 const kind = {
   always: true,
   layer: 1,
-  // A little farther than the lamp under it, which wants E for itself when she stands before it.
-  reach: 28,
+  // Stand under the bracket to answer. The post is for the lamp.
+  reach: 6,
+  touchedBy: { flag: true },
+  toolPoint(it) {
+    if (it.perch && it.left === null) return { x: it.x, y: it.y - it.up - 3 }
+  },
   start: (it) => Object.assign(it, { perch: null, round: null, left: null, up: 0, since: -9, times: 0 }),
   step(it, w) {
     const { land } = it
@@ -148,4 +152,4 @@ const kind = {
   },
 }
 
-export const crow = at(146, 19, { kind, id: 'crow', w: 10, h: 10 })
+export const crow = at(148, 19, { kind, id: 'crow', w: 10, h: 10 })

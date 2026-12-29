@@ -17,9 +17,9 @@ const sit = [
   '....KKPVgCCCgVK.',
   '...KVPVPPgCgPK..',
   '..KVPPPPPgCgPK..',
-  '.KVPVPPPPgCgPK..',
-  '.KVPPPPPPPgPPK..',
-  '.KPPPPPPPKPPPK..',
+  '.KVPVVPPPgCgPK..',
+  '.KVVPPVPPPgPPK..',
+  '.KPVPPPPPKPPVK..',
   '..KggggPKssKssK.',
   '...KKKKKKKKKKKK.',
 ]
@@ -87,6 +87,7 @@ const slits = pose(slit, { foot: 9 })
 const turned = pose(back, { foot: 9 })
 const steps = step.map((rows) => pose(rows, { foot: 9 }))
 const sleeps = pose(curled, { foot: 9 })
+const inhales = pose([...curled.slice(0, 5), curled[4], ...curled.slice(5)], { foot: 9 })
 
 const kind = animal('cat', {
   layer: 1,
@@ -114,14 +115,20 @@ const kind = animal('cat', {
     const { x, y, dir } = it
     const d = sided(b, x, y, dir)
     if (it.mood === 'doze') {
-      sleeps(b, x, y + 1 - breath(it, w, t, 1.2), dir, it.dye)
+      ;(breath(it, w, t, 1.2) ? inhales : sleeps)(b, x, y, dir, it.dye)
       const twitch = !w.reduced && t % 4.3 > 4 ? 1 : 0
-      return d('#c5b6b1', 7, -3 - twitch, 2, 2)
+      return d(it.dye?.s ?? '#c5b6b1', 6, -3 - twitch, 2, 2)
     }
     if (it.pace) {
       const sway = w.reduced ? 0 : Math.sin(t * 3) * 1.5
       tail(d, 9, -7, (i) => -9 - i * 0.35 + (sway * i) / 9, it.dye)
-      return steps[Math.floor(it.clock * (it.pace > 60 ? 11 : 7)) % 2](b, x, y, dir, it.dye)
+      const step = it.gait === undefined ? it.clock * (it.pace > 60 ? 11 : 7) : it.gait / 4
+      steps[Math.floor(step) % 2](b, x, y, dir, it.dye)
+      if (it.collar) {
+        d(it.collar, 4, -8, 1, 4)
+        d('#ffcc87', 5, -5, 2)
+      }
+      return
     }
     // The tail does the talking.
     const sway = w.reduced ? 0 : Math.sin(t * 2)
@@ -129,8 +136,9 @@ const kind = animal('cat', {
     const bored = it.gap > 60 && since(it) % 11 > 7
     ;(bored ? turned : blinks(it, t, 4) ? slits : sits)(b, x, y, dir, it.dye)
     if (it.collar && !bored) {
-      d(it.collar, -1, -8, 6, 1)
-      d('#ffcc87', 2, -7, 2, 2)
+      d(it.collar, -1, -7, 6, 1)
+      d('#ffcc87', 2, -6, 2, 2)
+      d('#fff5cc', 2, -6)
     }
     if (it.mood === 'lap' && !w.reduced) purr(b, x, y - 19, t)
   },
@@ -138,7 +146,10 @@ const kind = animal('cat', {
 
 function tail(d, long, v, at, { V = violet, s = '#c5b6b1', K = ink } = {}) {
   for (let i = 0; i < long; i++) d(K, at(i), v - i - 1, 4, 3)
-  for (let i = 0; i < long; i++) d(i > long - 4 ? s : V, at(i) + 1, v - i, 2, 1)
+  for (let i = 0; i < long; i++) {
+    d(i > long - 4 ? s : V, at(i) + 1, v - i, 2, 1)
+    if (i === long - 6) d(s, at(i) + 1, v - i)
+  }
 }
 
 // Small waves in the air, as wide as it is content.

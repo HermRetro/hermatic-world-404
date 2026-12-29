@@ -7,19 +7,39 @@ import { prompts } from '../../words.js'
 // The miners' lamp room: seven hooks and eight lamps. The one on the floor has no place, and knows when it is time.
 const floor = 644
 const { iron, wood } = art
-const hooks = Array.from({ length: 7 }, (_, n) => 4711 + n * 12)
+const hooks = [4713, 4723, 4741, 4754, 4764, 4774, 4784]
+// The gap between the first pair and the single lamp is the cage call.
+const chains = [
+  { x: 4716, lamps: [0,1] },
+  { x: 4741, lamps: [2] },
+  { x: 4770, lamps: [3,4,5,6] },
+]
 
 const rail = {
+  touchedBy:{umbrella:true,lens:true},
   layer: 0,
-  sign: { x: 0, y: -4 },
+  first: (it,w) => Math.abs(w.hero.x - nearest(w).x) <= 7 ? 10 : -12,
+  step(it,w) {
+    it.sign.x = nearest(w).x - it.x
+  },
   start(it) {
     it.out = hooks.map(() => false)
+    it.sign = { x: 0, y: -15 }
   },
-  prompt: (it, w) => (it.out[nearest(w)] ? prompts.light : prompts.putOut),
-  use(it, w) {
-    const n = nearest(w)
-    it.out[n] = !it.out[n]
-    w.noise(it.out[n] ? 'puff' : 'match', hooks[n], it.y - 30)
+  prompt: (it, w) => {
+    const {x,lamps} = nearest(w)
+    return Math.abs(x-w.hero.x) <= 16 ? (it.out[lamps[0]] ? prompts.light : prompts.putOut) : null
+  },
+  use(it, w, h, tool) {
+    const { x, lamps } = nearest(w)
+    const out = tool ? tool === 'umbrella' : !it.out[lamps[0]]
+    for (const n of lamps) it.out[n] = out
+    // The spare goes out either at the night watch or in complete darkness.
+    if(it.out.every(Boolean)) {
+      const loose=it.land.things.find((one)=>one.kind===eighth)
+      done(w,loose)
+    }
+    w.noise(out ? 'puff' : 'match', x, it.y - 30)
     return 'light'
   },
   light: (it) => ({ x: it.x, y: it.y - 26, radius: 20 + 10 * it.out.filter((one) => !one).length }),
@@ -28,6 +48,14 @@ const rail = {
     b.d(ink, x - 46, y - 58, 92, 6)
     b.d(wood.dark, x - 45, y - 57, 90, 4)
     b.d(wood.light, x - 45, y - 57, 90, 1)
+    for(const chain of chains) {
+      const u=hooks[chain.lamps[0]], v=hooks[chain.lamps.at(-1)]
+      b.d(peach,u-2,y-55,v-u+5)
+      const length=it.out[chain.lamps[0]] ? 25 : 21
+      b.d(iron.light,chain.x,y-54,1,length)
+      b.d(ink,chain.x-2,y-54+length,5,5)
+      b.d(peach,chain.x-1,y-53+length,3,3)
+    }
     for (const [n, u] of hooks.entries()) {
       const down = n % 2 ? 6 : 0
       b.d(iron.light, u, y - 53, 1, 4 + down)
@@ -44,7 +72,7 @@ const rail = {
   },
 }
 const nearest = (w) =>
-  hooks.reduce((best, x, n) => (Math.abs(x - w.hero.x) < Math.abs(hooks[best] - w.hero.x) ? n : best), 0)
+  chains.reduce((best, chain) => (Math.abs(chain.x - w.hero.x) < Math.abs(best.x - w.hero.x) ? chain : best))
 
 const eighth = {
   layer: 1,

@@ -32,7 +32,7 @@ const guest = {
   prompt: (it, w) => (it.met !== null && w.time - it.met > 1 ? 'Talk' : null),
   use(it, w) {
     it.met = w.time
-    w.noise(['hum', 'giggle', 'sigh'][R(it.homeX / size) % 3], it.x, it.y - 26)
+    w.noise(['hum', 'giggle', 'sigh'][Math.abs(R(it.homeX / size)) % 3], it.x, it.y - 26)
     return 'talk'
   },
   paint(it, b, w, t) {
@@ -89,6 +89,12 @@ const waits = 2
 const bag = {
   layer: 2,
   start: (it) => Object.assign(it, { beside: 0, away: 0 }),
+  touchedBy: {
+    bobbin(it) {
+      it.beside = waits
+    },
+  },
+  acceptsTool: (it, w) => !it.moved && Math.abs(w.hero.x - it.homeX) < 20,
   step(it, w, dt) {
     const h = w.hero
     const here = !!h.old && Math.abs(h.x - it.homeX) < 20 && Math.abs(h.y - it.homeY) < 50
@@ -103,7 +109,7 @@ const bag = {
   },
   paint(it, b, w) {
     const up = w.reduced ? 0 : R(6 * S(Math.PI * it.away))
-    const [x, y] = [R(it.x - 13 * it.away), R(it.y) - up]
+    const [x, y] = [R(it.x - 26 * it.away), R(it.y) - up]
     b.d(ink, x - 6, y - 9, 12, 9)
     b.d(dark, x - 5, y - 8, 10, 7)
     b.d(pale, x - 5, y - 8, 10, 2)
@@ -246,14 +252,12 @@ const thing = (id, w, h, kind, more = {}) => ({ id, w, h, kind, era, ...more })
 const plate = (id, text, more = {}) => sign({ id, text, era, font: 'small', stuff: 'pale', ...more })
 
 export const fair = [
-  // The bench, the girl and the place that is free.
+  // A seat between the travellers leaves room for the girl to wave.
+  // The edge of the bench is at the edge of the handheld window.
   at(140, 19, thing('bench-then', long, 30, bench, { free: true })),
   sitting(137, 'widow', 1),
-  sitting(138, 'gentleman', -1),
   sitting(139, 'amble', 1),
-  sitting(140, 'lady', 1),
-  sitting(141, 'hodge', -1),
-  at(142, 18, girlThen({ id: 'girl:samehill', sits: true, free: true, says: undefined })),
+  at(141, 18, girlThen({ id: 'girl:samehill', dx: 6, sits: true, free: true, says: undefined })),
   at(gap, 18, thing('bag', 12, 14, bag, { free: true })),
   at(gap, 19, { id: 'bag-dent', w: 12, h: 2, kind: dent, era: 'now', dx: 18 }),
   at(
@@ -270,27 +274,23 @@ export const fair = [
   // The queue. It goes on over the hill, and nobody pushes.
   [
     [121, 25, 'visitor'],
-    [123, 25, 'sailor'],
     [148, 20, 'pigtails'],
-    [150, 21, 'lady'],
     [160, 25, 'gentleman'],
     [164, 27, 'kite'],
     [206, 24, 'widow'],
-    [211, 24, 'gentleman'],
     [219, 25, 'potted'],
   ].map(([col, floor, who]) => at(+col, +floor - 1, somebody(who, 1, { id: 'queue-' + col }))),
   // The way in, and the man with the punch.
   at(170, 27, thing('turnstile', 20, 32, turnstile)),
   at(172, 27, somebody('station', -1, { id: 'punch', does: 'work' })),
-  at(174, 27, plate('turnstile-sign', signs.turnstile)),
+  at(175, 27, plate('turnstile-sign', signs.turnstile, { up: 35 })),
   // The ticket window, the way to the fair, the office and what is only for the staff.
   at(208, 22, plate('coach-sign', signs.coach, { look: 'panel', up: 20, free: true })),
   at(216, 24, plate('fair-sign', signs.fair, { points: 1 })),
   at(126, 24, plate('staff-sign', signs.staff, { look: 'panel', up: 14 })),
-  at(17, 32, plate('kiosk-sign', signs.kiosk)),
+  at(17, 32, plate('kiosk-sign', signs.kiosk, { up: 35, points: -1 })),
   at(33, 35, thing('clock', 22, 60, clock)),
   at(31, 35, somebody('sailor', 1, { id: 'queue-31' })),
-  at(34, 35, somebody('visitor', -1, { id: 'queue-34' })),
   // The nest and its owner.
   at(22, 19, thing('in-leaf', 190, 150, inLeaf, { free: true })),
   at(22, 16, thing('stork', 26, 30, stork, { dx: 10 })),

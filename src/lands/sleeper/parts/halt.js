@@ -3,6 +3,7 @@ import { emit } from '../../../lighting/lights.js'
 import { still } from '../../kit/paint/decor.js'
 import { write } from '../../kit/text/write.js'
 import { signs } from '../texts.js'
+import { lineOf } from '../line.js'
 import { moving } from './moving.js'
 import { pair } from './wanting.js'
 
@@ -88,6 +89,10 @@ export const halt = (land) => ({
     span: 384,
     draw(b, x, y, it, w, t) {
       const home = !!w.on(it.land, 'arrival')
+      if (lineOf(it.land).hailed>0) {
+        b.d(ink, x+166, y-45, 2, 45)
+        for(let dy=0;dy<12;dy++)b.d(dy<4?cream:'#e37556',x+168,y-45+dy,16-Math.abs(dy-6),1)
+      }
       board(b, x + 292, y, home && !it.land.state.outing ? 0 : home ? 4 : 16)
       if (!home || it.land.state.outing) return
       hut(b.ctx, x + 98, y)

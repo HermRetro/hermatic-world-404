@@ -97,9 +97,9 @@ const outside = [
 
 const dreams = [
   at(
-    276,
+    275,
     27,
-    listener({ id: 'night-cone', tune: 'nightwatch', look: 'cone', sets: 'quiet', faces: -1, ...now }),
+    listener({ id: 'night-cone',dx:-4, tune: 'nightwatch', look: 'cone', sets: 'quiet', faces: -1, ...now }),
   ),
   at(273, 27, staffBed()),
   at(260, 27, dreamPanes),

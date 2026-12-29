@@ -57,7 +57,23 @@ const wrap = (kind) => ({
     kind.start(it, w)
     it.places.push(outThere(it))
   },
+  hear(it, w, call) {
+    // A whistle from the outer half of the apple branch buys a visit.
+    // To keep the wind off for good, leave breakfast there.
+    const branch=w.hero?.ground
+    if (call.name !== 'whistle' || branch?.name !== it.bough || w.hero.x < branch.x) {
+      return kind.hear(it, w, call)
+    }
+    if (!idle.has(it.mood) || it.fed || w.load(it)) return
+    it.waitForBread = w.time + 14
+    w.noise('goat', it.x, it.y)
+    send(it, it.places.length - 1)
+  },
   step(it, w, dt) {
+    if (it.waitForBread && w.time > it.waitForBread && idle.has(it.mood) && !w.load(it)) {
+      it.waitForBread=0
+      if (!it.fed && !bread(it,w)?.under?.kind.borne) send(it,0)
+    }
     ride(it, w)
     follow(it, w)
     kind.step(it, w, dt)

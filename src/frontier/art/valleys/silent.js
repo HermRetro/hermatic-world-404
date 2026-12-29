@@ -225,8 +225,6 @@ export function belfry(b, { ground, season, restored }) {
     [337, 95],
     [394, 118],
     [512, 63],
-    [659, 88],
-    [770, 102],
     [792, 124],
     [985, 64],
     [1224, 113],
@@ -242,7 +240,6 @@ export function belfry(b, { ground, season, restored }) {
     [322, 4, 3],
     [529, 3, 7],
     [639, 2, 3],
-    [763, 4, 5],
     [886, 3, 4],
     [1250, 3, 6],
     [1370, 5, 3],
@@ -262,9 +259,7 @@ export function belfry(b, { ground, season, restored }) {
   }
   arcade(b, 407, 139, 2, ground, restored)
   arcade(b, 968, 149, 2, ground, restored)
-  for (const x of [
-    18, 62, 127, 172, 252, 343, 382, 484, 545, 623, 681, 774, 812, 905, 1034, 1227, 1324, 1391,
-  ]) {
+  for (const x of [18, 62, 127, 172, 343, 382, 484, 623, 812, 905, 1034, 1227, 1324, 1391]) {
     foliage(b, x, ground(x), 18 + R(b.rnd() * 16), ivy)
   }
   tower(b, ground(1120) - 99, restored, snow)

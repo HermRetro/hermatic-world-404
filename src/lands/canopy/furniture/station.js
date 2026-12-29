@@ -97,7 +97,8 @@ const waiting = piece(46, 24, (b, w, h) => {
 const nest = (n) =>
   toy({
     id: 'nest-' + n,
-    w: 30,
+    w: 16,
+    reach: 5,
     h: 16,
     word: prompts.look,
     lasts: 2.2,
@@ -321,9 +322,9 @@ const homes = [
   [26, 14, 6],
   [29, 14, 2],
   [31, 15, 2],
-  [36, 17, -3],
-  [38, 17, 0],
-  [39, 17, 7],
+  [36, 17, 0],
+  [38, 17, 2],
+  [40, 17, 4],
 ]
 export const atStation = [
   at(12, 4, { ...bell, dx: 4 }),

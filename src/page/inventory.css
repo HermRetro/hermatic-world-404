@@ -1,0 +1,134 @@
+/* The bag opens on the same cloth as the cuff. The holes for things she has yet to find
+   are empty, with no drawing of what is to come. */
+#inventory {
+  --slot: min(20cqw, 18cqh, 110px);
+  --seam: max(2px, round(down, calc(var(--slot) / 26), 1px));
+  --gold: #ffce8c;
+  padding: calc(var(--slot) * 0.16);
+  margin: auto;
+  color: #fff5d8;
+  background: #1c223f;
+  border: var(--seam) solid #86505b;
+  outline: var(--seam) solid #10152e;
+  box-shadow: 0 0.8cqh 0 #080e22;
+  border-radius: calc(var(--seam) * 3);
+  text-align: center;
+}
+#inventory::backdrop {
+  background: #080c23a6;
+}
+#inventory header {
+  display: grid;
+  position: relative;
+  place-items: center;
+  height: calc(var(--slot) * 0.55);
+  margin-bottom: calc(var(--slot) * 0.13);
+}
+#inventory h2 {
+  font-size: calc(var(--slot) * 0.36);
+  line-height: 1;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0;
+}
+#inventory header::before {
+  content: '';
+  position: absolute;
+  left: 2%;
+  width: 10%;
+  border-top: var(--seam) dashed #f07269;
+}
+#fold {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 0;
+  width: max(38px, var(--slot) * 0.55);
+  height: max(38px, var(--slot) * 0.55);
+  color: #acb3d4;
+}
+#fold svg {
+  width: 45%;
+  height: 45%;
+}
+#pockets {
+  display: grid;
+  grid-template-columns: repeat(3, var(--slot));
+  gap: calc(var(--slot) * 0.1);
+  padding: calc(var(--slot) * 0.15);
+  border: var(--seam) dashed #685069;
+}
+#pockets button {
+  display: grid;
+  position: relative;
+  place-items: center;
+  height: var(--slot);
+  background: #111632;
+  border: var(--seam) solid #50537b;
+  border-radius: calc(var(--seam) * 2);
+}
+#pockets button:disabled {
+  cursor: default;
+  border-color: #272e50;
+  background: #161b36;
+}
+#pockets button:disabled::before {
+  content: '';
+  width: calc(var(--seam) * 2);
+  height: calc(var(--seam) * 2);
+  background: #343552;
+  transform: rotate(45deg);
+}
+#pockets button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: calc(-1 * var(--seam));
+  width: 35%;
+  height: calc(var(--seam) * 2);
+  background: #f57363;
+}
+#pockets button:enabled:is(:hover, :focus) {
+  border-color: var(--gold);
+  background: #3a2c46;
+  outline: none;
+}
+#inventory canvas,
+.instrument canvas {
+  width: 82%;
+  height: auto;
+  image-rendering: pixelated;
+}
+#tool-name {
+  margin: calc(var(--slot) * 0.17) 0 calc(var(--slot) * 0.05);
+  font-size: calc(var(--slot) * 0.28);
+  line-height: 1;
+  min-height: 1em;
+}
+
+/* On a phone E stays above Jump. The tool sits above Down. */
+#scene .pad.instrument {
+  left: auto;
+  right: 5.2%;
+  bottom: max(17%, calc(6.4% + 50px));
+  justify-content: flex-end;
+}
+#scene .instrument button {
+  position: relative;
+  min-width: 42px;
+  min-height: 42px;
+}
+#scene .instrument span {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #131935;
+  color: #fff5d8;
+  font-size: max(10px, 1.65cqh);
+  padding: 0.12em;
+}
+#scene.phone .pad.instrument {
+  height: auto;
+  right: calc(5.2% + max(22.5cqw, 60px));
+  bottom: calc(var(--pad-bottom) + 18cqw);
+}

@@ -27,7 +27,7 @@ const tail = alive(20, 22, ({ d }) => {
 
 /** The dry places with a floor on which he can come in from the snow: where he comes from, and how far a mat helps. */
 const thresholds = [
-  { name: 'sol', floor: 16, edge: 136, mat: [136, 147], bed: 149 },
+  { name: 'sol', floor: 16, edge: 136, mat: [136, 147], bed: 149.5, rug: 144.25 },
   { name: 'standby', floor: 96, edge: 119, mat: [118, 128] },
   { name: 'interval', floor: 56, edge: 119, mat: [118, 128] },
 ]
@@ -224,6 +224,8 @@ function comes(it, w, dt) {
     put(it, w, it.x + Math.sign(gap) * Math.min(Math.abs(gap), pace * dt), null, dt)
     return Math.abs(gap) < 1
   }
+  // If the mat was picked up or she left mid-greeting, he backs out.
+  if (!home && doorTo(land, w) !== door && it.phase !== 'in') it.phase = 'in'
   if (it.phase === 'claws') {
     if (it.clock > 0.5 * (it.at + 1)) {
       it.at++
@@ -243,14 +245,19 @@ function comes(it, w, dt) {
     return
   }
   // She goes out again: he goes with her, as far as the snow.
-  if (!doorTo(land, w) || rowOf(h.y) !== door.floor) {
+  if (doorTo(land, w) !== door || rowOf(h.y) !== door.floor) {
     it.settled = false
     if (walk(xOf(door.edge) - 30, 150))
       Object.assign(it, { mode: 'follows', door: null, path: [], lag: behind })
     return
   }
-  const bed = home || door.bed ? xOf(door.bed) + 8 : h.x - h.dir * 34
-  if (it.settled || walk(bed)) {
+  // Either side of his bowl. Once he has picked a spot he stays
+  // there until she needs it, even if the other spot comes free.
+  const bed = door.bed ? xOf(door.bed) : h.x - h.dir * 34
+  const room = (x) => Math.abs(h.x - x) >= 40
+  const spot = door.rug && !room(bed) ? xOf(door.rug) : bed
+  if (it.settled && door.rug && !room(it.x)) it.settled = false
+  if (it.settled || walk(spot)) {
     if (!it.settled) it.clock = 0
     it.settled = true
     it.pace = 0
@@ -275,8 +282,16 @@ const kind = {
     remember(it, h)
     const door = doorTo(land, w)
     // Once he has a home there he comes along by himself. Before that he waits until she sits.
-    if (door && (h.sit > 0.6 || lives(land, w))) {
-      Object.assign(it, { mode: 'in', door, x: xOf(door.edge) - 30, phase: 'claws', clock: 0, at: 0 })
+    if (door && (h.sit > 0.6 || w.time - matOf(land).called < 1 || lives(land, w))) {
+      Object.assign(it, {
+        mode: 'in',
+        door,
+        x: xOf(door.edge) - 30,
+        y: yOf(door.floor),
+        phase: 'claws',
+        clock: 0,
+        at: 0,
+      })
       if (lives(land, w)) it.phase = 'in'
       it.settled = it.lies = false
       return

@@ -96,9 +96,9 @@ export const tape = made(66, 50, ({ d, disk, line }) => {
 })
 
 /** An overturned wastepaper basket. */
-export const basket = made(56, 36, ({ d }) => {
-  for (let u = 0; u < 46; u++) {
-    const half = R(17 - (u / 46) * 6)
+export const basket = made(42, 36, ({ d }) => {
+  for (let u = 0; u < 34; u++) {
+    const half = R(17 - (u / 34) * 6)
     const y = 35 - 2 * half
     d(ink, 6 + u, y - 1, 1, 2 * half + 1)
     for (let v = 0; v < 2 * half - 1; v++) {

@@ -36,6 +36,7 @@ const cased = (who, letter, room, place, more = {}) =>
     ...place,
     belonging({
       who,
+      view:letter,
       lines: people[who],
       looksAway(it) {
         const owner = personOf(it)

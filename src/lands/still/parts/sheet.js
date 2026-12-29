@@ -51,6 +51,10 @@ const there = (it, w) => it.land.kept.t > from && !has(w, columnFour.id)
 const kind = {
   always: true,
   layer: 4,
+  touchedBy: { bobbin: (it, w) => kind.touch(it, w) },
+  // Catch it in flight. Pressed flat against the ceiling there is no
+  // loose corner for the thread to take.
+  acceptsTool: (it, w) => there(it, w) && it.land.kept.t < rests,
   start: settle,
   step: settle,
   touch(it, w) {
@@ -77,6 +81,7 @@ const kind = {
       if (v === 2) b.d(ink, u + 2, y + v, Math.max(2, wide - 6), 1)
       else if (v % 2 && v > 3 && v < high - 2) b.d(print, u + 2, y + v, Math.max(2, wide - 5), 1)
     }
+    if (!flat) b.d('#c57351', x - (wide >> 1) + 1, y + 1, 3, 2)
     // While the time stands it has the light edge of everything that is loose.
     if (!it.land.state.goes) b.d('#fff3bb', x - (wide >> 1), y - 1, wide, 1)
   },

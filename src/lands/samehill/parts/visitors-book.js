@@ -28,6 +28,8 @@ const page = note({ id: 'page:visitors-6', lies: 'pinned', stays: true })
 export const visitorsBook = {
   ...page,
   h: 24,
+  reach: 9,
+  dx: -3,
   kind: {
     ...page.kind,
     paint(it, b, w, t) {

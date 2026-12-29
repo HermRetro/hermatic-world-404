@@ -61,7 +61,7 @@ export function ring(w, it) {
  */
 export const pot = ({ sort, hat = false, ...more }) => {
   const [w, h] = pots[sort]
-  return load({
+  const made=load({
     name: 'pot',
     sort,
     w,
@@ -105,4 +105,9 @@ export const pot = ({ sort, hat = false, ...more }) => {
     },
     ...more,
   })
+  // The pot comes off before the mayor does, even on his sloping doorstep.
+  return { ...made,kind: {...made.kind,
+    first: it => hat && it.pose===1 ? 12:0,
+    touchedBy:{ ...made.kind.touchedBy, fork: (it,w)=>{ring(w,it)} },
+  }}
 }

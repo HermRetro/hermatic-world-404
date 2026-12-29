@@ -155,11 +155,14 @@ const lasts = 5
 
 const bottle = {
   layer: -1,
-  reach: 8,
+  reach: 2,
+  touchedBy: { fork: true },
+  acceptsTool: (it) => it.n < 7,
   prompt: (it, w) =>
     it.n === 7 ? (w.time - (it.land.state.toast ?? -9) < lasts ? null : 'Drink') : 'Tap',
   use(it, w, h) {
     if (it.n < 7) {
+      it.land.state.glass = it.n
       w.play(it, it.n % 5, { name: 'glass-chime', up: 32, range: 120 })
       return 'operate'
     }
@@ -181,6 +184,10 @@ const bottle = {
   },
   paint(it, b) {
     const [x, y] = [R(it.x), R(it.y)]
+    if (it.land.state.glass === it.n) {
+      b.d(light, x - 5, y + 1, 10, 2)
+      b.d(rim, x - 2, y - 28, 4, 3)
+    }
     if (it.n === 6) {
       // One is empty, and has no label.
       b.d(ink, x - 6, y - 21, 12, 21)

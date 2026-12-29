@@ -1,3 +1,4 @@
+import { offer, studying, tag } from './postcard.js'
 import { ring } from '../../kit/ring.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { caseOf, exchange, hisOwn, show, swallow } from './case.js'
@@ -20,6 +21,8 @@ function refuse(it, w) {
 
 const kind = {
   layer: 1,
+  touchedBy: { ink:offer },
+  acceptsTool: (it)=>!it.mine,
   reach: 8,
   sign: { x: 0, y: -26 },
   start(it, w) {
@@ -73,7 +76,8 @@ const kind = {
     // In the right hands it is a case like any other.
     const letter = it.mine ? 'q' : caseOf(it.land, it.who)
     show(b, letter, Math.round(it.x), Math.round(it.y) - lift, w.reduced ? 1.3 : t)
-    it.around?.(b, it, w, t, letter)
+    it.around?.(b, it, w, w.reduced ? 1.3 : t, letter)
+    if(!it.mine && w.time<it.unfold) tag(b,Math.round(it.x),Math.round(it.y)-15-lift,it.view,studying(w,it.land,it.who))
   },
 }
 

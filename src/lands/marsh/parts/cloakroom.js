@@ -49,15 +49,25 @@ const plank = {
   },
   step(it, w) {
     const h = w.hero
-    if (h.ride || h.sit < sinks.after || !h.ground || w.glitch) return
-    if (Math.abs(h.x - it.x) < 9 && Math.abs(h.y - it.y) < 3) sink(it, w, h)
+    if (h.ride || !h.ground || w.glitch) return
+    if (Math.abs(h.x-it.x)>=9 || Math.abs(h.y-it.y)>=3) return
+    // On the plank that cannot hold an image the second pair of feet
+    // goes through the boards first. Follow it without having to sit.
+    const print=w.gear.tools.pocket.print
+    const stamped=print && Math.abs(print.x-it.x)<9 && print.y===it.y
+    if (h.sit>=sinks.after || (stamped && w.time-print.at>0.7)) sink(it,w,h)
   },
   // One like the others, only that nobody has ever put a nail into it, and nobody's shoes have worn it.
-  paint(it, b) {
+  paint(it, b, w) {
     const x = R(it.x) - 8
     b.d(ink, x, it.y, 16, 7)
     b.d(wood[1], x + 1, it.y, 14, 5)
     b.d(wood[2], x + 1, it.y, 14, 1)
+    if (Math.abs(w.hero.x-it.x)<9 && Math.abs(w.hero.y-it.y)<3) {
+      const p=w.gear.tools.pocket.print
+      const u=p && Math.abs(p.x-it.x)<9 && p.y===it.y ? (w.time-p.at)/0.7 : w.hero.sit/sinks.after
+      if (u>0) for (const [i,v] of [4,9].entries()) b.d('#8fc7b4', x+v, it.y+3+R(Math.min(1,u)*22)+i*4, 3,2)
+    }
   },
 }
 
@@ -94,6 +104,7 @@ export const noticer = ({ watches }) => ({ id: 'noticer', kind: noticing, w: 12,
 
 const hook = {
   always: true,
+  touchedBy: {bobbin:true},
   reach: 12,
   layer: 1,
   start(it) {

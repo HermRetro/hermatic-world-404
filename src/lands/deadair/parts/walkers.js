@@ -116,7 +116,7 @@ function sounds(it, w) {
 const kind = {
   layer: -4,
   start(it) {
-    it.speed = it.seen = 0
+    it.speed = it.seen = it.called = 0
     it.feet = legs.map(() => 0)
     it.y = yOf(back)
     it.x = first + it.begins * (last - first)
@@ -124,13 +124,23 @@ const kind = {
     // Around the picture, not in it: the others are on their way back when she first comes.
     if (it.away) go(it, 'behind')
   },
+  toolPoint: (it) => ({ x: it.x, y: it.y + 12 }),
+  acceptsTool: (it, w) => solid(it) && !rider(it, w) && it.mode !== 'arrived',
+  touchedBy: {
+    flag(it, w) {
+      // It turns an ear and waits for her leap. Landing releases it.
+      it.called = 6
+      w.noise('great-breath', it.x, it.y + 20, { volume: 0.4 })
+    },
+  },
   step(it, w, dt) {
     const h = w.hero
+    it.called = rider(it, w) ? 0 : Math.max(0, it.called - dt)
     const calm = still(it, w)
     it.seen = Math.max(0, Math.min(1, it.seen + (calm || w.reduced ? dt * 2.5 : -dt * 5)))
     if (it.leads && it.ridden && !rider(it, w) && h.ground) crossed(it, w, h)
     if (rider(it, w)) carried(it)
-    if (!calm) {
+    if (!calm || it.called) {
       it.speed = 0
       return
     }
@@ -159,6 +169,14 @@ const kind = {
     if (!front) return
     // Its back is a place to stand on. That much of it is always to be seen.
     const left = R(it.x) - wide / 2
+    if (it.called) {
+      const x = left + 10
+      const h = w.reduced ? 6 : 6 + R(2 * Math.sin(it.called * 3))
+      for (const dx of [-3, 3]) {
+        b.d('#8d9cc4', x + dx, it.y - h, 2, h)
+        b.d('#fff8e0', x + dx - 1, it.y - h - 2, 4, 3)
+      }
+    }
     const grass = colour ? '#9fc06a' : '#f7f8fb'
     b.d(grass, left + 2, it.y, wide - 4, 1)
     for (let u = 4; u < wide - 4; u += 7) b.d(grass, left + u, it.y - 1 - R(3 * speck(u, it.n)), 1, 3)

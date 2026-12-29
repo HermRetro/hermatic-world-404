@@ -427,7 +427,7 @@ test('Salt from the balcony brings two goats, and they go ahead up the pass', ()
   assert.ok(h.x < 6480 && it('salt').x > h.x)
 })
 
-test('The lamps go out one by one, and the eighth only at the tune of the watch', () => {
+test('The single lamp can be lit again, and the eighth knows the tune of the watch', () => {
   const { to, use, found, w, it } = hollow(4732, 644)
   to(4735)
   use()
@@ -445,6 +445,27 @@ test('The geode sings the second voice of the disc once it has heard its own tun
   assert.ok(!found('geode'))
   w.call('tune:amethyst', 5620, 580, null)
   assert.ok(found('geode') && w.on(null, 'road/second'))
+})
+
+test('At the geode two voices overlap without the player',()=>{
+  const {to,use,found,w} = hollow(5624,596)
+  to(5605)
+  use()
+  use()
+  assert.ok(!found('geode'))
+  to(5645)
+  use()
+  assert.ok(found('geode') && w.on(null,'road/second'))
+})
+
+test('Seven dark hooks put the spare lamp to sleep',()=>{
+  const {to,use,found} = hollow(4732,644)
+  for(const grip of [4716,4741,4770]) {
+    assert.ok(!found('lamproom'))
+    to(grip)
+    use()
+  }
+  assert.ok(found('lamproom'))
 })
 
 test('The plug of the pool can be pulled again and again', () => {

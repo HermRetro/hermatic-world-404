@@ -261,6 +261,7 @@ const arrow = {
     it.x = car.x + it.way * (wide / 2 - 7)
     it.y = car.y
   },
+  touchedBy: {key:true},
   prompt: (it) => (it.way < 0 ? 'Up' : 'Down'),
   use(it, w) {
     const car = liftOf(it.land)
@@ -273,6 +274,7 @@ const arrow = {
 
 // A plate on a short post beside the shaft.
 const caller = {
+  touchedBy: {bobbin:true,key:true},
   layer: -1,
   reach: 13,
   start: (it) => (it.at = -9),

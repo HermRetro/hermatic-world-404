@@ -79,6 +79,7 @@ export const living = ['#46568a', '#b9c6ec']
  * - `shade` 0 to 1: how much of the picture is still to be seen in the snow, as more or fewer light grains.
  *   What was painted lightest, from `bright` on, comes out plain, in the one colour `edge`
  * - `stays` 0 to 1: how much of that light and shade is left in the air while the ground is hushed
+ * - `reception` mixes the picture back into the grain. At full strength bright edges survive a hush.
  * - `bond` lays the grains like bricks
  * - `written` 0 to 1: a new picture is written over the old one from top to bottom. Below the line there is
  *   only air
@@ -94,6 +95,7 @@ export const snow = kind('snow', {
   shade: 0,
   stays: 0,
   bright: 2,
+  reception: 0,
   bond: false,
   written: 1,
   edge: '#7f8fbf',

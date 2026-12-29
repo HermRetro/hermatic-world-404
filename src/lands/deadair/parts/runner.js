@@ -1,3 +1,5 @@
+import { clearTo } from '../../kit/gear/aim.js'
+import { equipped } from '../../../game/inventory.js'
 import { ink } from '../../../art/brush.js'
 import { chain } from '../../kit/parts/rides/art.js'
 import { done } from '../../kit/parts/finds/done.js'
@@ -77,6 +79,7 @@ const cordKind = {
   prompt: (it, w) =>
     w.on(it.land, 'rail') && Math.abs(moonOf(it.land).x - it.x) < 2 * half ? null : 'Pull',
   use: pull,
+  touchedBy: { bobbin: true, key: true },
   step(it, w, dt) {
     it.tug = Math.max(0, it.tug - dt * 3)
   },
@@ -106,6 +109,7 @@ const kind = {
   first: () => 30,
   start(it) {
     it.trip = null
+    it.thread = null
     it.v = it.bump = it.spent = 0
   },
   prompt: (it, w) => (it.trip || w.on(it.land, 'rail') || moonOf(it.land).trip ? null : prompts.sitOnIt),
@@ -159,6 +163,8 @@ const kind = {
   },
   // While she rides, the world draws no sign over what E would do.
   near(it, b, w, t) {
+    if (it.trip && it.thread && w.time < it.thread.until)
+      b.line('#fff3bb', R(w.hero.x) - 5, R(w.hero.y) - 16, it.thread.x, rail + 8)
     if (!it.trip?.prompt()) return
     const cord = near(it, w.hero)
     marker(b, cord.x + 18, w.hero.y - 50, t, true)
@@ -210,6 +216,17 @@ function ride(it, w, h, input, dt) {
   if (trip.phase !== 'go') return hop(it, w, h)
   const cord = near(it, h)
   if (input.use && cord) pull(cord, w)
+  else if (input.tool && equipped(w) === 'bobbin') {
+    // The moon itself is a pulley. Reach one cord ahead from the seat,
+    // but never draw a loop through the next solid wall.
+    const end =
+      cord ?? land.things.find((one) => one.kind === cordKind && one.x < h.x && h.x - one.x < 112)
+    const hand = { x: h.x - 5, y: h.y - 16 }
+    if (end && !clearTo(w, hand, { x: end.x, y: rail + 8 })) {
+      it.thread = { x: end.x, until: w.time + 0.4 }
+      pull(end, w)
+    }
+  }
   roll(it, w, dt, false)
   const moon = moonOf(land)
   h.x = moon.x = it.x = state.moonAt ?? cradle

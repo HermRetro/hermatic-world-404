@@ -3,6 +3,7 @@ import { still } from '../../kit/paint/decor.js'
 import { size } from '../../kit/tiles.js'
 import { breathOf } from './breath.js'
 import { mossAt } from './moss.js'
+import { darn } from './darn.js'
 
 const R = Math.round
 // Patchwork: every bed has got its own three wools.
@@ -32,6 +33,18 @@ const frame = (wide) =>
   })
 const narrow = frame(20)
 const broad = frame(40)
+
+// The headboard can be higher than the foot as the hill inhales.
+function legs(it,b,w) {
+  const y=R(it.y)
+  for(const side of [-1,1]){
+    const x=R(it.x+side*it.w/2)
+    const drop=R(mossAt(it,w,x)-y)
+    if(drop<=0)continue
+    b.d(ink,x-2,y-1,5,drop+1)
+    b.d('#7b4442',x-1,y-1,3,drop)
+  }
+}
 
 function quilt(b, x, y, wide, n, rise = 0) {
   const [wool, dark, light] = wools[n % wools.length]
@@ -102,6 +115,7 @@ const kind = {
     const [x, y] = [R(it.x - it.w / 2), R(it.y)]
     const breath = w.reduced ? 0.4 : ((breathOf(w)?.t ?? 0) / 8 + it.n * 0.13) % 1
     const chest = 0.5 - 0.5 * Math.cos(breath * 2 * Math.PI)
+    legs(it,b,w)
     narrow(b.ctx, R(it.x), y)
     head(b, x + 3, y - 8, it.n, { up: it.up > 0 || it.wetFor > 0, turned: it.turned, breath: chest })
     quilt(b, x + 8, y - 9, it.w - 11, it.n, 2 + 2 * chest)
@@ -150,8 +164,10 @@ const spare = {
   paint(it, b, w) {
     const [x, y] = [R(it.x - it.w / 2), R(it.y)]
     const dent = R(it.dent)
+    legs(it,b,w)
     broad(b.ctx, R(it.x), y)
     quilt(b, x + 13, y - 10 + dent, it.w - 16, 6)
+    if (!w.on(it.land,'home:burrows-2')) darn(b,x+30,y-10+dent,-1)
     // The pillow. It has been shaken up for a guest who has not come yet.
     b.d(ink, x + 1, y - 16 + dent, 13, 8)
     b.d('#c9d7e8', x + 2, y - 15 + dent, 11, 6)
@@ -184,3 +200,23 @@ const seat = {
 
 /** A stool on the moss. It rises with it, and takes `who` sits on it along. */
 export const stool = ({ who, ...more }) => ({ kind: seat, who, w: 16, h: 11, ...more })
+
+// A slatted stand bolted to the wall above the beds. It leaves air
+// for the moss to rise and lets the drip through when the pot is away.
+const slats = {
+  layer:-1,
+  box:it=>({left:it.x-11,right:it.x+11,top:it.y,bottom:it.y+4,ledge:true}),
+  paint({x,y},b){
+    for(const u of [-9,8]) {
+      b.d(ink,x+u-2,y-4,5,10)
+      b.d('#896361',x+u-1,y-3,3,8)
+      b.d('#ffd4a3',x+u,y-2,1,1)
+    }
+    for(const u of [-10,-5,0,5]){
+      b.d(ink,x+u,y,5,5)
+      b.d('#a65d4a',x+u,y+1,4,3)
+      b.d('#ffcc87',x+u,y+1,4,1)
+    }
+  }
+}
+export const stand=(more={})=>({kind:slats,w:22,h:6,dy:-24,free:true,...more})

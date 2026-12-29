@@ -68,9 +68,19 @@ const kind = {
     for (const [n, voice] of voices.entries()) {
       const past = w.time - it.heard[n]
       const share = all ? 1 : Math.ceil(4 * Math.max(0, 1 - past / shines)) / 4
-      if (!share) continue
       const y = facetY(it, n)
       const { glow, lit } = tones[voice]
+      // Four scratches on the lip of the same hollow. Notes that arrive
+      // together line up. Late ones trail to the right until she retries.
+      const lead = it.heard[0]
+      if (!all && past < 7 && w.time - lead < 7 && Math.abs(it.heard[n] - lead) < 3.8) {
+        const late = it.heard[n] - lead
+        const shift = R(Math.max(-8, Math.min(8, late*8)))
+        b.d('#100f24', x - 4, y+20, 23, 4)
+        b.d('#827098', x + 7, y+19, 1, 6)
+        b.d(Math.abs(late) <= it.window ? lit[4] : '#ed955e', x+6+shift, y+20, 3, 3)
+      }
+      if (!share) continue
       // It fills from its lower edge, and as it goes out it sinks again.
       const high = R(18 * share)
       b.d(lit[1], x + 1, y + 19 - high, 12, high)

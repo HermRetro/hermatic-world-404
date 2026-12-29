@@ -9,7 +9,7 @@ import { tableForOne } from '../parts/tableforone.js'
 import { only } from '../parts/only.js'
 import { signs } from '../texts.js'
 import { clap, gladly, loose, manners, seaside, speaking, wheeze } from './dry.js'
-import { answered, kettle, music, shell, wish } from './kept.js'
+import { answered, kettle, music, shell } from './kept.js'
 import { boots, cake, drum, jam, shower, soaked, tap } from './wet.js'
 
 // Whatever looks as if it would answer, answers: the two upper floors, room by room.
@@ -20,7 +20,7 @@ const dampDoor = [
   at(6, 15, clap({ dx: -12 })),
   // The cap on the third hook is not dry, nor is what is in it.
   at(14, 15, soaked({ w: 40, h: 40, spots: [[8, -66], [11, -64], [7, -63]], noise: 'slither' })),
-  at(21, 14, loose()),
+  at(18, 14, loose()),
 ] // prettier-ignore
 
 const baths = [
@@ -32,7 +32,7 @@ const baths = [
   at(75, 11, shower({ era: 'now' })),
   // The half room.
   at(73, 18, tap()),
-  at(72, 19, jam({ dx: -4 })),
+  at(73, 19, jam({ dx: 4,reach:6 })),
 ]
 
 const landing = [
@@ -40,7 +40,7 @@ const landing = [
   at(91, 15, only(label({ text: signs.lift, look: 'card', up: 8, when: (w, it) => !w.on(it.land, 'lift'), ...wall }))), // prettier-ignore
   at(
     108,
-    12,
+    10,
     sign({ id: 'five-marks', text: signs.gauges, look: 'panel', font: 'small', up: 0, ...wall }),
   ),
   at(111, 15, speaking()),
@@ -51,17 +51,16 @@ const landing = [
 const table = [
   at(158, 13, manners({ dx: 8 })),
   at(156, 13, wheeze({ noise: 'hiccup' })),
-  at(131, 13, answered({ w: 20, h: 60, word: prompts.pull, noises: [['cloth', 0], ['ratchet', 0.2]] })),
 ] // prettier-ignore
 
 // Rain on whatever stands under it. Together they are nearly a tune.
 const rain = [
   at(161, 13, boots()),
   at(164, 13, gladly({ dx: 4 })),
-  at(167, 13, drum({ note: 0, tone: '#2f6f70', light: '#79b8a8' })),
-  at(169, 13, drum({ note: 2, tone: '#a45658', light: '#d98a7c' })),
-  at(178, 13, drum({ note: 1, tone: '#5d3560', light: '#8b5a7d' })),
-  at(180, 13, drum({ note: 4, tone: '#c98446', light: '#ffcc87' })),
+  at(167, 13, drum({ w:16,reach:7,note: 0, tone: '#2f6f70', light: '#79b8a8' })),
+  at(169, 13, drum({ w:16,reach:7,note: 2, tone: '#a45658', light: '#d98a7c' })),
+  at(178, 13, drum({ w:16,reach:7,note: 1, tone: '#5d3560', light: '#8b5a7d' })),
+  at(180, 13, drum({ w:16,reach:7,note: 4, tone: '#c98446', light: '#ffcc87' })),
 ]
 
 const boilers = [
@@ -85,16 +84,15 @@ const boilers = [
 ]
 
 const doors = [44, 57].flatMap((col, half) =>
-  [-40, 0, 40].map((off, n) => at(col, 35, cubicle({ n: half * 3 + n, dx: 8 + off }))),
+  [-40, 0, 40].map((off, n) => at(col, 35, cubicle({ n: half * 3 + n, dx: 8 + off, w:22, reach:8 }))),
 )
 
 const nave = [
   at(83, 21, kettle()),
-  at(94, 29, loose({ tones: ['#42596f', '#6d8799', '#2c3f56'] })),
+  at(95, 29, loose({ tones: ['#42596f', '#6d8799', '#2c3f56'] })),
   // Behind the organ, and on the ledge under the bell.
   at(126, 21, music({ dx: 4 })),
   at(134, 21, shell()),
-  at(153, 35, wish({ far: -44, fall: 210 })),
 ]
 
 const eastGate = [

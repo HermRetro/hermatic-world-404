@@ -36,6 +36,7 @@ const shutEyes = redraw(
 )
 const awake = pose([...front, ...body], { foot: 8 })
 const asleep = pose([...shutEyes, ...body.slice(1)], { foot: 8 })
+const resting = pose([...shutEyes, ...body], { foot: 8 })
 // Turned right away: only the back of a very round head.
 const away = pose(
   [
@@ -88,13 +89,17 @@ const kind = animal('owl', {
     const d = sided(b, it.x, it.y, 1)
     if (it.mood === 'fly') {
       const lift = w.reduced ? 6 : Math.round(11 * Math.sin(it.clock * 11))
-      for (const side of [-1, 1])
-        wing(sided(b, it.x, it.y, side), 5, -11, 19, 8, lift, ['#ffcc87', '#98544e', '#603449'])
+      const { Y = '#ffcc87', L = '#98544e', B = '#603449', R = '#bf7161' } = it.dye ?? {}
+      for (const side of [-1, 1]) {
+        const half = sided(b, it.x, it.y, side)
+        wing(half, 5, -11, 19, 8, lift, [Y, L, B])
+        wing(half, 5, -12, 12, 5, Math.round(lift * 0.7), [Y, R, L])
+      }
       awake(b, it.x, it.y, 1, it.dye)
       eyes(d, 0, 0)
       return
     }
-    if (it.dozing) return asleep(b, it.x, it.y + breath(it, w, t, 1), 1, it.dye)
+    if (it.dozing) return (breath(it, w, t, 1) ? resting : asleep)(b, it.x, it.y, 1, it.dye)
     if (Math.abs(it.look) > 1.6) return away(b, it.x, it.y, 1, it.dye)
     awake(b, it.x, it.y, 1, it.dye)
     const u = Math.round(it.look)
@@ -102,7 +107,7 @@ const kind = animal('owl', {
     if (!blinks(it, t, 5)) eyes(d, u, v)
     else
       for (const side of [-6, 1]) {
-        d('#98544e', side, -14, 5, 3)
+        d(it.dye?.R ?? '#98544e', side, -14, 5, 3)
         d('#11172f', side, -12, 5, 1)
       }
   },

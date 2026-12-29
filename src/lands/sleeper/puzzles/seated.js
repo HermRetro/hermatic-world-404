@@ -1,6 +1,7 @@
 import { at } from '../../kit/place.js'
 import { done } from '../../kit/parts/finds/done.js'
 import { sign } from '../../kit/parts/notes/sign.js'
+import { lineOf } from '../line.js'
 import { seat } from '../parts/seat.js'
 import { throttle } from '../parts/throttle.js'
 import { signs } from '../texts.js'
@@ -9,6 +10,14 @@ import { signs } from '../texts.js'
 // taken round, below the whole train, and comes up in front of it. But at the tail hangs a bar, and only those
 // who sit fit under it.
 // A door of the kit says nothing when it is opened by hand. This one is worth a lamp on the other side.
+function hail(it,w) {
+  // Two rings and a slow stretch of track to step aboard. This is not a
+  // passenger alarm, and it can't start a line that is standing already.
+  lineOf(it.land).hailed=6
+  w.call('bell',it.x,it.y-12,it,200)
+  w.noise('ratchet',it.x,it.y)
+}
+
 const latch = {
   step(it, w) {
     it.door ??= it.land.things.find((one) => one.name === 'cab')
@@ -21,11 +30,11 @@ export const seated = [
   at(
     300,
     16,
-    seat({ id: 'halt-bench', rides: 'halt-deck', along: 167, text: signs.haltNotice, free: true }),
+    seat({ id: 'halt-bench', rides: 'halt-deck', along: 167, touchedBy:{flag:hail}, text: signs.haltNotice, free: true }),
   ),
   // Somewhere to sit in Third Class, beside those who have always sat there.
-  at(60, 33, seat({ id: 'bench-1', high: 17, sighs: true })),
-  at(45, 33, seat({ id: 'bench-2', high: 17, sighs: true })),
+  at(60, 33, seat({ id: 'bench-1', high: 17, sighs: true, dx:-7, w:16, reach:6 })),
+  at(45, 33, seat({ id: 'bench-2', high: 17, sighs: true, dx:-3, w:16, reach:6 })),
   at(
     355,
     33,

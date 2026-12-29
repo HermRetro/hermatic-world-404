@@ -1,6 +1,7 @@
 import { ink } from '../../../../art/brush.js'
 import { emit } from '../../../../lighting/lights.js'
 import { done } from '../../../kit/parts/finds/done.js'
+import { marked } from '../visitor/prints.js'
 import { chain, dust, spring as settle } from '../../../kit/parts/movers/machinery.js'
 import { toward } from '../../../kit/numbers.js'
 import { machine, body } from '../../../kit/parts/movers/shared.js'
@@ -60,7 +61,10 @@ function watched(it, w, dt) {
   const [x, y] = footOf(it)
   const seen = h.old && it.rise >= tight - 1 && w.gear.tools.handheld.sees(x, y - 6)
   const before = it.seen
-  it.seen = seen ? it.seen + dt : 0
+  // A cast of the chain's foot keeps the links she has already taken
+  // out of the picture. Only time really spent looking frees another.
+  const held = it.rise >= tight - 1 && marked(w,x,y+24)
+  it.seen = seen ? it.seen + dt : held ? before : 0
   if (Math.floor(it.seen * 4) > Math.floor(before * 4)) w.noise('chain', x, y, { soft: true })
   if (it.seen < needs) return
   done(w, it, { x, y })
@@ -218,6 +222,8 @@ function held(it, b, left, y) {
   b.disk(ink, X, Y + 2, 7)
   b.disk('#a9b6cf', X, Y + 2, 6)
   b.disk('#11172f', X, Y + 2, 3)
+  if (taut) for (let i=0;i<4;i++)
+    b.d(it.seen*4 >= i+1 ? '#a5f3ee' : '#6b7ba6',X-7+4*i,Y+10,3,2)
 }
 function link(b, x, y, n) {
   b.d(ink, x - 3, y - 3, 7, 7)

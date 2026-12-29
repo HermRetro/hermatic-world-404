@@ -211,13 +211,6 @@ const hall = piece(64, 40, (b, w, h) => {
   }
 })
 
-/** A bench at the fire, with a box of matches and half a slice of bread. */
-const ledge = piece(40, 16, (b, w, h) => {
-  trestle(b, 1, h - 10, 36, 10, wood, 3)
-  block(b, 6, h - 15, 5, 5, red)
-  b.d('#fff3bb', 24, h - 11, 9, 1)
-})
-
 export const atFall = [
   at(97, 55, { ...seats, dx: -4 }),
   at(103, 55, { ...hammock, dx: 2 }),
@@ -233,8 +226,7 @@ export const atFall = [
   // The Landing.
   at(192, 54, { ...lonely, dx: 6 }),
   at(194, 52, { ...round, free: true, dx: 8, dy: 0 }),
-  at(188, 54, { ...hall, dx: 6 }),
-  at(185, 54, { ...kettle, dx: 8 }),
-  at(180, 54, { ...ledge, dx: 0 }),
+  at(189, 54, { ...hall, dx: 6 }),
+  at(187, 54, { ...kettle, dx:-2, reach: 4 }),
   at(174, 54, ribbon({ up: 26, dx: 8 })),
 ].flat()

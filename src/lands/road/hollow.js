@@ -1,5 +1,5 @@
 import { clamp } from '@hermretro/hermatic-engine/core/math'
-import { boards, crates, gate, lift, plate, pool } from '../../trails/regions/lantern-hollow.js'
+import { boards, crates, gate, hollow, lamp, lift, plate, pool } from '../../trails/regions/lantern-hollow.js'
 import { tumble } from '../kit/parts/loads/tumble.js'
 
 // The old machinery of Lantern Hollow: something to ride, push, break and swim
@@ -39,19 +39,30 @@ function pushed(it, h) {
   return (ahead > 0 ? it.x < it.to : it.x > it.from) ? ahead : 0
 }
 
+function reel(it,w,h,tool) {
+  if (latched(it,w)) return 'locked'
+  const side = Math.sign(it.x-h.x)
+  it.drift = (tool === 'umbrella' ? side : -side) * (it.plate ? 86 : 119)
+  it.until = w.time + .48
+  w.noise('knock',it.x,it.y-it.h/2)
+}
+
 const crate = {
   start(it, w) {
     const { x, y } = w.game.machines[it.name]
-    Object.assign(it, { x, y, vx: 0, vy: 0, under: null })
+    Object.assign(it, { x, y, vx: 0, vy: 0, under: null, drift:0, until:0 })
+    it.touchedBy = latched(it,w) ? {} : { bobbin:reel, umbrella:reel }
   },
   floats: true,
   box: (it) => ({ left: it.x - it.w / 2, right: it.x + it.w / 2, top: it.y - it.h, bottom: it.y }),
   step(it, w, dt) {
     if (latched(it, w)) return
-    it.vx = 90 * pushed(it, w.hero)
+    const push = 90 * pushed(it, w.hero)
+    it.vx = clamp(push || (w.time < it.until ? it.drift : 0), (it.from-it.x)/dt,(it.to-it.x)/dt)
     tumble(it, w, dt)
     if (it.plate && it.under && Math.abs(it.x - it.goal) < 17) {
       w.glide(it, it.goal, it.y)
+      it.touchedBy = {}
       w.game.discoveries.add(it.plate)
       w.noise('plate', it.x, it.y)
     }
@@ -71,9 +82,19 @@ const across = ({ left, right, top, bottom }) => ({
   h: bottom - top,
 })
 
+// The slats and the wick are independent of their collision boxes. A loose board
+// can be caught by the thread, and the lens never reaches through the closed gate.
+function release(it,w) {
+  w.game.discoveries.add(it.opens)
+  w.noise(it.opens === lamp.id ? 'lens-click' : 'wood',it.x,it.y-21)
+}
+const shut = (w,it) => w.game?.trail === hollow && !w.game.discoveries.has(it.opens)
+const wick = { touchedBy: { lens:release } }
+
 export const machinery = [
+  {kind:wick,id:'wick',opens:lamp.id,only:shut,...across(lamp)},
   { kind: car, id: lift.id, ...across(lift), y: lift.top, h: 7 },
-  { kind: barrier, id: boards.id, opens: boards.id, ...across(boards) },
+  { kind: barrier, id: boards.id, opens: boards.id, touchedBy:{bobbin:release,fork:release},only:shut, ...across(boards) },
   { kind: barrier, id: 'hollow:gate', opens: gate.signal, ...across(gate) },
   { kind: water, id: pool.id, ...across(pool) },
   ...crates.map(({ id, x, y, half, height, weight, left, right, plate: sluice }) => ({

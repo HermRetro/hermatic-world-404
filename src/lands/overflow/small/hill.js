@@ -214,6 +214,7 @@ export const kettle = toy({
 // The armchair opposite the frame. Whoever reads there now turns a page every few seconds.
 const reading = lounge({
   id: 'armchair',
+  reach: 5,
   w: 30,
   seat: [0, 11],
   faces: 1,

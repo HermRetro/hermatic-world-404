@@ -296,7 +296,6 @@ function land(b, f) {
     [76, 82],
     [127, 64],
     [159, 123],
-    [184, 90],
     [230, 111],
     [279, 154],
     [306, 99],
@@ -311,8 +310,6 @@ function land(b, f) {
     [10, 30, 32],
     [59, 19, 20],
     [134, 23, 24],
-    [157, 28, 39],
-    [201, 22, 18],
     [248, 32, 23],
     [275, 19, 14],
     [1247, 18, 16],
@@ -325,7 +322,7 @@ function land(b, f) {
   signal(b, 977, ground(977), restored)
   viaduct(b, H)
   clockHouse(b, 1120, ground(1120), restored)
-  for (const x of [20, 63, 165, 179, 272, 1321, 1360, 1394]) b.tuft(x, ground(x))
+  for (const x of [20, 63, 272, 1321, 1360, 1394]) b.tuft(x, ground(x))
 }
 
 function live(b, f) {

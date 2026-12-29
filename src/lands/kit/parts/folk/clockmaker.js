@@ -1,6 +1,6 @@
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { folk } from './folk.js'
-import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { pattern, head, skins, hairs, dyes } from './figure.js'
 
 const topper = pattern(-10, -11, [
   '.....KKKKKKKKKKKK....',
@@ -87,6 +87,7 @@ const parts = {
   legs: { y: -8, wide: 3, cloth: ['#3a3656', '#22243f'] },
   hip: -8,
   lap: ['#98544e', '#603449'],
+  gestureShoulder: [7, -14],
   shoulders: [
     [-3, -16],
     [5, -16],
@@ -101,8 +102,7 @@ const wearing = (hat, tall) => {
     pace: 5,
     tall,
     voice: -2,
-    parts: { ...parts, face },
-    draw: (b, p) => winding(b, p, face),
+    parts: { ...parts, face, work: winding },
   })
 }
 
@@ -110,24 +110,23 @@ export const clockmaker = wearing(topper, 40)
 // Mott has the big one, on a rope. His hat is round because the doors down there are low.
 export const mott = wearing(bowler, 37)
 
-function winding(b, p, face) {
-  legs(b, p, { y: -8, wide: 3, cloth: ['#3a3656', '#22243f'] })
-  key(b)
-  apron(b)
-  const busy = p.act === 'work'
-  face(b, busy && !p.seen ? { ...p, gaze: Math.max(-1, p.gaze - 1) } : p)
-  if (p.act === 'ask') return arm(b, [5, -16], [11, -13], [18, -15], sleeve, skins.pale)
-  const y = busy ? -12 : -10
-  arm(b, [-3, -16], [1, -10], [9, y + 3], sleeve, skins.pale)
-  b.disk(ink, 15, y, 6)
-  b.disk('#efa855', 15, y, 5)
-  b.disk(cream, 15, y, 3)
-  b.d(peach, 12, y - 5, 5)
-  b.d(ink, 15, y - 2, 1, 3)
-  b.d(ink, 15, y, 3)
-  b.d(ink, 14, y - 8, 3, 2)
-  const turn = busy ? p.n % 6 : 0
-  const hand = [15 + [0, 1, 2, 2, 1, 0][turn], y - 7 + [0, 0, 1, 2, 2, 1][turn]]
-  if (busy) arm(b, [5, -16], [10, -14], hand, sleeve, skins.pale)
-  else arm(b, [5, -16], [9, -10], [13, y + 5], sleeve, skins.pale)
+function winding(n, at) {
+  const turn = n % 6
+  const u = 7 + [0, 1, 1, 1, 0, -1][turn]
+  const v = -1 + [0, 0, 1, 2, 2, 1][turn]
+  return {
+    near: [u, v],
+    far: [2, 6],
+    gaze: -1,
+    prop(b) {
+      const [x, y] = at(7, 6)
+      b.disk(ink, x, y, 6)
+      b.disk('#efa855', x, y, 5)
+      b.disk(cream, x, y, 3)
+      b.d(peach, x - 3, y - 5, 5)
+      b.d(ink, x, y - 2, 1, 3)
+      b.d(ink, x, y, 3)
+      b.d(ink, x - 1, y - 8, 3, 2)
+    },
+  }
 }

@@ -214,11 +214,8 @@ export function farms(b, { W, ground, night, season, restored }) {
   for (const [x, h] of [
     [29, 85],
     [49, 64],
-    [279, 64],
     [390, 73],
     [529, 91],
-    [546, 68],
-    [767, 57],
     [992, 87],
     [1009, 99],
     [1230, 73],
@@ -248,10 +245,9 @@ export function farms(b, { W, ground, night, season, restored }) {
   }
   for (const [a, z] of [
     [0, 109],
-    [259, 293],
+    [247, 271],
     [329, 411],
     [517, 575],
-    [751, 792],
     [882, 947],
     [972, 1061],
     [1299, 1440],
@@ -266,7 +262,6 @@ export function farms(b, { W, ground, night, season, restored }) {
     }
   }
   pears(b, 161, ground(161), -1, hedge, season)
-  pears(b, 264, ground(264), 1, hedge, season)
   pears(b, 944, ground(944), 1, hedge, season)
   pears(b, 1390, ground(1390), -1, hedge, season)
   const y = ground(1120)
@@ -294,6 +289,16 @@ function turn(ctx, x, y, angle) {
 
 export function harvest(b, { ground, t, ox, W, restored }) {
   const { d, disk } = b
+  // The same gust reaches the long rows of grain before the sails.
+  for (let x = 0; x < W; x += 5) {
+    const u = x + ox
+    const y = R(174 + S(u / 70) * 9 + S(u / 29) * 4)
+    const wind = S(u / 63 - t * 1.4)
+    if (wind > 0.25) {
+      d('#ffd37b66', x, y + 2 + wind * 3, 4)
+      d('#fcd7985a', x + 3, y + 3, 2, 3)
+    }
+  }
   if (restored && ox < 1190 && ox + W > 1050) {
     const angle = t * 0.38,
       x = 1120 - ox,

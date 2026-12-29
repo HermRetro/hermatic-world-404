@@ -69,11 +69,11 @@ const zip = [
   seam(),
   pull(),
   ...[
-    [62, 37],
+    [62, 37, -12],
     [56, 57],
     [122, 37],
     [168, 37],
-  ].map(([col, row], n) => at(col, row, spool({ id: 'spool-' + (n + 1) }))),
+  ].map(([col, row, dx = 0], n) => at(col, row, spool({ id: 'spool-' + (n + 1), dx }))),
   ...pins.map(({ id, col, row, clasp }) => at(col, row, pin({ id, col, clasp }))),
 ]
 

@@ -29,6 +29,7 @@ const cushion = sprite(48, 20, (b) => {
 export const post = ride({
   w: 48,
   h: 20,
+  reach: 3,
   word: 'Ride',
   stance: 'stand',
   seat: { y: 18 },

@@ -69,6 +69,7 @@ function deliver(it, w) {
 }
 
 export const jack = {
+  touchedBy: { cable: true },
   reach: 15,
   layer: -1,
   start(it) {

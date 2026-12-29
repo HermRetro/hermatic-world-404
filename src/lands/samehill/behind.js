@@ -1,4 +1,5 @@
 import { airs, train } from '../kit/behind/index.js'
+import { firstHill } from './look/first.js'
 import { again } from './look/again.js'
 import { country } from './look/country.js'
 import { glimmer } from './look/glimmer.js'
@@ -225,6 +226,7 @@ export const behind = {
       drift: (w, t) => 0.7 * passing(w, t),
       art: outdoors.sea,
     },
+    { name: 'first crossing', depth: 0.35, y: y(20), rooms: inFog, shows: foggy, art: firstHill() },
     { name: 'eyes', depth: 0, y: y(28), rooms: inFog, art: eyes() },
     // Only in the second hill, and only in the seventh.
     { name: 'fire behind her', depth: 0.78, y: y(24), rooms: inFog, art: glow() },

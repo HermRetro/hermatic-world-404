@@ -8,7 +8,7 @@ const tones = [
   ['#b34a5f', '#ffb29a'],
   ['#5a2a4b', '#93405a'],
 ]
-const [many, takes] = [7, 6.5]
+const [many, takes] = [4, 6.5]
 
 const kind = {
   layer: 5,

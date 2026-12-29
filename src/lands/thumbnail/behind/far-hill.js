@@ -9,14 +9,14 @@ import { airAt, mix } from '../look/tones.js'
 // Sitting down it sits in the place that is still missing in the album: on a bench, on a large square, in a
 // basket on a line. A lamp that is carried up to it shows a scarecrow, and that never moves.
 
-const size = 16
+const size = 4
 const late = 60
 const poses = {
-  stand: ['KKK', 'KWW', ' K '],
-  walk: ['KKK', 'KWW', 'K  '],
-  pass: ['KKK', 'KWW', '  K'],
-  leap: ['KKK', 'KWW', 'K K'],
-  sit: ['KKK', 'KWW'],
+  stand: [' KKK ', 'KKWW ', ' KWW ', ' KKK ', ' KKK ', ' K K '],
+  walk: [' KKK ', 'KKWW ', ' KWW ', ' KKK ', ' KKK ', 'K  K '],
+  pass: [' KKK ', 'KKWW ', ' KWW ', ' KKK ', ' KKK ', ' K  K'],
+  leap: [' KKK ', 'KKWW ', ' KWW ', 'KKKKK', ' KKK ', 'K   K'],
+  sit: [' KKK ', 'KKWW ', ' KWW ', ' KKK ', ' KKKK'],
 }
 const strides = ['walk', 'stand', 'pass', 'stand']
 
@@ -114,7 +114,14 @@ const act = {
     own.x = alongOf(it, w)
     own.dir = h.dir
     const stride = strides[Math.floor(w.time * 5) % 4]
-    own.pose = h.sit > 0.2 ? 'sit' : !h.ground ? 'leap' : Math.abs(h.vx) > 12 ? stride : 'stand'
+    own.pose =
+      h.sit > 0.2
+        ? 'sit'
+        : !h.ground && !w.reduced && !h.ride && !h.hold
+          ? 'leap'
+          : Math.abs(h.vx) > 12
+            ? stride
+            : 'stand'
     it.n = (it.n + 1) % late
     if (it.caught) return
     it.dir = dir
@@ -131,21 +138,21 @@ const act = {
     const air = airAt(s.w.hour())
     const [body, edge] = air.mid
     const inks = {
-      K: '#0b0f22',
-      W: '#fffdf2',
+      K: mix(body, '#0b0f22', 0.65),
+      W: mix(edge, '#fffdf2', 0.87),
       b: '#84614f',
       p: '#c57351',
       o: '#ffdf85',
       g: mix('#6fb6bd', body, 0.25),
       d: mix(body, '#11172f', 0.5),
     }
-    const [col, line] = dotAt(s, it.x, foot, size)
+    const [col, line] = dotAt(s, it.x, foot + 2, size)
     const sits = it.set > 0 && it.place
     if (sits)
       for (const [n, [c, up, sign]] of it.place.with.entries())
         if (n < it.set)
           dotted(b, s, land, { at: [col + c, line - up + 1], size, rows: [sign], inks, whole: true })
-    const up = it.pose === 'leap' ? 1 : it.pose === 'sit' && sits ? it.place.up : 0
+    const up = it.pose === 'leap' ? 2 : it.pose === 'sit' && sits ? it.place.up : 0
     dotted(b, s, land, {
       at: [col, line - up],
       size,

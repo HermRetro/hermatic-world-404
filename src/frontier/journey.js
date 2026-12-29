@@ -1,3 +1,4 @@
+import { soundPost, ticking, toolUse, turn } from './tools.js'
 import { createTrials } from './trials.js'
 import { createTales } from './story.js'
 import { tales } from './story/tales.js'
@@ -132,10 +133,13 @@ export function prompt(g) {
 function interact(g) {
   const a = g.away,
     { zone } = a,
-    { tales, puzzles } = g.journey
+    { tales } = g.journey
   if (a.ride) {
     const catchNotice = g.journey.trials.collect(a, true)
-    if (catchNotice) return say(g, catchNotice, 'chime')
+    if (catchNotice) {
+      a.ready = false
+      return say(g, catchNotice, 'chime')
+    }
     if (!canLand(a)) return
     land(a)
     return 'leave'
@@ -181,26 +185,35 @@ function interact(g) {
       setTime(g.world, { ...g.world.preview, hour: dusk ? 21 : 8 })
       return say(g, dusk ? 'Night watch' : 'Daybreak', 'camp')
     }
-    case 'puzzle': {
-      const notice = puzzles.act(id, site.index)
-      if (notice) return say(g, notice, 'chime')
-      return
-    }
+    case 'puzzle':
+      return report(g, turn(g, site.index))
     default: {
       const result = tales.act(id, site.kind)
       if (result) return say(g, result.notice, result.event)
     }
   }
 }
+function report(g, result) {
+  if (result?.notice) return say(g, result.notice, result.event)
+  return result?.event
+}
 export function exploreFrontier(g, input) {
+  // A hand input gets this tick to itself. A spring that comes due
+  // in the same moment goes on the next step.
   if (input.use || (g.away.ride === 'rope' && input.jump)) {
     const event = interact(g)
     if (event) return event
   }
-  move(g.away, input, g.world.ticks)
+  const here = g.away
+  const result = input.tool ? toolUse(g) : ticking(g)
+  move(here, input, g.world.ticks)
   if (pickUp(g)) return 'found'
-  if (g.away.ride) {
+  if (result?.notice) return report(g, result)
+  if (here.ride) {
+    const post = soundPost(g)
+    if (post) return report(g, post)
     const hit = g.journey.trials.collect(g.away, false)
     if (hit) return say(g, hit, 'chime')
   }
+  return result?.event
 }

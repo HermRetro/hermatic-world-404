@@ -8,12 +8,18 @@ const R = Math.round
 
 const kind = {
   layer: 1,
+  touchedBy: { fork(it,w) {
+    it.ringing=true
+    it.held=true
+    w.call('ice',it.x,it.y-12,it,100)
+  } },
+  acceptsTool:(it)=>!it.held&&it.t<lasts,
   reach: 14,
   start(it, w) {
     it.t = w.kept(it) ? lasts : 0
-    it.held = false
+    it.held = it.ringing = false
   },
-  prompt: (it) => (it.t || it.held ? null : 'Take'),
+  prompt: (it) => (it.t >= lasts || it.held ? null : 'Take'),
   use(it, w) {
     it.held = true
     w.noise('ice', it.x, it.y - 10)
@@ -23,7 +29,7 @@ const kind = {
     if (!it.held) return
     const h = w.hero
     // She holds it as long as she stays there; the rest of it waits for her.
-    if (Math.abs(h.x - it.x) > 26 || Math.abs(h.y - it.y) > 30) return void (it.held = false)
+    if (!it.ringing && (Math.abs(h.x - it.x) > 26 || Math.abs(h.y - it.y) > 30)) return void (it.held = false)
     const before = Math.floor(it.t / 0.22)
     it.t += dt
     if (Math.floor(it.t / 0.22) !== before)

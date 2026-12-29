@@ -63,6 +63,12 @@ const inside = (it, one, square) => {
 const waters = [[82, 24, 158, 62], [10, 37, 60, 62]] // prettier-ignore
 
 const line = {
+  // Vibration makes the bare head stand out among the closed shells.
+  touchedBy: {fork:(it,w)=>{
+    it.shut=3
+    w.noise('scuttle',it.x,it.y)
+    return 'operate'
+  }},
   always: true,
   layer: 1,
   start(it, w) {

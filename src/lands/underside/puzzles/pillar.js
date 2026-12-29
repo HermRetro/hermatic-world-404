@@ -7,6 +7,6 @@ const land = { at: [1200, 2564] }
 const rows = [5, 9]
 
 export const pillar = [
-  leapfrog({ id: 'frog', land, bank: 33.2, middle: 30.6, rows }),
+  leapfrog({ id: 'frog', land, bank: 32.95, middle: 30.6, rows }),
   ducks({ id: 'ducks', land, from: 26, to: 31, rows }),
 ]

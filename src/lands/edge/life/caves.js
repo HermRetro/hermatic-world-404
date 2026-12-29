@@ -28,8 +28,10 @@ const hers = [
 ]
 const hands = toy({
   id: 'hands',
-  w: 64,
+  w: 32,
+  reach: 4,
   h: 42,
+  touchedBy: { ink: true },
   layer: -5,
   asks: 'Press',
   begin: (it) => (it.many = it.many ?? 0),
@@ -60,6 +62,7 @@ const hands = toy({
 const breath = 9
 const shell = toy({
   id: 'shell',
+  reach: 2,
   w: 22,
   h: 38,
   layer: -4,
@@ -190,7 +193,7 @@ const mud = toy({
 
 export const caves = [
   at(46, 48, straw('straw-1', 0)),
-  at(52, 43, shell),
+  at(45, 43, { ...shell, dx: -4 }),
   at(62, 44, hands),
   at(70, 47, straw('straw-2', 3)),
   at(58, 57, mud),

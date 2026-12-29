@@ -4,7 +4,7 @@ import { done } from '../../kit/parts/finds/done.js'
 import { rest } from '../../kit/parts/loads/rest.js'
 import { toward } from '../../kit/numbers.js'
 import { ink } from '../look/tones.js'
-import { cloth, joins, spine, threads } from './volume.js'
+import { cloth, joins, pattern, spine, threads } from './volume.js'
 
 // The one bookcase that stands on both sides of the line and is the same on both. Five volumes are lent; once
 // the thread runs through all of them it turns like a page, and there is something behind it.
@@ -52,10 +52,49 @@ const gapsOf = (it) =>
   (it.gaps ??= it.land.things.filter((one) => one.berth).sort((a, b) => a.berth - b.berth))
 const chain = (it) => gapsOf(it).map(({ has }, n, all) => joins(has, all[n + 1]?.has))
 
+// The mirror copy from the Rim lives above the real spines. Without it a
+// lens shows the ends of the player's own thread, including both halves of
+// a false join whose height happens to be right.
+function readBack(it, b, w) {
+  const copy = w.on(it.land, 'pattern')
+  if (!copy && it.readUntil <= w.time) return
+  const gaps = gapsOf(it)
+  const y = R(it.y) - 57
+  for (const [n, gap] of gaps.entries()) {
+    const x = R(gap.x) - 8
+    const mark = copy ? pattern[n] : gap.has?.volume
+    b.d(ink, x, y, 16, 18)
+    if (!mark) continue
+    spine(b, mark, x, y + 1, 16)
+    if (it.readUntil <= w.time || !gap.has) continue
+    const next = gaps[n + 1]?.has
+    if (!next) continue
+    const joined = joins(gap.has, next)
+    const a = threads[gap.has.volume].right
+    const z = threads[next.volume].left
+    // The two combs meet at a join. A broken stitch leaves a gap.
+    for (let j = 0; j < Math.max(a[1], z[1]); j++) {
+      const at = y + 21 + j * 2
+      b.d(ink, x + 11, at, 10, 2)
+      const tone = joined ? '#b7e3d0' : '#e69b7d'
+      if (j < a[1]) b.d(tone, x + 12, at, joined ? 4 : 3)
+      if (j < z[1]) b.d(tone, x + 16 + (joined ? 0 : 1), at, joined ? 4 : 3)
+    }
+  }
+}
+
 const running = 1.6
 const kind = {
   layer: -2,
+  toolPoint: (it) => ({ x: it.x, y: it.y - 24 }),
+  touchedBy: {
+    lens(it, w) {
+      it.readUntil = w.time + 12
+      w.noise('lens-click', it.x, it.y - 24)
+    },
+  },
   start(it, w) {
+    it.readUntil = 0
     it.open = w.kept(it)
     it.linked = null
     it.runs = null
@@ -98,6 +137,7 @@ const kind = {
       d(cloth.light, left + 15, v - 4, 2, 10)
       d(cloth.thread, left + 13, v, 6, 2)
     }
+    readBack(it, b, w)
     if (it.runs === null || it.open) return
     // A light goes along the thread from the knot to the needle.
     const u = Math.min(1, it.runs / running) * 80

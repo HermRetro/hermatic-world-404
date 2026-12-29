@@ -17,6 +17,7 @@ const clear = (it, w) => {
 const kind = {
   layer: 0,
   reach: 12,
+  touchedBy: { fork: true, bobbin: true },
   start(it, w) {
     it.away = !w.meets(it)
     it.leans = !!it.free || it.alone(it, w)

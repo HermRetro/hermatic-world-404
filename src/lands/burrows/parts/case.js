@@ -2,6 +2,7 @@ import { ink, peach } from '../../../art/brush.js'
 import { still } from '../../kit/paint/decor.js'
 import { mention, sizeOfText } from '../../kit/parts/notes/shared.js'
 import { write } from '../../kit/text/write.js'
+import { ticket } from './booth.js'
 import { people } from '../texts.js'
 import { exhibit, linesFor } from './exhibits.js'
 
@@ -111,6 +112,7 @@ const loans = {
   prompt: () => null,
   paint(it, b) {
     stand(b.ctx, it.x, it.y)
+    if(!it.has) ticket(b,it.x,it.y-12)
   },
   near(it, b) {
     // Under this glass anything may stand, so it is only a frame and stays open to her.

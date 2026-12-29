@@ -13,7 +13,7 @@ import { paintFrame, paintRim, paintShutters, sign, tall, wide } from './shutter
 import { views } from './views/index.js'
 
 /** So far beside a window she stands when it opens, and so near when the small one takes notice of her. */
-const comes = { x: 128, y: 72 }
+const comes = { x: 48, y: 76 }
 const before = { x: 52, y: 76 }
 /** A latch, a moment, and then as slowly as old hinges want it. */
 const opening = { latch: 0.45, swing: 2.4 }
@@ -67,8 +67,18 @@ function leave(it, w, dt) {
   done(w, it, { y: it.y - tall / 2 })
 }
 
+// A tiny movement on the far side of a closed shutter. Only an
+// unfamiliar window noticed at rest volunteers a knock, and only once.
+function listen(it, w, h) {
+  if (it.noticed || it.asked || it.answer !== null || !near(it, h, { x: 4, y: 76 })) return
+  if (it.land.state.idle < 0.8) return
+  it.noticed = w.time
+  w.noise('knock-back', it.x, it.y - 18, { volume: 0.42 })
+}
+
 const kind = {
   layer: -8,
+  touchedBy: { bobbin: true },
   reach: 4,
   sign: { x: 0, y: 14 },
   start(it, w) {
@@ -80,10 +90,15 @@ const kind = {
       leaving: null,
       answer: null,
       asked: 0,
-      soft: 0,
+      noticed: null,
     })
     Object.assign(it, { heeds: 0, right: 0, wrong: 0 })
     ;(it.land.state.panes ??= new Map()).set(it.of, it)
+  },
+  // If she has dropped a light right here, leave the thread to it.
+  acceptsTool(it) {
+    const { round, cloak } = it.land.state
+    return !(cloak?.on && round?.ember)
   },
   // Only somebody right before closed shutters can knock. An open window leaves E to her handheld.
   prompt: (it, w) =>
@@ -98,7 +113,10 @@ const kind = {
     if (it.answer !== null) reply(it, w, dt)
     if (it.open < 1) {
       if (it.since !== null) swing(it, w, dt)
-      else if (h && !h.old && h.x < fold && been(it, w) && near(it, h, comes)) unlatch(it, w)
+      else if (h && !h.old && h.x < fold && near(it, h, comes)) {
+        if (been(it, w)) unlatch(it, w)
+        else listen(it, w, h)
+      }
       return
     }
     if (it.leaving !== null) return leave(it, w, dt)
@@ -188,7 +206,14 @@ function inside(it, b, scene) {
     const veil = Math.ceil((1 - it.open) * 4)
     if (veil) b.d('#05070f' + ['', '40', '80', 'b0', 'e0'][veil], x, y, wide, tall)
   }
-  paintShutters(b, it.frame, x, y, it.open, bright || late)
+  const curious = it.noticed !== null && !it.open
+  const crack = curious && (w.reduced || w.time - it.noticed < 2) ? 0.18 : 0
+  const nearBy = near(it, w.hero, comes)
+  paintShutters(b, it.frame, x, y, it.open || crack, bright || late, !bright && !nearBy)
+  if (crack) {
+    b.d('#22152d', x + wide / 2 - 3, y + 2, 6, tall - 4)
+    for (const u of [-2, 1]) b.d('#ffde91', x + wide / 2 + u, y + 20, 1, 2)
+  }
   if (it.answer > thinks - 0.4) {
     // Somebody stands between the light and the gap.
     const count = Math.min(3, it.asked)
@@ -210,6 +235,21 @@ function outside(it, b, scene) {
   const bright = brightAt(it, w)
   b.d(bright ? '#ffe9b8' : '#f0ead8', x, y, wide, tall)
   b.d(lit ? '#fff6d2' : bright ? '#fdf3d6' : '#f8f3e4', x + 2, y + 2, wide - 4, tall - 4)
+  // Against the glass the hidden picture comes through the paper
+  // backwards. The shutter itself still has to be opened on the back.
+  const { impression } = it.land.state
+  const studied = impression?.of === it.of && impression.until > w.time
+  const close = Math.abs(w.hero.x - x - wide / 2) < 52 && Math.abs(w.hero.y - 17 - y - tall / 2) < 74
+  if (been(it, w) && (studied || (close && it.land.state.idle > 0.5))) {
+    const ctx = b.ctx
+    ctx.save()
+    ctx.translate(2 * x + wide, 0)
+    ctx.scale(-1, 1)
+    ctx.globalAlpha = studied ? 0.84 : 0.36
+    through(it, b, x, y, scene)
+    ctx.restore()
+    return
+  }
   if (!lit) {
     b.d('#f0ead8', x + wide / 2 - 1, y + 2, 2, tall - 4)
     for (const half of [0, 1]) sign(b, '#fffdf2', cut, x + 13 + half * 40, y + 10, 2, !half)

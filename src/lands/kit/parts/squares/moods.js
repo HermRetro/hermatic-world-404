@@ -9,6 +9,7 @@ import { roll, hop, sound } from './moves.js'
 // How a loose square feels about her, one mood at a time.
 const R = Math.round
 const near = 92
+const coax = 240
 
 const distance = (it, h) => Math.hypot(h.x - it.x, h.y - 10 - (it.y - 8))
 const called = (it, w) => it.called > w.time
@@ -49,6 +50,8 @@ function coverFrom(it, w) {
     if (w.awake.some((other) => other !== it && other.kind.square && other.cover === one)) continue
     // Not past her.
     if (far > 140 || (one.x - it.x) * (w.hero.x - it.x) > 0) continue
+    // A hideout beyond the distance she can coax it back would take it away for good.
+    if (distance(one, w.hero) > coax - size) continue
     if (!best || far < Math.abs(best.x - it.x)) best = one
   }
   return best
@@ -77,7 +80,7 @@ export const moods = {
     if (called(it, w) && far < 400 && willing(it, w)) return enter(it, 'come', 0.2)
     const shy = !it.trusts && !kept(it, w) && w.quiet < 0.5
     if (shy && far < near && Math.abs(h.y - it.y) < 70) return enter(it, 'flee')
-    if (w.quiet > 0.85 && far < 240 && !it.runs && willing(it, w)) return enter(it, 'come', 0.3)
+    if (w.quiet > 0.85 && far < coax && !it.runs && willing(it, w)) return enter(it, 'come', 0.3)
     if (it.wait > 0) return
     pause(it, 1.1, 2.6)
     if (w.reduced) return

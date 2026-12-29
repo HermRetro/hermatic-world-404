@@ -12,10 +12,12 @@ const S = Math.sin
 const R = Math.round
 
 const crust = {
+  touchedBy:{bobbin:true,fork:true},
   layer: -1,
   sign: { x: 0, y: -12 },
   prompt: () => prompts.tap,
   use(it, w) {
+    it.shook = w.time
     w.noise('glass', it.x, it.y - 20, { volume: 0.5 })
     w.puff({
       x: it.x,
@@ -28,7 +30,8 @@ const crust = {
     })
     return 'operate'
   },
-  paint(it, b) {
+  paint(it, b, w) {
+    if(w.time-it.shook<3) for(let i=0;i<6;i++) b.d(cream,4376+i*7,floor-15-(i%2)*3,3,2)
     emit(b.ctx, 4392, floor - 34, 64, '#dfe9ff', 0.6)
     // It has grown down from the roof and up from the floor in small steps.
     for (let u = 4353; u < 4431; u++) {

@@ -12,11 +12,11 @@ const sit = pose(
     'KhhqqhhhK..KhKhK..',
     'KhqKKqhhhK.KhhhhK.',
     'KhhK.KqhhKKhhKwhK.',
-    '.KK...KhhhKhhKKhrK',
-    '......KqhhKHhhqqK.',
+    '.KHK..KhhhKhhKKhrK',
+    '..K...KqhhKHhhqqK.',
     '.....KqhhKHhhKKK..',
     '....KqhhKHhhhhhK..',
-    '....KhhhKHhhqKK...',
+    '....KhhhKHhhqqKK..',
     '....KHhhKHhhqqK...',
     '.....KHhHHhhhqK...',
     '......KHHHhhhhhK..',
@@ -27,7 +27,7 @@ const sit = pose(
 const dash = [
   [
     '..KKKKK.............',
-    '.KhhqhhKKK....K.K...',
+    '.KhhqqhKKK....K.K...',
     'KhqqhhhhhhKKKKhKhK..',
     '.KKKHhhhhhhhhhhhKwK.',
     '....KKHHhhhhhhhhKhrK',
@@ -65,9 +65,13 @@ const kind = stroller('squirrel', {
     // Every second cone slips away, and is looked after for a long time.
     const slips = it.cones % 2 === 0 && act > 1.4
     const nibble = act && !slips && !w.reduced ? Math.floor(act * 7) % 2 : 0
-    sit(b, x, y + (slips ? 1 : 0), dir, it.dye)
+    sit(b, x, y, dir, it.dye)
     const d = sided(b, x, y, dir)
-    if (blinks(it, t)) d('#d06b48', 2, -10 + (slips ? 1 : 0), 2, 2)
+    if (blinks(it, t)) d(it.dye?.h ?? colors.h, 2, -10, 2)
+    if (!w.reduced && Math.sin(t * 3.1 + it.homeX) > 0.6) {
+      d(ink, -11, -9, 3, 2)
+      d(it.dye?.q ?? colors.q, -10, -9)
+    }
     if (!act) return
     if (!slips) return cone(b, x + dir * 6, y - 3 - nibble, dir)
     const fall = Math.min(1, (act - 1.4) / 0.25)

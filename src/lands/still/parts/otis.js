@@ -13,7 +13,7 @@ import { begin, mouth, silent, speak } from './spoken.js'
 const R = Math.round
 const { otis: lines } = people
 
-const table = { col: 34, row: 35 }
+const table = { col: 34.25, row: 35 }
 /** The floor sinks away from under him, he leans after his paper, and then there is only the hole. */
 const falls = { from: 11.1, over: 12.3, to: 40, pace: 1 }
 const middle = 37

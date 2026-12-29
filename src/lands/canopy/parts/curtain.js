@@ -6,13 +6,13 @@ import { hangs } from './bough.js'
 // own because one sees it from far below, where the bough is out of sight.
 const long = 13
 
-// Nine strands as high as a house, close together, leaf over leaf. The evening comes through between them, and the
+// Five strands as high as a house, close together, leaf over leaf. The evening comes through between them, and the
 // wind has cut them straight below.
 const back = ['#0e1f2c', '#142c38', '#1d4a45', '#23564a']
 const front = ['#0e1f2c', '#23564a', '#3a7a55', '#6fa05c']
 const vines = still(100, long * size, (b, w, h) => {
-  const strands = Array.from({ length: 9 }, (_, n) => ({
-    x: 12 + n * 9.4,
+  const strands = Array.from({ length: 5 }, (_, n) => ({
+    x: 24 + n * 12,
     tones: n % 2 ? back : front,
     ends: h - 4 - (n % 2 ? 9 : 0) - (n % 3) * 3,
     seed: n * 1.7,
@@ -41,12 +41,21 @@ const vines = still(100, long * size, (b, w, h) => {
 }) // prettier-ignore
 
 const kind = {
-  layer: 0,
+  layer: -2,
   step(it) {
     it.bough ??= it.land.things.find((one) => one.id === it.land.id + '/' + it.on)
   },
   paint(it, b) {
-    if (it.bough) vines(b.ctx, it.x, it.homeY + hangs(it.bough))
+    if (!it.bough) return
+    // Gather the strands at the tip. The wind moves the free ends,
+    // the ligature travels the full stroke of the branch.
+    const bottom = Math.round(it.homeY + hangs(it.bough))
+    const top = bottom - long * size
+    for (const dx of [-24,-12,0,12,24]) {
+      b.line('#102738',it.x+dx,top+3,it.x+10,top-17,4)
+      b.line('#4c8857',it.x+dx,top+3,it.x+10,top-17,2)
+    }
+    vines(b.ctx, it.x, bottom)
   },
 }
 

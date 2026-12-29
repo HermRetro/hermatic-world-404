@@ -142,7 +142,7 @@ const drip = [
 ]
 
 const blanket = [
-  at(90, 65, jar(80, 52)),
+  at(90, 65, jar(80, 21)),
   at(117, 67, jar(60, 20)),
   at(112, 71, campfire({ n: 3 })),
   at(112, 71, stove()),

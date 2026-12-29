@@ -18,7 +18,7 @@ function weather(world, sky) {
   world.run('', 30)
 }
 
-function cross(world) {
+function cross(world,action='use') {
   const { h, w, run, thing } = world
   run('left', 40)
   run('', 10)
@@ -29,7 +29,7 @@ function cross(world) {
   run('', 10)
   assert.equal(h.ground, street(world))
   assert.equal(w.target(h)?.it, thing('lower-ebb'))
-  run('use')
+  run(action)
   run('', 60)
   assert.ok(w.found.has('marsh/lower-ebb'))
   assert.ok(!w.found.has('page:lower-ebb'))
@@ -94,7 +94,7 @@ test('Rain and low water each leave a different trace. Only together do they hol
   weather(world, 'storm')
   assert.equal(floor(), office.y)
   assert.ok(!w.here(path, true))
-  cross(world)
+  cross(world,'tool')
   run('left', 50, () => world.h.x <= thing('mail-cord').x + 2)
   run('', 10)
   run('up', 200)

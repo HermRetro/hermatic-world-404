@@ -14,12 +14,32 @@ const [light, down] = [0.6, 0.5]
 const kiteOf = (it) => it.land.things.find((one) => one.id === it.land.id + '/great-kite')
 const endOf = (it) => it.land.things.find((one) => one.id === it.land.id + '/line-end')
 
+// In rain the two bronze tips ring. With the flying line tied between
+// them, answering the first voice from the other side closes the circuit.
+function tune(it,w,h) {
+  const side = h.x<it.x?-1:1
+  w.play(it,side<0?1:4,{name:'fork-hum',up:26,range:180})
+  if (it.heard===-side && it.until>w.time) {
+    it.heard=0
+    it.chord=true
+  } else {
+    it.heard=side
+    it.until=w.time+5
+  }
+}
+
 const hornsKind = {
+  tunes:true,
+  acceptsTool: (it,w) => it.kite.up===1 && it.end.at==='ring' && w.weather()==='rain' && it.landed,
+  touchedBy: {fork:tune},
+  toolPoint: (it,w) => ({x:it.x+(w.hero.x<it.x?-25:25),y:it.y-23}),
   layer: 1,
   always: true,
   start(it) {
     it.kite = kiteOf(it)
     it.end = endOf(it)
+    it.heard=0
+    it.chord=false
     it.struck = -99
     it.flash = false
     it.landed = true
@@ -27,7 +47,9 @@ const hornsKind = {
   step(it, w) {
     const { kite, end } = it
     // The storm itself says when, every seventeen seconds. In her hand it is only a line: nothing ever happens to her.
-    const flash = w.weather() === 'storm' && w.sky.at().flash > 0
+    if (it.heard && (w.time>=it.until || end.at!=='ring' || w.weather()!=='rain')) it.heard=0
+    const flash = it.chord || (w.weather() === 'storm' && w.sky.at().flash > 0)
+    it.chord=false
     if (flash && !it.flash && kite.up === 1 && (end.at === 'ring' || end.at === 'winch')) {
       it.struck = w.time
       it.landed = false
@@ -68,6 +90,14 @@ const hornsKind = {
       b.disk('#a9b6cf', x, y - 9, 6)
       b.disk('#ffcc87', x - 1, y - 10, 5)
       b.disk('#1c2546', x, y - 9, 3)
+    }
+    if (w.weather()==='rain' && it.end.at==='ring') {
+      for (const d of [-1,1]) {
+        const u=x+d*25
+        const hot=it.heard===d
+        b.disk(hot ? '#fff3bb' : '#6fa9bd',u,y-27,hot?3:2)
+        if(hot)emit(b.ctx,u,y-27,24,'#a5f3ee',0.7)
+      }
     }
     if (w.weather() !== 'storm') return
     // In a storm a small spark goes to and fro between the tips.

@@ -1,7 +1,9 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
+import { reduce, setting, kettleFlight } from './exposure.js'
 import { brush } from '../../../art/brush.js'
 import { drift, plain, speck, tint } from '../../kit/paint/raster.js'
 import { cloudTall, clouds, cloudWide, discAt, drifting, footOf, lineOf, treeAt } from './scene.js'
+import { mapViews } from '../../kit/map-view.js'
 import { pieceOf, side } from './pieces.js'
 import { airAt, mix } from './tones.js'
 
@@ -17,14 +19,11 @@ const weave = (x, y) => (((x & 1) * 2 + (y & 1) * 3 + ((x >> 1) & 1) + ((y >> 1)
 function skyTone(foot, hour) {
   const air = airAt(hour)
   const inks = air.sky.map((one) => tint(one))
-  const { x: sx, y, half } = discAt(hour, air.night)
+  const { x: sx, y } = discAt(hour, air.night)
   const sy = foot + y
-  const [disc, glow] = [tint(air.disc), tint(mix(air.disc, air.sky[0], 0.5))]
   const [star, dim] = [tint('#fff3bb'), tint(mix(air.sky[4], '#d6f0e0', 0.45))]
   return (x, y) => {
     const far = Math.hypot(x - sx, y - sy)
-    if (far < half) return disc
-    if (far < half + 3 && !air.night) return glow
     const up = (foot - y) / 46 - (air.night ? 0 : 1.1 * Math.max(0, 1 - far / 230))
     const n = Math.max(0, Math.min(inks.length - 1, Math.floor(up + weave(x, y) * 0.5 - 0.25)))
     if (n > 3 && !air.day) {
@@ -39,18 +38,23 @@ function skyTone(foot, hour) {
 function rangeTone(one, foot, hour) {
   const { name, seed, wood } = one
   const air = airAt(hour)
-  const [body, edge] = air[name]
+  const [land, sky] = air[name]
+  // Mist behind the path leaves a clean edge on the nearest grass.
+  const tintOf = name === 'near' ? '#322844' : '#695376'
+  const body = mix(land, tintOf, 0.25)
+  const edge = mix(sky, body, 0.25)
   const fine = name === 'near' ? 1 : name === 'mid' ? 0.7 : 0.45
-  const rim = tint(mix(edge, air.disc, 0.45))
+  const rim = tint(mix(edge, air.disc, 0.25))
   const slope = steps(edge, body, 5)
   const fog = steps(body, air.mist, 8)
   const patch = steps(mix(body, edge, 0.35), air.mist, 8)
   const hedge = steps(mix(body, air.wood[name], 0.7), air.mist, 8)
+  const trunk = mix(air.wood[name], body, 0.5)
   const leaves = [
-    tint(mix(air.wood[name], '#0e1530', 0.35)),
-    tint(air.wood[name]),
-    tint(mix(air.wood[name], edge, 0.35)),
-    tint(mix(air.wood[name], air.disc, 0.45)),
+    tint(mix(trunk, '#171933', 0.23)),
+    tint(trunk),
+    tint(mix(trunk, edge, 0.35)),
+    tint(mix(trunk, air.disc, 0.22)),
   ]
   let last = NaN
   let line = 0
@@ -79,7 +83,7 @@ function rangeTone(one, foot, hour) {
         const tier = tree.high / 5
         const v = up - tier * 0.6
         if (v < 0) {
-          if (Math.abs(u) <= Math.max(1, tree.high / 40)) return leaves[0]
+          if (Math.abs(u) <= Math.max(2, tree.high / 40)) return leaves[0]
           continue
         }
         const step = (v % tier) / tier
@@ -95,7 +99,7 @@ function rangeTone(one, foot, hour) {
         const lit = -u * 0.8 - v * 0.6 + (speck(x >> 1, y >> 1, 12) - 0.5) * r * 0.7
         return leaves[lit > r * 0.62 ? 3 : lit > r * 0.12 ? 2 : lit > -r * 0.55 ? 1 : 0]
       }
-      if (up < tree.high - r && Math.abs(u) <= Math.max(1, tree.high / 26)) return leaves[0]
+      if (up < tree.high - r && Math.abs(u) <= Math.max(2, tree.high / 26)) return leaves[0]
     }
     return 0
   }
@@ -200,7 +204,7 @@ const drawn = (name, w, h, paint) => (tones) =>
 const feet = { lamp: 50, mill: 50, house: 60, crown: 40, roof: 60, church: 40, sheep: 20 }
 
 // The mill, its sails turned by so many eighths of a quarter of a turn.
-const sails =
+export const sails =
   (n) =>
   ({ d, line }, tones) => {
     for (let v = 0; v < 74; v++) {
@@ -328,19 +332,21 @@ export function clear(s, rows, hour, layer, fine = 1, sail = 0) {
     const [u, v] = spot.split(',').map(Number)
     ctx.drawImage(pieceOf(name, u, v, at, tone, fine), u * side, v * side)
   }
-  spare = 1
+  // A paused map has no later frames to finish recoloring the drawings.
+  const still = import.meta.env?.DEV && mapViews.has(s.w)
+  spare = still ? Infinity : 1
   if (layer === 'sky') {
+    setting(s, at, air)
     for (const [n, cloud] of clouds.entries())
       drifting(cloud, s.t, s.left, s.right, (x) =>
         ctx.drawImage(
-          kept(n, at, () => cloudOf(cloud.puff, air)),
+          kept(n, still ? hour : at, () => cloudOf(cloud.puff, air)),
           x,
           foot - cloud.up,
         ),
       )
     return
   }
-  if (fine > 1) return
   const [body, edge] = air[name]
   const tones = {
     dark: mix(body, '#11172f', 0.45),
@@ -348,12 +354,19 @@ export function clear(s, rows, hour, layer, fine = 1, sail = 0) {
     rim: mix(edge, air.disc, 0.4),
     leaf: air.wood[name],
   }
+  if (name === 'mid' && s.w.found.has('on:thumbnail/kettle')) kettleFlight(s, layer, air)
   for (const { what, x, deep = 0 } of layer.stands ?? []) {
     const image = views[what === 'mill' ? what + (sail % 4) : what](tones)
-    ctx.drawImage(
-      image,
-      x - (image.width >> 1),
-      Math.round(foot + footOf(layer, x, feet[what]) + deep) - image.height + 3,
-    )
+    const y = Math.round(foot + footOf(layer, x, feet[what]) + deep)
+    const left = x - (image.width >> 1)
+    if (left > s.right || left + image.width < s.left || y - image.height > s.bottom || y < s.top)
+      continue
+    const stamp = fine === 1 ? image : reduce(image)
+    ctx.drawImage(stamp, left, y - image.height + 3, image.width, image.height)
+    if (what === 'lamp' || what === 'house' || what === 'roof') {
+      const [dx, dy] = { lamp: [-25, -57], house: [-15, -19], roof: [7, -13] }[what]
+      if (fine > 1)
+        s.shine(x + dx, y + dy, what === 'lamp' ? 43 : 27, 0xffd986, what === 'roof' ? 0.36 : 0.56)
+    }
   }
 }

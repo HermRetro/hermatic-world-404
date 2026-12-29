@@ -11,7 +11,7 @@ export const bellPuzzle = [
   at(154, 27, hookCrank()),
   at(147, 27, bellRope()),
   at(156, 27, stone({ id: 'belfry-stone-1', solid: false })),
-  at(157, 27, stone({ id: 'belfry-stone-2', solid: false, dx: 2 })),
+  at(158, 27, stone({ id: 'belfry-stone-2', solid: false, dx: -7 })),
 ]
 
 /** Holes in the bed that breathe: two for the bell, one under the pier, one under the well. */

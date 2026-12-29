@@ -33,12 +33,10 @@ function board({ d }, x, y, w, h = 4) {
 /** The colours of the evening from the horizon up, and the brush, stiff with the last of them. */
 const paints = thing(58, 22, (b) => {
   pot(b, 0, 10, sky[1], true)
-  pot(b, 14, 10, sky[2], true)
+  pot(b, 20, 10, sky[2], true)
   pot(b, 44, 10, sky[5], false)
-  // One stands on two others.
-  pot(b, 29, 10, sky[3], true)
   const { d } = b
-  d(ink, 1, 7, 26, 3)
+  d(ink, 1, 7, 30, 3)
   d(wood[0], 2, 8, 15, 1)
   d('#8f8c94', 17, 7, 4, 3)
   d(sky[2], 21, 7, 6, 3)
@@ -153,34 +151,6 @@ const coat = thing(34, 62, (b) => {
   }
 })
 
-/** Gold for the front of the words, and stones that were left over. */
-const spare = thing(46, 34, (b) => {
-  const { d } = b
-  for (const [x, y] of [
-    [0, 18],
-    [16, 18],
-    [6, 2],
-  ]) {
-    d(ink, x, y, 16, 16)
-    d(gold[3], x + 1, y + 1, 14, 14)
-    d(gold[2], x + 1, y + 1, 12, 12)
-    d(gold[1], x + 1, y + 1, 12, 1)
-    d(gold[1], x + 1, y + 1, 1, 12)
-  }
-  pot(b, 34, 22, gold[1], true)
-  // The drip on the boards has set hard.
-  d(gold[2], 32, 33, 3, 1)
-})
-
-const coil = thing(18, 10, ({ d }) => {
-  for (const y of [1, 4, 7]) {
-    d(ink, 0, y - 1, 18, 4)
-    d('#c57351', 1, y, 16, 2)
-    d('#e9995c', 3, y, 5, 1)
-  }
-  d('#c57351', 15, 8, 3, 1)
-})
-
 const tin = thing(16, 12, ({ d }) => {
   d(ink, 0, 3, 16, 9)
   d('#a45658', 1, 4, 14, 7)
@@ -252,22 +222,6 @@ const cloth = thing(62, 52, (b) => {
   d('#c4cbd2', 27, 35, 1, 6)
 })
 
-const stool = thing(24, 22, (b) => {
-  const { d } = b
-  board(b, 0, 8, 24, 4)
-  for (const x of [3, 18]) {
-    d(ink, x, 13, 4, 9)
-    d(wood[1], x + 1, 13, 2, 9)
-  }
-  // Thread, and a cup that has been cold for years.
-  d(ink, 3, 1, 8, 8)
-  d(chalk, 4, 2, 6, 6)
-  d('#b9b4b0', 4, 4, 6, 1)
-  d('#b9b4b0', 4, 6, 6, 1)
-  d(ink, 14, 3, 7, 6)
-  d('#5b7590', 15, 4, 5, 4)
-})
-
 /** Bags of sand that keep the back of the words from falling over. */
 const sand = thing(44, 22, ({ d }) => {
   for (const [x, y] of [
@@ -285,17 +239,13 @@ const sand = thing(44, 22, ({ d }) => {
 })
 
 export const furniture = [
-  at(191, 56, { id: 'paints', ...paints }),
+  at(194, 56, { id: 'paints', ...paints }),
   at(181, 55, { id: 'workbench', ...bench }),
   at(188, 56, { id: 'sweepings', ...sweepings }),
   at(172, 56, { id: 'work-coat', ...coat }),
-  at(188, 39, { id: 'spare-stones', ...spare }),
-  at(190, 50, { id: 'coil', ...coil }),
   at(194, 47, { id: 'lunch', ...tin }),
 
   at(4, 56, { id: 'star-crate', ...stars }),
   at(18, 55, { id: 'night-cloth', ...cloth }),
-  at(15, 55, { id: 'sewing-stool', ...stool }),
-  at(7, 39, { id: 'sandbags', ...sand }),
-  at(5, 50, { id: 'coil-behind', ...coil }),
+  at(23, 52, { id: 'sandbags', ...sand }),
 ]

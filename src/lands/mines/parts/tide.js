@@ -38,6 +38,10 @@ const kind = {
   // It is the ring that listens, not the middle of the post.
   hear(it, w, call) {
     if (call.voice || call.name === 'bell') it.reached = w.time
+    if (call.voice !== 'high' || call.by?.wet) return
+    // A second chalk stripe sits on the very stone she is reaching for.
+    const low = it.land.things.find(one=>one.voice === 'low' && one.wet)
+    if (low) low.tide = w.time
   },
 }
 export const tidePost = (options) => ({ kind, w: 14, h: 2 * white, ...options })

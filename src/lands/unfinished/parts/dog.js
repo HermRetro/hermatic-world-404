@@ -111,6 +111,11 @@ function draughtNear(it, h, reach) {
   return best
 }
 
+function ahead(it, h) {
+  const gap = draughtNear(it, { x: h.x + 65 * h.dir, y: h.y }, 73)
+  return gap && (gap.x - h.x) * h.dir >= -6 ? gap : null
+}
+
 function turnTo(it, mood) {
   if (it.mood === mood) return
   it.was = shape(it)
@@ -144,12 +149,27 @@ function slide(it, w, x, y, dt) {
 
 function rise(it, w) {
   it.gap = null
+  it.plugs = 0
   turnTo(it, 'follow')
   w.noise('dog', it.x, it.y)
 }
 
 const kind = {
   name: 'dog',
+  // A whistle sends the paper dog into the draught in front of her.
+  // It has to slide all the way there before the ink will hold.
+  touchedBy: {
+    flag(it, w) {
+      if (it.gap) return kind.use(it, w)
+      it.gap = ahead(it, w.hero)
+      if (it.gap) w.noise('dog', it.x, it.y)
+    },
+  },
+  acceptsTool: (it, w) => it.met && !it.busy && !!(it.gap || ahead(it, w.hero)),
+  toolPoint(it, w) {
+    const at = it.gap ?? ahead(it, w.hero)
+    return at && { x: at.x, y: at.y - 6 }
+  },
   always: true,
   layer: 0,
   start(it, w) {

@@ -52,6 +52,7 @@ const brushpot = {
   always: true,
   layer: -1,
   reach: 9,
+  touchedBy: {ink: true},
   step: follow,
   prompt: (it) => (it.away || it.land.kept.birds >= flock.length ? null : 'Paint'),
   use(it, w, h) {

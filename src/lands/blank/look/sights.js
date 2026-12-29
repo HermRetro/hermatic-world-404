@@ -60,16 +60,21 @@ function string(b, view) {
   const { x: aside, y: lift, blown } = pull(view)
   const from = [across(house.left + 4), down(house.ridge)]
   const to = [across(kite.col), down(kite.row)]
-  for (let n = 0; n < to[0] - from[0]; n++) {
-    const [x, y] = [from[0] + n, from[1] - n]
-    if (x >= ox && x < ox + W && y >= oy && y < oy + H && n % 9 < 7) b.d(faint, x, y, 1, 1)
+  // The ridge and the bridle are different distances apart on each
+  // axis. The long strand always ends at the moving kite.
+  const span = to[0] + aside - from[0]
+  const rise = to[1] + lift - from[1]
+  for (let n = Math.max(0, Math.floor(ox - from[0])); n <= Math.min(span, ox + W - from[0]); n++) {
+    const s = n / span
+    const y = from[1] + Math.round(s * rise + 28 * s * (1 - s))
+    if (y >= oy && y < oy + H && n % 9 < 7) b.d(faint, from[0] + n, y, 1, 1)
   }
   // Its tail, three bows on a bent thread.
-  for (let n = 0; n < 70; n++) {
-    const x = to[0] + aside + 4 + Math.round((blown ? 3 + n * 0.09 : 5) * Math.sin(n * 0.13 - blown))
+  for (let n = 0; n < 120; n++) {
+    const x = to[0] + aside + 4 + Math.round((blown ? 3 + n * 0.06 : 5) * Math.sin(n * 0.13 - blown))
     const y = to[1] + lift + 22 + n
     b.d(faint, x, y, 1, 1)
-    if (n % 22 === 16) {
+    if (n % 36 === 30) {
       b.d(ink, x - 5, y - 1, 4, 3)
       b.d(ink, x + 2, y - 1, 4, 3)
     }

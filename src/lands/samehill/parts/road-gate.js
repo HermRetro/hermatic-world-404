@@ -8,7 +8,7 @@ import { deed, thrice } from './thrice.js'
 // sees it from its end, and it is two squares high.
 const ink = '#11172f'
 const R = Math.round
-const [long, high] = [38, 30]
+const [long, high] = [29, 30]
 const swing = 0.5
 
 const post = still(16, 44, (b, w, h) => {
@@ -76,6 +76,7 @@ export const isOpen = (it) => {
 const kind = {
   layer: -2,
   reach: 16,
+  touchedBy: { bobbin: true, key: true },
   start: (it) => (it.open = null),
   step(it, w, dt) {
     if (it.hill === null) return

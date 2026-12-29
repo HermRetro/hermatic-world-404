@@ -28,6 +28,8 @@ export const supper = [
   drawn({
     id: 'lamp',
     ring: [161, 34],
+    mouth: [-6, -22],
+    reach: 10,
     sets: 'lamp',
     parts: [
       { area: slab(160.95, 35.7, 162.05, 36), tone: '#5c344a' },
@@ -48,6 +50,10 @@ export const supper = [
         [161.5, 29.9],
         [161.5, 29.5],
       ],
+      [
+        [161.35, 33.625],
+        [161.125, 33.625],
+      ],
     ],
     detail({ d }, px) {
       const [x, y] = px(160.6, 31.1)
@@ -61,6 +67,8 @@ export const supper = [
     id: 'somebody',
     beside: 24,
     ring: [168, 33],
+    mouth: [-11, -4],
+    reach: 19,
     sets: 'somebody',
     // Whoever has a stall is not to be rubbed out by mistake.
     quiet: 'stall',
@@ -103,6 +111,8 @@ export const supper = [
   drawn({
     id: 'table',
     ring: [172, 33],
+    mouth: [-9, -8],
+    reach: 16,
     sets: 'table',
     parts: [
       { area: slab(171.15, 34.5, 171.4, 36), ...wood },
@@ -138,6 +148,7 @@ export const supper = [
   drawn({
     id: 'chair',
     ring: [174, 34],
+    reach: 12,
     sets: 'chair',
     parts: [
       { area: slab(173.35, 35.2, 173.55, 36), ...wood },

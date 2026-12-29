@@ -3,6 +3,8 @@ import { emit } from '../../lighting/lights.js'
 import { floorAt } from '../../trails/atlas.js'
 import { airs, backdrop, lanternFar, stilt, train } from '../kit/behind/index.js'
 import { halo } from '../kit/behind/marks.js'
+import { arcade, market } from './arcade.js'
+import { clearing } from './clearing.js'
 import { legs } from './lastscene.js'
 import { speck } from '../kit/paint/raster.js'
 
@@ -220,7 +222,20 @@ const plan = backdrop({
   actors: [lantern, swimmer, express, heron, legs],
 })
 /** All of it, for the definition of the road. */
-export const behind = { start: plan.start, step: plan.step, look: { backdrop: plan.paint } }
+export const behind = {
+  start: plan.start,
+  step(land,w,dt){
+    market(land,w,dt)
+    plan.step(land,w,dt)
+  },
+  look: {
+    backdrop(ctx, frame) {
+      clearing(ctx, frame)
+      arcade(ctx, frame)
+      plan.paint(ctx, frame)
+    },
+  },
+}
 
 // What happens on the walls of the cave and on the slopes belongs to them, so it stands on the road itself.
 const scene = (id, x, w, h, own) => ({ kind: { layer: -2, ...own }, id, x, y: R(floorAt(x)), w, h })

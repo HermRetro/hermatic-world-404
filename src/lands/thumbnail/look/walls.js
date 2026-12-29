@@ -9,15 +9,15 @@ import { mix } from './tones.js'
 
 const mortar = tint('#17142c')
 const glassy = ['#1d5570', '#2a6d86', '#24476d', '#2f7f97', '#1c4a6b', '#35607a']
-const bottles = glassy.map((one) => [tint(mix(one, '#0f1d38', 0.5)), tint(mix(one, '#6fb6bd', 0.35))])
-const [plank, lip, gloom] = [tint('#2e2a45'), tint('#4c4560'), tint('#0c1730')]
+const bottles = glassy.map((one) => [tint(mix(one, '#0f1d38', 0.63)), tint(mix(one, '#45698a', 0.7))])
+const [plank, lip, gloom] = [tint('#2e2a45'), tint('#302d4b'), tint('#0c1730')]
 
 // Racks from the floor to the roof, and in every hole the bottom half of a bottle nobody has asked for yet.
 function racks(x, y) {
   const [col, row] = [Math.floor(x / 12), Math.floor(y / 20)]
   const [u, v] = [x - col * 12, y - row * 20]
   if (v < 2) return v ? plank : lip
-  if (speck(col, row, 71) < 0.16) return gloom
+  if (speck(col, row, 71) < 0.6) return gloom
   const [dark, light] = bottles[Math.floor(speck(col, row, 72) * bottles.length)]
   const top = 2 + Math.floor(speck(col, row, 73) * 5)
   const neck = v < top + 6

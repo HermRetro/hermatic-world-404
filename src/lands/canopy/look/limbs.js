@@ -53,6 +53,13 @@ const limbs = [
   [[45, 20, 1.2], [40, 19.2, 0.9], [36, 19, 0.4]],
   // Where the last house hangs, and its awning.
   [[45, 34, 0.9], [41, 31.4, 0.7], [37, 30.2, 0.35]],
+  // The beams under the houses end in forks of living wood. Leave a
+  // window in the branches where the missing ladder came down.
+  [[94, 34.7, 0.72], [92.1,33.1,0.58], [89,32.4,0.35]],
+  [[145.4,34.4,0.7], [147.3,33.9,0.55], [150.7,33.3,0.25]],
+  [[151.7,25.2,0.6], [153.1,27.3,0.44], [154.3,28.25,0.33], [157,28.3,0.19]],
+  [[163.8,26,0.68], [164.9,29.8,0.55], [163.5,31.3,0.33], [160.9,31.5,0.18]],
+  [[175.5,26.9,0.6],[171,25.7,0.42],[166,25.2,0.26]],
   // The fork holds two houses up.
   [[145.6, 27.6, 1.2], [148, 26.4, 1], [154, 25.2, 0.7], [160, 25.6, 0.3]],
   // The balcony nobody is on, and the boards that lead up from it.

@@ -27,7 +27,9 @@ const kind = {
     it.at = Array(it.count).fill(-99)
     it.next = 0
   },
-  prompt: () => 'Touch',
+  // The kettle, the horn and the odd sock interrupt the two long lines.
+  prompt: (it,w) => it.land.things.some(one => (one.name==='sock-kettle'||one.name==='horned'||one.name==='last-sock') &&
+       Math.abs(w.hero.x - one.x) < one.w/2+(one.reach??one.kind.reach??14)) ? null : 'Touch',
   use(it, w, h) {
     // The upper one and the lower one by turns, so that all of them get their puff.
     const n = nearest(it, h) + (it.next++ % 2)

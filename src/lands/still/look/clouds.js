@@ -1,4 +1,6 @@
 import { once, rolling } from '../../kit/behind/marks.js'
+import { spark } from '../tower/times.js'
+import { part } from './tones.js'
 import { speck } from '../../kit/paint/raster.js'
 
 // Clouds that hang like coats. Their undersides are gold, for the light comes from below the edge of the world.
@@ -51,6 +53,23 @@ const all = [
   [cloud(190, 44, 5), 246, 700, 1.7, 190, 44],
 ]
 
+// Like the crack on the seventh stone. One cloud shows it first, then
+// its neighbours. The storm travels back along the same cracks on a rewind.
+function charge(b, x, y, w, h, t) {
+  if (t < spark.from - 3 || t > spark.until) return
+  const age = t - (spark.from - 3 + (w % 6) * 0.38)
+  const many = R(7 * part(age, 0, 0.95))
+  let a = x + R(w * 0.38)
+  let c = y + R(h * 0.53)
+  for (let n = 0; n < many; n++) {
+    const u = a + (n % 2 ? -6 : 11)
+    const v = c + (n % 2 ? 0 : 6)
+    b.line(t < spark.from ? '#8cc6d0' : '#f6e7bd', a, c, u, v, 1)
+    a = u
+    c = v
+  }
+}
+
 export function clouds() {
   return {
     period: 1280,
@@ -60,14 +79,17 @@ export function clouds() {
     under: null,
     ground: () => 0,
     paint() {},
-    live({ ctx }, s) {
-      const t = s.w.reduced ? 0 : s.w.lands.get('still').kept.t
+    live(b, s) {
+      const t = s.w.lands.get('still').kept.t
       for (const [image, above, at, pace, w, h] of all) {
         const y = s.foot - above
         if (y > s.bottom || y + h < s.top) continue
-        const first = at + R(t * pace)
+        const first = at + (s.w.reduced ? 0 : R(t * pace))
         for (let x = first + Math.floor((s.left - w - first) / long) * long; x < s.right; x += long)
-          if (x + w > s.left) ctx.drawImage(image(), x, y)
+          if (x + w > s.left) {
+            b.ctx.drawImage(image(), x, y)
+            charge(b, x, y, w, h, t)
+          }
       }
     },
   }

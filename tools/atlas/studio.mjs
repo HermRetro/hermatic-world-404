@@ -1,0 +1,70 @@
+import { walkScene, routes } from './walk-scene.mjs'
+import { terrainPick } from './walk-profile.mjs'
+import { startWalk } from './walking.mjs'
+import { localFrame } from './local-frame.mjs'
+import { cameraPage } from './camera-page.mjs'
+
+// Suggest a patch using this game's own units. A pick on the walking
+// map moves the nearest control point by the distance to the ground.
+function patchAt(item, pixel, view) {
+  if (view.frame.ascent) return
+  const { x, y } = pixel ?? item
+  if (item.hasGrid && item.bounds) {
+    const col = Math.floor((x - item.bounds.left) / 16)
+    const row = Math.floor((y - item.bounds.top) / 16)
+    if (col >= 0 && col < 40 && row >= 0 && row < 20) return { tiles: [[col, row, '#']] }
+  }
+  if (item.kind === 'point' && pixel) return { y }
+  const site = routes?.districts.get(view.frame.walk)
+  if (site && (item.kind === 'terrain' || item.id === view.id) && !item.id.includes('/trail-')) {
+    return terrainPick(site, x, pixel?.y)
+  }
+}
+
+// Load the older road renderer and its separate DOM only on first use.
+// No game page or local save slot is opened by the walking map.
+function roadBridge() {
+  let page, ready
+  function open() {
+    if (ready) return ready
+    page = cameraPage()
+    ready = new Promise((resolve, reject) => {
+      page.onload = () => {
+        const bridge = page.contentWindow.studio
+        if (bridge) resolve(bridge)
+        else reject(Error('The road renderer did not start'))
+      }
+      page.onerror = () => reject(Error('Could not load the road renderer'))
+    })
+    page.src = '/404.html'
+    document.body.append(page)
+    return ready
+  }
+  return { open, dispose: () => page?.remove() }
+}
+export function connect() {
+  const roads = roadBridge()
+  return {
+    size: [640, 320],
+    ownsAudio: true,
+    patchAt,
+    canPlay: () => true,
+    pan(c, view) {
+      if (!view.frame.walk || view.frame.ascent) return
+      const { path } = routes.districts.get(view.frame.walk)
+      const site = routes.districtAt(path, c.x)
+      if (site.id !== view.frame.walk) return 'walk/' + site.id
+    },
+    explore(camera, view, time) {
+      const { x, y, hour } = camera
+      const frame = localFrame(view.frame, x, y)
+      if (frame.walk) return walkScene(frame, hour, time)
+      return roads.open().then((bridge) => bridge.explore(frame, hour))
+    },
+    async start(camera, view, settings) {
+      if (view.frame.walk) return startWalk(camera, view.frame, settings)
+      return (await roads.open()).play({ ...view.frame, id: view.id }, camera, settings)
+    },
+    dispose: roads.dispose,
+  }
+}

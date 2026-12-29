@@ -41,6 +41,7 @@ const kind = {
   start(it, w) {
     made.kind.start?.(it, w)
     it.at = -99
+    it.unfolded = -1
     it.vx = it.roll = 0
     it.was = false
   },
@@ -52,6 +53,8 @@ const kind = {
   prompt: (it, w) => (since(it, w) < stays + opens ? null : 'Open'),
   wants: () => null,
   use(it, w) {
+    it.unfolded = (it.unfolded + 1) % it.sheets.length
+    it.sheet = it.sheets[it.unfolded]
     it.at = w.time
     it.vx = 0
     w.noise('paper-out', it.x, it.y)
@@ -83,7 +86,16 @@ const kind = {
     const age = since(it, w)
     if (age < stays + opens) return sheet(it, b, w, age)
     const turn = Math.floor((it.roll * 4) / Math.PI) + it.seed
-    ball(b, R(it.x), R(it.y), it.r, ((turn % 8) + 8) % 8, it.large ? Math.max(0, R(it.flat)) : 0)
+    const x = R(it.x)
+    const y = R(it.y)
+    // The corners of the other sheets stick out in the fold.
+    for (let i = 1; i < it.sheets.length; i++) {
+      const u = x + it.r - 2 + 3 * (i - 1)
+      const v = y - it.r - 4
+      b.d(ink, u, v - i, 5, 7)
+      b.d(i + it.unfolded + 1 < it.sheets.length ? lit : low, u + 1, v + 1 - i, 3, 5)
+    }
+    ball(b, x, y, it.r, ((turn % 8) + 8) % 8, it.large ? Math.max(0, R(it.flat)) : 0)
   },
 }
 
@@ -108,11 +120,12 @@ function sheet(it, b, w, age) {
 }
 
 /** `sheet` what is on it, `r` half its size in pixels: from 12 on it throws her. `range` how far it may roll. */
-export const crumple = ({ sheet, r = 7, range = 70, seed = 0, ...more }) => ({
+export const crumple = ({ sheet, inside = [], r = 7, range = 70, seed = 0, ...more }) => ({
   ...made,
   give: 7,
   ...more,
   sheet,
+  sheets: [sheet, ...inside],
   r,
   range,
   seed,

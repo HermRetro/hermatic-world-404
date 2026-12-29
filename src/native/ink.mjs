@@ -6,12 +6,27 @@ export const ink = '#10152e',
   peach = '#ffcc87',
   ice = '#acdfff'
 
-export function text(ctx, value, x, y, color = paper, centered = false, large = false) {
+function face(ctx, centered, large) {
   ctx.textAlign = centered ? 'center' : 'left'
   ctx.textBaseline = 'top'
   ctx.font = large ? '16px Retro' : '8px Retro'
   ctx.fillStyle = ink
+}
+
+export function text(ctx, value, x, y, color = paper, centered = false, large = false) {
+  face(ctx, centered, large)
   ctx.fillText(value, x, y + (large ? 2 : 1))
+  ctx.fillStyle = color
+  ctx.fillText(value, x, y)
+}
+
+// The sky or a platform can pass behind the name from any direction.
+export function caption(ctx, value, x, y, color = paper) {
+  face(ctx, true, false)
+  ctx.fillText(value, x - 1, y)
+  ctx.fillText(value, x + 1, y)
+  ctx.fillText(value, x, y - 1)
+  ctx.fillText(value, x, y + 1)
   ctx.fillStyle = color
   ctx.fillText(value, x, y)
 }

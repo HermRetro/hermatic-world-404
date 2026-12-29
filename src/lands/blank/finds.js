@@ -44,7 +44,7 @@ const letter = note({
   leaves: envelope,
   when: posted,
   free: true,
-  reach: 30,
+  reach: 9,
   dx: 6,
   dy: 2,
 })
@@ -59,7 +59,7 @@ export const finds = [
   at(120, 52, hole({ art: 'waterworks-3', view: 'dusk' }), evening({ id: 'evening', free: true })),
   // Something red holds the edge of the sheet.
   at(100, 27, odd({ ...odds.blank, free: true, dx: -4 })),
-  at(115, 55, than(note({ id: 'page:visitors-10', lies: 'pinned', dx: 9 }), -8)),
+  at(115, 55, than(note({ id: 'page:visitors-10', lies: 'pinned', dx: 3, reach: 4 }), -8)),
   at(119, 52, { kind: postman, id: 'postman', free: true }),
   at(119, 53, than(letter, 12)),
   farLantern,

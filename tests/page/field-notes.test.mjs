@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { browserName, launch } from '../../tools/browser.mjs'
-import { holdClock, patience, revisit, serve, visit } from '../helpers/site.mjs'
+import { holdClock, patience, revisit, serve, visit } from '../helpers/road-site.mjs'
 import { unpack } from '../../src/lands/kit/world/pack.js'
 import { pages } from '../../src/game/notes.js'
 

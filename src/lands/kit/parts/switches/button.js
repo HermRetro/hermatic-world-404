@@ -29,6 +29,7 @@ const clockFace = shelf((style) =>
 const deepOf = (it) => R(3 * Math.min(1.3, it.pressed))
 
 const buttonKind = {
+  touchedBy: { bobbin: true, key: true },
   always: true,
   runsOn: true,
   start(it, w) {

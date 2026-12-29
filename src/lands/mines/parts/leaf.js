@@ -96,6 +96,15 @@ const kind = {
     b.ctx.clip()
     blades[it.w](b.ctx, it.x, it.y)
     b.ctx.restore()
+    // The rim goes dark from the ends inwards, then the two blades fold.
+    const remaining = it.until - w.time
+    if (open === 1 && !w.meets(it) && remaining < 1.25) {
+      const edge = Math.min(half, R(half * (1 - remaining/1.25)))
+      b.d(dark, left, it.y-16, edge, 2)
+      b.d(dark, left+wide-edge, it.y-16, edge, 2)
+      b.d(tip, left+edge, it.y-16, 1, 3)
+      b.d(tip, left+wide-edge-1, it.y-16, 1, 3)
+    }
     emit(b.ctx, it.x, it.y - 10, 30, 0x4fb8c9, 0.35 * open)
   },
 }

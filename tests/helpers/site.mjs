@@ -1,4 +1,5 @@
 // The built page in a browser, as the tests visit it.
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const site = 'https://site.test'
@@ -13,7 +14,7 @@ export const patience = 20000
  * @param {import('playwright-core').Page} page
  * @param {(name: string) => unknown} pass
  */
-export async function serve(page, pass = () => true) {
+export async function serve(page, pass = () => true, build = fileURLToPath(new URL('../../dist', import.meta.url))) {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
@@ -26,7 +27,7 @@ export async function serve(page, pass = () => true) {
       return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Home</title>' })
     if ((await pass(pathname)) === false) return route.abort('internetdisconnected')
     try {
-      await route.fulfill({ path: fileURLToPath(new URL('../../dist' + pathname, import.meta.url)) })
+      await route.fulfill({ path: join(build,pathname) })
     } catch {
       errors.push(pathname)
       await route.abort()

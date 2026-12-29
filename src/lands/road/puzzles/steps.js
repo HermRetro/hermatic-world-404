@@ -24,7 +24,9 @@ const steps = {
     const front = first + it.far
     const begun = it.far % stretch !== 0
     // Close enough to see where they have got to. A stretch once begun is seen from anywhere it covers.
-    const here = near(h, front, at(h.x), begun ? stretch + 30 : 34, 24) && stands(h)
+    const print=w.gear.tools.pocket.print
+    const here = near(h, front, at(h.x), begun ? stretch + 30 : 34, 24) && stands(h) ||
+      (print && near(print,front,at(front),begun?stretch+30:34,24))
     it.still = here ? it.still + dt : 0
     if (!here || it.far >= last - first) return
     const before = Math.floor(it.far / 16)
@@ -40,6 +42,9 @@ const steps = {
   paint(it, b, w) {
     if (!it.fades || w.kept(it)) return
     b.ctx.globalAlpha = it.fades
+    if(!it.far) {
+      for(const v of [-3,1]) b.d(cold,first,at(first)+v,5,2)
+    }
     for (let n = 0; n * 16 <= it.far && it.far; n++) {
       const x = first + n * 16
       const y = at(x) + (n % 2)
@@ -53,6 +58,7 @@ const steps = {
 
 const cellar = 7322
 const trunk = {
+  touchedBy:{bobbin:true,umbrella:true},
   reach: 14,
   sign: { x: 0, y: -52 },
   start: (it) => (it.fell = -9),

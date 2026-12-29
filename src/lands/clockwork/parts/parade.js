@@ -145,6 +145,9 @@ const discKind = {
       ctx.clip()
       rail(ctx, x, y + 1 + low)
       if (it.full) figures[it.hour](ctx, x, y + low)
+      else if(it.phase==='waits'){
+        for(let n=0;n<waits;n++) b.d(n<it.left?'#fff3bb':ink,x-10+n*6,y-14,3,3)
+      }
       ctx.restore()
     }
     plate(b.ctx, x, y + 15)
@@ -214,9 +217,12 @@ const leaf = still(24, 47, ({ d }) => {
 })
 
 const doorKind = {
+  touchedBy:{ bobbin:true, key:true },
+  toolPoint: (it,w)=>({x:it.x+Math.sign(w.hero.x-it.x)*9, y:it.y-20}),
   always: true,
   layer: -1,
   start(it) {
+    it.knocked = -99
     it.ajar = 0
     it.disc = null
   },
@@ -244,6 +250,7 @@ const doorKind = {
   },
   prompt: (it, w) => (it.ajar || w.on(it.land, 'four') ? null : 'Knock'),
   use(it, w) {
+    it.knocked = w.time
     w.call('knock', it.x, it.y - 20, it, 120)
     // Somebody behind it holds his breath.
     w.noise('hush', it.x + 60, it.y - 20)
@@ -266,6 +273,13 @@ const doorKind = {
     ctx.clip()
     leaf(ctx, x + wide - 24, y)
     ctx.restore()
+    // Four lamps in the sill answer a knock, as on the free rail.
+    if (!part && !w.on(it.land,'four')) {
+      const age = w.time-it.knocked
+      const lit = age<4 ? (w.reduced ? 4 : 1+Math.floor(age*4)) : 0
+      numeral(b.d,roman(4),x,y-38,lit?'#fff3bb':'#789382')
+      for(let n=0;n<4;n++) b.d(n<lit?'#fff3bb':'#112428',x-9+n*5,y-7,3,3)
+    }
     if (part > 0.1) b.d(ink, x - 12 + wide, y - 47, 1, 47)
   },
 }

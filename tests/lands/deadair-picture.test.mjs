@@ -145,6 +145,20 @@ test('The noise is heard while she walks and stops when she stands, and no rain 
   assert.equal(sky(w, land), null)
 })
 
+test('The snow stops above the Harbour even when both lands are awake', () => {
+  const { w, land } = on(1)
+  for (const [W, H] of [
+    [598, 332],
+    [390, 844],
+    [1200, 640],
+  ]) {
+    for (const oy of [land.bottom - 160, land.bottom - 10, land.bottom]) {
+      const [snow] = noise({ w, land, ox: 5288 - W / 2, oy, W, H })
+      assert.ok(snow.area.bottom <= land.bottom)
+    }
+  }
+})
+
 test('A bar without snow wanders down the picture now and then, and never with reduced motion', () => {
   const { w, land } = on(1)
   const scene = { w, land, ox: 0, oy: 0, W: 640, H: 360 }

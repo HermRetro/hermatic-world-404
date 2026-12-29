@@ -14,6 +14,7 @@ const size = sizeOfText(says, 'small', 60)
 
 const kind = {
   layer: -1,
+  touchedBy:{bobbin:true,key:true},
   reach: 9,
   start(it) {
     it.pull = it.pullV = 0
@@ -39,7 +40,10 @@ const kind = {
     }
     it.asked = null
     const { dials } = it.land.kept
-    const right = it.wants.filter((name, n) => it.names[dials[n]] === name).length
+    const matches=it.wants.map((name,n)=>it.names[dials[n]]===name)
+    // A brass key travelling down the row stops where a pin has fallen.
+    it.land.state.pins=matches.map((right,n)=>right ? dials[n] : null)
+    const right = matches.filter(Boolean).length
     if (right === it.wants.length) return void done(w, it)
     it.told = { right, at: w.time }
     it.land.state.misfiled = true

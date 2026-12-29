@@ -32,6 +32,8 @@ function heel(b, x, y) {
   b.d('#5b3044', x - 14, y, 9, 2)
   b.d('#5b3044', x - 11, y + 2, 5, 1)
   b.d(ink, x - 12, y, 5, 1)
+  b.d('#ffcc87', x - 14, y - 1, 9, 1)
+  b.d('#ffe8ab', x - 16, y - 3, 3, 2)
 }
 
 // 3. The bench of Ash. Two of them have always sat on its arm; they weigh nothing to speak of.

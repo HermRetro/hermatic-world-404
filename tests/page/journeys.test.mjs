@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { launch } from '../../tools/browser.mjs'
 import { allOpen } from '../../src/lands/road/blocks/began.js'
-import { arrive, holdClock, patience, serve, visit } from '../helpers/site.mjs'
+import { arrive, holdClock, patience, serve, visit } from '../helpers/road-site.mjs'
 
 const key = 'hermretro.world404.camp.v2'
 const rest = { land: 'marsh', x: -4392, y: 132 }

@@ -25,6 +25,9 @@ const kind = {
       w.set(it.land, it.sets, up)
       w.noise('water', w.hero.x, it.of.level, { volume: 0.8 })
     }
+    // The passengers on the further shore see exactly the same water.
+    const low = it.of.goal + (it.of.goal < it.land.top + 50 * 16 ? 80 : 0)
+    it.land.state.high = Math.max(0, Math.min(1, (low - it.of.level) / 80))
     rush(it, w)
   },
   paint() {},

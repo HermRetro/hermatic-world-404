@@ -1,7 +1,7 @@
 import { drift, speck } from '../../kit/paint/raster.js'
 
 // What each programme has behind it. All of it stays darker than the cut of the snow: it is air, and one
-// sees it as a shade in the noise that drifts. When she stands it is the whole picture, so all of it is drawn
+// sees it as a shade in the noise that drifts. As she stands it becomes clearer. All of it is drawn
 // large, and no two places in the land look at the same part.
 const S = Math.sin
 const period = 1280
@@ -52,9 +52,9 @@ export const sun = [200, -200]
 export const weather = strip(function* (b) {
   const { d, disk } = b
   // Between the banks run the lines of equal pressure, as on the map he points at.
-  yield* shaded(b, ['#070914', '#0e1223', '#171e36', '#212c4b', '#3f4c76'], (x, y) => {
+  yield* shaded(b, ['#070914', '#0e1223', '#171e36', '#212c4b', '#232e50'], (x, y) => {
     const n = loop(x, y, 300, 150, 61)
-    if (Math.abs(n * 11 - Math.round(n * 11)) < 0.09) return 1
+    if (Math.abs(n * 8 - Math.round(n * 8)) < 0.055) return 1
     return Math.min(0.79, 0.8 * (n * 0.75 + loop(x, y, 90, 60, 62) * 0.25) + 0.05 * S(n * 40))
   })
   const [x, y] = sun
@@ -73,7 +73,7 @@ export const weather = strip(function* (b) {
   }
   disk('#455382', x, y, 104)
   disk('#46537e', x, y, 96)
-  disk('#455382', x - 14, y - 12, 74)
+  disk('#534974', x - 14, y - 12, 74)
   yield
   for (const [cx, cy, size] of [
     [980, -430, 1],
@@ -141,12 +141,12 @@ export const street = strip(function* (b) {
         const [u, v] = [x + 22 + i * 58, -high + 24 + j * 128]
         const lamp = speck(n * 3 + i, j, 64)
         d('#443656', u - 4, v - 4, 48, 72)
-        d(lamp < 0.4 ? '#664a57' : '#0b0a13', u, v, 40, 64)
+        d(lamp < 0.4 ? '#79424a' : '#0b0a13', u, v, 40, 64)
         d('#443656', u + 18, v, 4, 64)
         d('#443656', u, v + 26, 40, 4)
         if (lamp < 0.4) {
-          d('#5a4555', u, v, 7, 64)
-          d('#5a4555', u + 33, v, 7, 64)
+          d('#543045', u, v, 7, 64)
+          d('#543045', u + 33, v, 7, 64)
           at[Math.floor(lamp * 10)](d, u + 20, v + 64)
         }
         d('#5b4767', u - 7, v + 68, 54, 5)

@@ -20,13 +20,18 @@ export function brush(ctx, seed = 12354) {
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const between = (a, b) => a + rnd() * (b - a)
   function line(c, x, y, X, Y, w = 1) {
-    let l = Math.max(abs(x - X), abs(y - Y), 1)
-    for (let i = 0; i <= l; i++) d(c, x + ((X - x) * i) / l, y + ((Y - y) * i) / l, w, w)
+    const l = Math.max(abs(x - X), abs(y - Y), 1)
+    const size = R(w)
+    ctx.fillStyle = c
+    for (let i = 0; i <= l; i++)
+      ctx.fillRect(R(x + ((X - x) * i) / l), R(y + ((Y - y) * i) / l), size, size)
   }
   function disk(c, x, y, r, h = r) {
+    if (h === 0) return
+    ctx.fillStyle = c
     for (let i = -R(h); i <= R(h); i++) {
-      let w = R(r * Math.sqrt(Math.max(0, 1 - (i * i) / (h * h))))
-      d(c, x - w, y + i, w * 2 + 1)
+      const w = R(r * Math.sqrt(Math.max(0, 1 - (i * i) / (h * h))))
+      ctx.fillRect(R(x - w), R(y + i), w * 2 + 1, 1)
     }
   }
   function pine(x, y, h, c, high = null) {
@@ -78,5 +83,5 @@ export function brush(ctx, seed = 12354) {
     d('#251d35', x - 2, y - n + 3, 6, 2)
     d('#ee9b68', x - 2, y - n + 5, 6)
   }
-  return { ctx, d, rnd, between, line, disk, pine, rock, tuft, hanging, post }
+  return { ctx, d, rnd, seed: () => seed, between, line, disk, pine, rock, tuft, hanging, post }
 }

@@ -140,6 +140,17 @@ const kind = {
   start(it) {
     Object.assign(it, { has: null, dir: 1, pace: 0, climbs: 0, clock: 0, calm: -9, since: -9 })
     it.mood = 'go'
+    it.called = -1
+  },
+  touchedBy: {
+    // Call from the other side of the drawers. For a little while she
+    // can watch the parcel move without needing to sit, or run ahead.
+    flag(it, w) {
+      it.calm = w.time
+      it.called = w.time + 6
+      w.noise('nibble', it.x, it.y)
+      return 'operate'
+    },
   },
   hear(it, w, { name }) {
     const one = arrowOf(it.land)
@@ -151,7 +162,7 @@ const kind = {
     if (one) {
       it.clock += dt
       it.pace = 0
-      if (scared(it, w)) it.calm = w.time + wary
+      if (scared(it, w) && w.time > it.called) it.calm = w.time + wary
       else moves(it, w)
       it.ducks = w.time < it.calm
       const still = it.mood === 'sleep' || (it.mood === 'wait' && w.time > it.since + looking / 2)

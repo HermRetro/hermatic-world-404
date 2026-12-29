@@ -1,5 +1,6 @@
 import { at } from '../../kit/place.js'
 import { sign } from '../../kit/parts/notes/sign.js'
+import { pots } from '../look/garden.js'
 import { beads } from '../parts/beads.js'
 import { leaves } from '../parts/leaves.js'
 import { nametag } from '../parts/nametag.js'
@@ -9,7 +10,6 @@ import { labels, signs } from '../texts.js'
 // Through the falls one is on the wrong side for the garden over them. On the old page there are no falls there,
 // only strings of beads, and whoever walks through those stays as she is.
 const land = { at: [1200, 2564] }
-const pots = [106.8, 110.2, 111.9, 115.4, 116.6]
 
 export const garden = [
   at(92, 13, sign({ id: 'sign-falls', text: signs.falls, stuff: 'teal' })),

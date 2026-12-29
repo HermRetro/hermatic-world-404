@@ -69,9 +69,9 @@ const spade = {
 }
 
 export const beach = [
-  seat({ id: 'deckchair-seat', col: 152, floor: 47, wide: 34, tall: 30, high: 7, looks: 1 }),
+  seat({ id: 'deckchair-seat', col: 152, floor: 47, reach: 4, wide: 34, tall: 30, high: 7, looks: 1 }),
   castle({ col: 148.4, floor: 48 }),
-  trinket({ id: 'spade', col: 150.6, floor: 47, ...spade }),
+  trinket({ id: 'spade', col: 150.35, floor: 47, reach: 2, touchedBy: { bobbin: true }, ...spade }),
   trinket({ id: 'beach-ball', col: 134, face: 37, ...ball }),
   whistling({ col: 155.5, floor: 47 }),
   whistle({ col: 155.5, floor: 47 }),

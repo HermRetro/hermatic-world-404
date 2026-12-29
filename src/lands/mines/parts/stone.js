@@ -6,7 +6,7 @@ import { stone as drawing, tones } from '../look/stones.js'
 import { lay } from './cushion.js'
 import { linger } from './linger.js'
 import { bounce, hitBy } from './struck.js'
-import { isBell, ranges, sing } from './voices.js'
+import { isBell, ranges, sing, voices, waveOf } from './voices.js'
 
 // The stones. Struck, or reached by a ring of its own voice, a stone rings from its own place: light runs
 // from its foot to its tip in a third of a second and sinks. For four seconds it is spent, and one sees it
@@ -102,18 +102,35 @@ export function knock(load, w) {
   }
 }
 
+function tap(it,w,h,tool) {
+  if (!strike(it,w)) return 'locked'
+  chips(it,w)
+  if (tool === 'fork') {
+    const {voice} = it
+    const {note, pitch} = voices[voice]
+    w.gear.tools.pocket.tune(it.x, it.y - it.h/2, note, {voice, pitch, sound:'crystal',...waveOf({voice, name:'chime'})})
+  }
+  return 'operate'
+}
+
 export const kind = {
+  tunes: true,
+  touchedBy: {bobbin: tap, key: tap, fork: tap},
+  acceptsTool: (it,w) => !it.has && ready(it,w),
   layer: -2,
   reach: 14,
   start(it, w) {
-    it.rang = -99
+    it.rang = it.tide = -99
     it.has = it.answered = null
     it.roof = it.slung ? (surfaceFrom(w, it.x, it.y - it.h - 8, 400, -1) ?? it.y - it.h - 60) : null
   },
-  prompt: (it) => (it.has ? 'Take' : 'Strike'),
+  // Only the nearer edge of the stone offers the cushion. The felt itself
+  // can sit higher than she can reach.
+  fast: true,
+  prompt: (it) => (it.has ? 'Lift' : 'Strike'),
   // With a stone that sings on her head she knocks one against the other. Everything else is thrown at it.
   // Felt is laid on it, and then it is dumb and deaf.
-  wants: (it, w, load) => (load.voice ? 'Strike' : load.soft && !it.has ? 'Lay' : null),
+  wants: (it, w, load) => (it.has ? null : load.voice ? 'Strike' : load.soft ? 'Lay' : null),
   seat: (it) => [it.x, it.y - it.h + 3],
   use(it, w) {
     if (w.carried?.soft) return lay(it, w, w.carried)
@@ -151,6 +168,10 @@ export const kind = {
     const lean = leanOf(it, w)
     if (lean) leaning(it, b, lean, () => body(it, b, share, full))
     else body(it, b, share, full)
+    if (it.wet && w.time-it.tide < 0.5) {
+      b.d('#ffffff',it.x - 6,it.y - it.h + 4,12, 3)
+      emit(b.ctx,it.x,it.y - it.h,32,0xd8fbff,0.9)
+    }
     const sung = w.on(null, 'mines/heart') ? 0.25 : 0
     const rest = 0.2 + 0.35 * full + sung
     emit(b.ctx, it.x, it.y - it.h / 2, it.radius, tones[it.voice].glow, rest + 0.75 * share)

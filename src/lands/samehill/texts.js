@@ -48,13 +48,13 @@ export const signs = {
   // Through the handheld, pointing east from Last Post.
   fair: 'TO THE FAIR',
   // Through the handheld, ticket window at c208.
-  coach: 'NEXT COACH: SOON',
+  coach: 'COACH SOON',
   // Through the handheld, by the man with the punch at c170.
-  turnstile: 'ONE AT A TIME, PLEASE,\nAND THEN THE NEXT.',
+  turnstile: 'ONE AT A TIME',
   // Through the handheld, painted door at c126.
   staff: 'STAFF',
   // Through the handheld, on the kiosk door at c13.
-  kiosk: 'COACH OFFICE.\nNOTHING LEFT BEHIND.\nYET.',
+  kiosk: 'LOST PROPERTY',
 }
 
 export const labels = {

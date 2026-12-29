@@ -31,7 +31,7 @@ const kind = {
 
 export const dryer = [
   { ...at(156, 13, { ...blower, id: 'dryer', dx: 6 })[0], kind },
-  at(149, 13, socket({ id: 'dryer-live', look: 'plate', gives: 'power', dy: -30, free: true })),
+  at(149, 13, socket({ id: 'dryer-live', look: 'plate', gives: 'power', dx: -11, dy: -30, free: true })),
   at(
     157,
     13,

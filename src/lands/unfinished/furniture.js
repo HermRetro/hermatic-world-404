@@ -14,7 +14,6 @@ import {
   mug,
   rolls,
   sharpener,
-  stool,
   tape,
 } from './look/household.js'
 import { col } from './look/place.js'
@@ -92,14 +91,12 @@ export const furniture = [
 
   // Margin and Curl: where the sheets come from, and where most of them go.
   at(16, 34, rolls),
-  at(23, 55, basket),
+  at(22, 55, { ...basket, dx: 8 }),
   at(51, 25, bottle),
 
   // The Ink Room and the Dog Room are lived in.
-  later(65, 53, stool),
-  later(76, 53, rolls),
   at(97, 41, lamp({ look: 'paper', cord: 34 })),
-  later(91, 53, bowl),
+  later(91, 53, { ...bowl, dx: 6 }),
   later(108, 53, bed),
 
   // Rounds.
@@ -110,7 +107,6 @@ export const furniture = [
   // The Hall: whoever cannot decide between two towers works here at night as well.
   later(98, 35, easel),
   later(96, 35, lamp({ look: 'storm', radius: 74 })),
-  later(143, 35, stool),
 
   // The Street, up at the house, and what is in its cellar.
   at(

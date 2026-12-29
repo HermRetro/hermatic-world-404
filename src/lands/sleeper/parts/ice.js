@@ -43,7 +43,10 @@ function freeze(it, w, dt) {
   if (pours(land)) {
     ice.wet += dt
     ice.since = 0
-    if (ice.wet > wets) ice.high = Math.min(most, ice.high + grows * dt)
+    // The draught from her umbrella freezes the spray before it runs off.
+    // A dry hatch, even a very cold one, still gives her no step.
+    const gust = w.gear.tools.pocket.wind(it.x, it.y-12)
+    if (ice.wet > wets) ice.high = Math.min(most, ice.high + grows * dt * (gust ? 3 : 1))
   } else {
     ice.wet = 0
     ice.since += dt

@@ -16,9 +16,9 @@ export const town = [
     151,
     10,
     32,
-    [0, 0, 60, 30],
+    [6, 3, 28, 22],
     {
-      word: 'wind',
+      word: 'wind', reach:6,
       dy: 5,
       lasts: 3,
       sounds: [
@@ -48,9 +48,9 @@ export const town = [
     151,
     14,
     48,
-    [16, 6, 46, 40],
+    [24, 8, 25, 18],
     {
-      word: 'knock',
+      word: 'knock', reach:5,
       dy: 5,
       lasts: 2.8,
       sounds: [
@@ -74,8 +74,8 @@ export const town = [
     143,
     10,
     32,
-    [2, 4, 30, 28],
-    { word: 'open', lasts: 2.8, sounds: [['slide'], ['paper', 0.3], ['whoosh', 0.4, { volume: 0.25 }]] },
+    [2, 2, 18, 24],
+    { word: 'open', reach:5, lasts: 2.8, sounds: [['slide'], ['paper', 0.3], ['whoosh', 0.4, { volume: 0.25 }]] },
     ({ d }, { k, age }) => {
       // prettier-ignore
       const out = R(5 * k)
@@ -93,10 +93,10 @@ export const town = [
   fuss(
     146,
     151,
-    17,
+    8,
     48,
-    [4, 4, 88, 42],
-    { word: 'push', lasts: 1.8, sounds: [['book-slide'], ['thud', 0.8, { volume: 0.4 }]] },
+    [34, 25, 34, 22],
+    { word: 'push', reach:6, lasts: 1.8, sounds: [['book-slide'], ['thud', 0.8, { volume: 0.4 }]] },
     ({ d }, { k, n, w, h }) => {
       // prettier-ignore
       const shelf = (n * 2) % 5

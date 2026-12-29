@@ -1,6 +1,7 @@
+import { bodyRise } from './poses.js'
 import { ink, peach, cream } from '../../../../art/brush.js'
 import { folk } from './folk.js'
-import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { pattern, head, skins, hairs, dyes } from './figure.js'
 
 const smock = pattern(-9, -21, [
   '....KKKKKKKKKKK....',
@@ -72,8 +73,6 @@ function smoker(b, x, y, squeeze) {
   b.line('#857d96', x + 5, y - 5, x + 11, y - 8, 2)
 }
 
-const pumping = (p) => p.act === 'work' && p.n < 6
-
 /** @type {any} */
 const working = {
   size: [84, 68],
@@ -89,21 +88,18 @@ const working = {
     cuff: peach,
     legs: { cloth: [dyes.s, dyes.g], wide: 5, boot: ['#4a9392', '#30546a'] },
     lap: [cream, dyes.s],
+    gestureShoulder: [7, -14],
     shoulders: [
       [-6, -17],
       [4, -17],
     ],
-  },
-  draw(b, p) {
-    legs(b, p, { cloth: [dyes.s, dyes.g], wide: 5, boot: ['#4a9392', '#30546a'] })
-    if (p.act !== 'ask') arm(b, [-6, -17], [-9, -12], [-6, -8], sleeve, skins.umber, peach)
-    smock(b)
-    face(b, p)
-    if (p.act === 'ask') return arm(b, [4, -17], [10, -13], [17, -15], sleeve, skins.umber, peach)
-    const squeeze = pumping(p) && p.n % 2 ? 2 : 0
-    const y = p.act === 'work' ? -13 : -10
-    smoker(b, 14, y, squeeze)
-    arm(b, [4, -17], [7, -12], [10 + squeeze, y + 1], sleeve, skins.umber, peach)
+    work(n) {
+      const squeeze = n < 6 && n % 2 ? 2 : 0
+      return {
+        near: [6 + squeeze, 5],
+        prop: (b) => smoker(b, 14, -13, squeeze),
+      }
+    },
   },
   // Smoke, and whoever has not gone home yet.
   live({ d }, p, t, w) {
@@ -151,15 +147,11 @@ const lit = (b, p) => {
 export const hob = folk({
   ...working,
   tall: 48,
-  draw(b, p) {
-    chimney(b, 0, -26 + (p.gaze < 0 ? 1 : p.gaze > 0 ? -1 : 0))
-    working.draw(b, p)
-  },
   parts: { ...working.parts, face: lit, chin: -19 },
   live(b, p, t, w) {
     working.live(b, p, t, w)
     if (p.act === 'lie') return
-    const low = p.seat === undefined ? 0 : 9 - p.seat
+    const low = bodyRise(p)
     for (let i = 0; i < 4; i++) {
       const u = w.reduced ? i / 4 : (t * 0.3 + i / 4) % 1
       const size = u < 0.3 ? 2 : u < 0.75 ? 4 : 3

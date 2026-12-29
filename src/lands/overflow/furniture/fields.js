@@ -1,7 +1,7 @@
 import { at } from '../../kit/place.js'
 import { lamp } from '../../kit/parts/lamps/lamp.js'
 import { angler } from './angler.js'
-import { brass, cloth, cream, ink, iron, piece, slab, wood } from './piece.js'
+import { brass, cloth, cream, ink, piece, slab, wood } from './piece.js'
 import { post } from './post.js'
 
 // The desk where everything is sorted that has no address: scales, a stamp, a bell and a green lamp.
@@ -37,41 +37,6 @@ const desk = piece(
   },
   { light: { x: 24, y: -40, radius: 72, color: 0xffe0a0, power: 0.8 } },
 )
-
-// A trolley of post that has not been brought anywhere for some time.
-const trolley = piece(56, 38, (b, w, h) => {
-  b.line(ink, 5, 2, 9, h - 8, 3)
-  b.line(iron.light, 6, 2, 10, h - 8, 1)
-  b.d(ink, 0, 0, 9, 3)
-  slab(b, 8, h - 26, 46, 19, { face: '#4f6a94', light: '#a9bfd6', dark: '#34447a' })
-  for (let n = 0; n < 7; n++) {
-    const [u, v] = [12 + n * 5.6, h - 31 - ((n * 3) % 5)]
-    b.d(ink, u - 1, v - 1, 8, 7)
-    b.d(n % 3 ? cream : '#c4d3e4', u, v, 6, 5)
-    b.d(cloth.face, u + 4, v, 2, 2)
-  }
-  for (const u of [16, 45]) {
-    b.disk(ink, u, h - 5, 5)
-    b.disk(iron.face, u, h - 5, 3)
-    b.d(iron.light, u, h - 5, 1, 1)
-  }
-})
-
-// Umbrellas of people who thought that they would come back this way.
-const stand = piece(24, 40, (b, w, h) => {
-  for (const [x, lean, tone] of /** @type {[number, number, string][]} */ ([
-    [8, -2, '#4f6a94'],
-    [13, 1, cloth.face],
-    [17, 4, '#4f8a80'],
-  ])) {
-    b.line(ink, x, h - 14, x + lean, 9, 4)
-    b.line(tone, x + 1, h - 14, x + lean + 1, 10, 2)
-    b.d(ink, x + lean, 3, 2, 7)
-    b.d(wood.light, x + lean - 2, 2, 4, 2)
-  }
-  slab(b, 3, h - 18, 18, 18, brass)
-  for (const v of [h - 13, h - 7]) b.d(brass.dark, 4, v, 16, 1)
-})
 
 // The armchair of the Reading Room, worn where a head and two elbows have been.
 const armchair = piece(34, 36, (b, w, h) => {
@@ -115,12 +80,10 @@ const readingLamp = piece(
 export const fields = [
   // The first field: a rod over the gap, and what has bitten so far.
   at(165, 35, angler({ reach: 62, long: 150 })),
-  at(197, 30, { ...stand, dx: 4 }),
 
   // The hall.
   post({ at: [172, 186, 43, 53] }),
   at(190, 55, desk),
-  at(194, 55, trolley),
 
   // The Reading Room: a chair, a lamp and nothing to do.
   at(201, 40, { ...readingLamp, dx: 5 }),

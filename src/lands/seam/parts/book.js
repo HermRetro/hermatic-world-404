@@ -72,7 +72,7 @@ const lightsIn = (w) =>
   w.awake.flatMap((it) => {
     if (!it.kind.light || !w.here(it) || it === w.carried) return []
     return [it.kind.light(it, w) ?? []].flat().map(({ x, y }) => ({ x, y, by: it }))
-  })
+  }).concat(w.gear.tools.pocket.lights().map(({ x, y }) => ({ x, y, by: w.hero })))
 
 const on = (it, w) =>
   w.boxes.find(

@@ -17,8 +17,11 @@ const [ink, dark, wood, face, light, rim] = [
 ]
 
 const kind = {
+  always: true,
   layer: 1,
-  reach: 16,
+  reach: 14,
+  touchedBy: { bobbin: true, key: true },
+  acceptsTool: (it) => !(it.land.state.whole > 0),
   start(it, w) {
     it.up = 0
     it.at = w.hero?.x ?? 0

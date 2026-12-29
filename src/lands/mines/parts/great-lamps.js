@@ -81,10 +81,13 @@ function moths(it, b, w) {
 const real = {
   layer: -2,
   reach: 5,
+  touchedBy: { bobbin:(it,w) => real.use(it,w) },
   start(it) {
     it.flared = it.reached = -99
   },
-  prompt: () => 'Touch',
+  // A lamp has its own hook. Reaching toward the one beside it should
+  // never hide a closed shell.
+  prompt: (it,w) => Math.abs(w.hero.x - it.x) <= 8 ? 'Touch' : null,
   wants: () => null,
   use(it, w) {
     it.reached = w.time
@@ -177,9 +180,13 @@ function make(more) {
     },
     ...more,
   })
-  const { prompt, use } = one.kind
+  const { prompt, use, touchedBy, acceptsTool } = one.kind
   Object.assign(one.kind, {
     first: (it, w) => (isDark(it, w) ? 12 : 0),
+    // A gust rocks the row. The shell clings to its hook, or hops if awake.
+    acceptsTool: (it,w,tool) => hung(it) ? tool === 'umbrella' && onHook(it) && !isDark(it,w) : acceptsTool(it,w),
+    touchedBy: { ...touchedBy, umbrella: (it,w,h,tool) =>
+      hung(it) ? it.kind.use(it,w,h) : touchedBy.umbrella(it,w,h,tool) },
     prompt(it, w) {
       if (!hung(it)) return prompt(it)
       if (it.flight < 1) return null

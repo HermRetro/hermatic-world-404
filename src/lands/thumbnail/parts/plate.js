@@ -34,6 +34,8 @@ const kind = {
   always: true,
   layer: -1,
   reach: 20,
+  touchedBy: { key: true, bobbin: true },
+  toolPoint: (it) => ({ x: it.x, y: it.y + it.long - 3 }),
   sign: { x: 0, y: -14 },
   start(it) {
     it.left = 0

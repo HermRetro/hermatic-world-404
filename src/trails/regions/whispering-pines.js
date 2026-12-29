@@ -1,3 +1,6 @@
+// The owl sits on the right end of the winch beam when it comes home.
+export const winch = { x: -1485, height: 74, perch: -1464 }
+
 export default {
   id: 'whispering-pines',
   name: 'Whispering Pines',
@@ -8,11 +11,11 @@ export default {
   profile: [
     [132, 130, 140, 92],
     [126, 157, 170, 170],
-    [133, 121, 150, 190],
-    [190, 167, 167, 200],
-    [209, 221, 184, 196],
+    [150, 121, 150, 190],
+    [190, 167, 167, 167],
+    [179, 206, 184, 196],
   ],
-  hearths: { 'main:-16': -1674, 'main:-8': -904 },
+  hearths: { 'main:-16': -1705, 'main:-8': -904 },
   camps: [-24, -16, -8],
   trails: [
     {
@@ -39,6 +42,6 @@ export default {
   ],
   passages: [{ from: -19, trail: 'root-hollow', to: -9 }],
   bells: [],
-  stags: [-2129, -1340, -1032],
+  stags: [-2465, -1644, -683],
   kingfishers: [],
 }

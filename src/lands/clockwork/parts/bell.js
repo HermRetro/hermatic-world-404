@@ -114,6 +114,9 @@ const kind = {
   layer: -3,
   reach: 10,
   sign: { x: 24, y: 30 },
+  touchedBy: {bobbin:true,key:true,fork:true},
+  acceptsTool: (it,w,tool)=>tool==='key' || it.wait<=0,
+  toolPoint: (it)=>({x:it.x, y:it.y-51}),
   start(it, w) {
     Object.assign(it, {
       count: 0,
@@ -219,6 +222,8 @@ function marks(it, b, x, y, w, t) {
     emit(b.ctx, x - 28 + Math.min(11, it.lit - 1) * 5, y - 6, 26, 0xffd28a, 0.8)
   // The bright one: it trembles as long as there is time.
   const ready = it.late > 0
+  if (ready) for (let n=0;n<Math.ceil(it.late);n++)
+    b.d(cream,x+32+2*n,y-1,1,2)
   const u = x + 32 + (ready && !w.reduced ? R(Math.sin(t * 14)) : 0)
   b.d(ink, u - 2, y - 11, 6, 9)
   b.d(ready || it.lit === 13 ? '#ffffff' : rim, u - 1, y - 10, 4, 7)

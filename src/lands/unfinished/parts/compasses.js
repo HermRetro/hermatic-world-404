@@ -59,14 +59,21 @@ const kind = {
 
     const h = w.hero
     const near = Math.abs(h.x - it.x) < 420 && Math.abs(h.y - it.homeY) < 130
-    const spot = near && !circle.real && !circle.turn && hasInk(w) ? still(it, h) : null
+    const print = w.gear.tools.pocket.print
+    const copy =
+      print && Math.abs(print.y - it.homeY) < 3 && print.x > it.range[0] && print.x < it.range[1]
+        ? print.x
+        : null
+    const spot = near && !circle.real && !circle.turn && hasInk(w) ? (still(it, h) ?? copy) : null
     const fresh = spot !== null && (circle.gone || Math.abs(spot - it.centre[0]) > 24)
     if (it.turn) return draw(it, w, dt, fresh && Math.abs(spot - it.at) < 4, circle)
-    const side = Math.sign(middle(it) - h.x) || -1
+    const centre = fresh ? spot : h.x
+    const side = Math.sign(middle(it) - centre) || -1
     const how = goal(it, w, near, fresh, circle)
-    it.lean += ((how ? Math.sign(h.x - it.x) * 3 : 0) - it.lean) * Math.min(1, dt * 5)
-    const to = how ? clamp(h.x + side * far[how], it.homeX, it.range[1] + 40) : it.homeX
-    if (stalk(it, w, to, dt) && how === 'draws' && h.sit > 0.7) begin(it, w, spot, circle)
+    it.lean += ((how ? Math.sign(centre - it.x) * 3 : 0) - it.lean) * Math.min(1, dt * 5)
+    const to = how ? clamp(centre + side * far[how], it.homeX, it.range[1] + 40) : it.homeX
+    if (stalk(it, w, to, dt) && how === 'draws' && (h.sit > 0.7 || spot === copy))
+      begin(it, w, spot, circle)
   },
   paint(it, b, w) {
     const [p, q] = it.feet

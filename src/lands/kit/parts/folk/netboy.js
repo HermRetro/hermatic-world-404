@@ -1,6 +1,6 @@
 import { ink, cream } from '../../../../art/brush.js'
 import { folk } from './folk.js'
-import { pattern, head, legs, arm, skins, hairs, dyes } from './figure.js'
+import { pattern, head, skins, hairs, dyes } from './figure.js'
 
 const shirt = pattern(-6, -14, [
   '...KKKKKKK...',
@@ -68,7 +68,7 @@ const swing = [
   [-16, -34],
   [-17, -34],
   [-17, -33],
-  [6, -42],
+  [13, -42],
   [19, -14],
   [20, -3],
   [20, -3],
@@ -101,24 +101,21 @@ export const netboy = folk({
       [-4, -11],
       [3, -11],
     ],
-  },
-  draw(b, p) {
-    const [x, y] = p.act === 'work' ? swing[p.n] : [-16, -32]
-    const down = x > 10
-    const front = x > 0
-    if (!front) net(b, 2, -10, x, y, true)
-    legs(b, p, {
-      y: -7,
-      wide: 3,
-      cloth: [skins.pale.F, skins.pale.f],
-      boot: ['#a45658', '#603449'],
-      toe: 2,
-    })
-    if (p.act !== 'ask') arm(b, [-4, -11], [-6, -8], [-3, -6], sleeve, skins.pale)
-    shirt(b)
-    face(b, down && !p.seen ? { ...p, gaze: Math.max(-1, p.gaze - 1) } : p)
-    if (front) net(b, 5, -10, x, y, y < -20)
-    const hand = p.act === 'ask' ? [13, -12] : front ? [8, -11] : [4, -9]
-    arm(b, [3, -11], [7, -8], hand, sleeve, skins.pale)
+    work(n, at) {
+      const [x, y] = swing[n]
+      // The pole passes behind the cap on the backswing and into
+      // the near hand as the hoop comes down.
+      if (x < 0) {
+        const [hx, hy] = at(-13, 2)
+        return { far: [-13, 2], behind: (b) => net(b, hx, hy, x, y, true) }
+      }
+      const v = y < -20 ? -3 : 1
+      const [hx, hy] = at(6, v)
+      return {
+        near: [6, v],
+        gaze: x > 14 ? -1 : 1,
+        prop: (b) => net(b, hx, hy, x, y, y < -20),
+      }
+    },
   },
 })

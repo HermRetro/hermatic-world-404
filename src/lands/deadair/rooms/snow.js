@@ -5,7 +5,6 @@ import { programmed } from './programmed.js'
 export const snow = programmed({
   at: [2, 4],
   name: 'First Snow',
-  // The squares of a sign that nobody reads on one channel alone.
   fine: ['island', 'low'],
   map: `
 ##::::::################################
@@ -30,50 +29,20 @@ export const snow = programmed({
 ########################################
 `,
   shows: {
-    weather: {
-      at: [10, 3],
-      map: `
-%             %       %
-      %%                %
-      %           %     %
-      %           %
-      %   %         %
-`,
-    },
     serial: {
       at: [2, 0],
       map: `
     __
 
 __
-              %      %          %
-    __  %           %     %
-                %   %             %
-           %                    %
-____    %             %    %
+
+    __
+
+
+____
 
 
     __
-`,
-    },
-    nature: {
-      at: [10, 3],
-      map: `
-    %              %%
-   %      %
-%%              %        %
-          % %
-    %        %        % %
-`,
-    },
-    quiz: {
-      at: [10, 3],
-      map: `
-          %    %     %      %
-                %          %
-  %       %
-%        %      %          %
-               %     %      %
 `,
     },
     then: {

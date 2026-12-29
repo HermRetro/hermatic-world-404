@@ -45,10 +45,7 @@ const sewing = stands(
       b.d(ink, 13 - u + 7, top - 4 + v, 1, 13)
       b.d(u % 7 < 4 ? '#ead9b4' : '#2b5b86', 13 - u + 7, top - 3 + v, 1, 11)
     }
-    folded(b, 50, top, 16, ['#2b5b86', '#ead9b4', silk[2]])
-    // Pins, and the scissors on their nail.
-    b.disk(silk[1], 55, top - 15, 3, 2)
-    for (const u of [-2, 0, 2]) b.d(pale[2], 55 + u, top - 19, 1, 3)
+    // The last handspan of the table is for Nell's page.
   },
   { layer: -2 },
 )
@@ -125,7 +122,6 @@ const loftWall = [
     b.d(ink, 4, h - 10, 32, 1)
     for (const u of [9, 28]) b.d(brass[1], u, h - 15, 3, 15)
     b.d(brass[2], 18, h - 12, 4, 4)
-    folded(b, 11, h - 16, 16, [silk[2], '#ead9b4'])
   }),
 ]
 

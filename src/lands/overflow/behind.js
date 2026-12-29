@@ -7,6 +7,7 @@ import { ink, turned } from './behind/near.js'
 import { oldPage } from './behind/old-page.js'
 import { pointer } from './behind/pointer.js'
 import { street } from './behind/street.js'
+import { visitor } from './behind/visitor.js'
 import { whale } from './behind/whale.js'
 import { air, heaps, seas } from './look/far.js'
 
@@ -160,6 +161,7 @@ export const behind = {
 
     // Before them.
     oldPage({ on: 'between', x: -640, y: 3600 }),
+    visitor({ on: 'between', x: -760, y: valley }),
     drift({
       on: 'between',
       things: [

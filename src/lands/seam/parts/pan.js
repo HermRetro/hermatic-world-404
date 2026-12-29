@@ -42,13 +42,16 @@ const kind = {
   start(it) {
     it.x = it.land.left + middle
     it.y = hemAt(it.land, hooks[it.land.kept.hook])
+    // A save remembers the selected hook. Put both ends of a loaded
+    // chain there even when the game was closed during the lift.
+    if (it.land.kept.pan) it.land.state.low = it.y
     it.weighs = false
     it.eased = lingers
     it.haste = haste.from
     it.swing = 0
     it.run = 0
   },
-  box: (it) => ({ left: it.x - wide / 2, right: it.x + wide / 2, top: it.y, bottom: it.y + tall }),
+  box: (it) => ({ left: it.x - wide / 2, right: it.x + wide / 2, top: R(it.y), bottom: R(it.y) + tall }),
   step(it, w, dt) {
     const { land } = it
     const { kept, state } = land
@@ -72,7 +75,10 @@ const kind = {
     it.eased = weighs ? 0 : it.eased + dt
     const row = it.eased < lingers ? hooks[kept.hook] : rests
     const before = state.low
-    const there = hangTo(w, land, row, dt, it.haste)
+    // A full dish tows the water with it. A faster wave would leave the
+    // fish in the air, releasing the brake in the middle of a lift.
+    const coupled = weighs && Math.abs(state.low - it.y) <= 2
+    const there = hangTo(w, land, row, dt, coupled ? pace : it.haste)
     it.haste = state.low === before ? haste.from : Math.min(haste.most, it.haste + haste.more * dt)
     if (state.low !== before)
       w.hold('water', { id: 'hem', pitch: 0, gain: 0.5, x: it.x, y: state.low, range: 600 })
@@ -141,7 +147,22 @@ export const pan = () => ({ kind, id: 'pan', x: 0, y: 0, w: wide, h: tall, free:
 
 // ---- the wheel
 
+function choose(it, w, way) {
+  const { kept } = it.land
+  const next = Math.max(0, Math.min(hooks.length - 1, kept.hook + way))
+  if (next === kept.hook) {
+    w.noise('locked', it.x, it.y - 20)
+    return 'locked'
+  }
+  kept.hook = next
+  w.save()
+  w.noise('ratchet', it.x, it.y - 20)
+  return 'operate'
+}
+
 const winch = {
+  touchedBy: { bobbin: (it, w) => choose(it, w, -1), key: (it, w) => choose(it, w, 1) },
+  toolPoint: (it) => ({ x: it.x, y: it.y - 24 }),
   both: true,
   start(it) {
     it.turn = 0
@@ -154,7 +175,6 @@ const winch = {
   prompt: () => 'Turn',
   use(it, w, h) {
     h.vx = 0
-    const { kept } = it.land
     h.hold = {
       kind: 'winch',
       stance: 'crank',
@@ -171,15 +191,7 @@ const winch = {
         her.hold.turn = it.turn
         // One press, one hook, however long.
         const way = Number(!!input.up) - Number(!!input.down)
-        if (way && way !== it.last) {
-          const next = Math.max(0, Math.min(hooks.length - 1, kept.hook + way))
-          if (next === kept.hook) w.noise('locked', it.x, it.y - 20)
-          else {
-            kept.hook = next
-            w.save()
-            w.noise('ratchet', it.x, it.y - 20)
-          }
-        }
+        if (way && way !== it.last) choose(it, w, way)
         it.last = way
       },
     }

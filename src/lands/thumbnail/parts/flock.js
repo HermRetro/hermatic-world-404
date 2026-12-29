@@ -13,7 +13,7 @@ const [west, east] = [171.2, 189]
 // Whoever has a hand on the chain of a lamp is not to be trusted.
 const wary = 8 * size
 const speeds = { graze: 26, shy: 48, flee: 62, sneak: 30 }
-const apart = 21
+const apart = 34
 const crouches = 14
 // So long it waits for her to turn round once more before it is home.
 const patience = 25
@@ -53,7 +53,14 @@ function startle(it, w, flock) {
   const h = w.hero
   const gap = it.x - h.x
   const runs = Math.abs(h.vx) > 110 && h.vx * gap > 0
-  if (!runs || Math.abs(gap) > 110 || Math.abs(h.y - it.y) > 60 || h.ground === it) return
+  if (
+    !runs ||
+    w.time < flock.scare?.called ||
+    Math.abs(gap) > 110 ||
+    Math.abs(h.y - it.y) > 60 ||
+    h.ground === it
+  )
+    return
   const way = Math.sign(h.vx)
   if (flock.scare?.way !== way || w.time > flock.scare.until - crouches + 1)
     w.noise('scuttle', it.x, it.y)
@@ -109,6 +116,16 @@ function graze(it, w, dt) {
   if (!way) return
   it.dir = way
   const next = it.to + way * it.speed * dt
+  // Hold a place in line. At lamp edges two can be crowding onto
+  // the very last block. Let the leader move first.
+  const others = mates(it)
+  const space = Math.min(apart, (flock.right - flock.left) / Math.max(1, others.length - 1))
+  if (
+    others.some((one) => one !== it && (one.to - it.to) * way > 0 && (one.to - next) * way < space - 2)
+  ) {
+    it.goes = false
+    return
+  }
   const foot = footAt(it, w, next)
   if (foot !== it.y) {
     if (w.ticks % 4 === 0) w.glide(it, it.x, it.y + Math.sign(foot - it.y) * 4)
@@ -192,6 +209,15 @@ function hide(it, w) {
   if (home) it.y = footAt(it, w, it.x)
 }
 
+// A whistle calls the sheep towards the traveller. A gust sends
+// them the other way. They will still never step into light.
+function callFrom(it, w, h, tool) {
+  const flock = meadow(it.land, w, it.y)
+  const way = (Math.sign(h.x - it.x) || -h.dir) * (tool === 'flag' ? 1 : -1)
+  flock.scare = { way, until: w.time + crouches, called: w.time + 1.4 }
+  w.noise('scuttle', it.x, it.y)
+}
+
 const kind = {
   always: true,
   layer: 1,
@@ -237,7 +263,14 @@ const kind = {
     it.away || it.out
       ? null
       : { left: it.x - size, right: it.x + size, top: it.y - block, bottom: it.y, ledge: true },
-  prompt: (it) => (it.away || it.out ? null : 'Tap'),
+  reach: 3,
+  prompt: (it, w) => (w.carried || it.away || it.out ? null : 'Tap'),
+  touchedBy: {
+    fork: true,
+    flag: callFrom,
+    umbrella: callFrom,
+  },
+  acceptsTool: (it) => !it.out && !it.away,
   // One can hear what one cannot see.
   use(it, w) {
     it.tapped = w.time

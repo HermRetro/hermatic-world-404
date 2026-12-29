@@ -43,14 +43,21 @@ const sleepers = {
   layer: 3,
   start: (it) => (it.up = 0),
   hear(it, w, { name }) {
-    if (name !== 'tune:ember' || w.kept(it)) return
+    if(w.kept(it))return
+    if(name==='fork-hum') {
+      it.warm=w.time+1.6
+      w.noise('tune:ember',it.x,it.y,{notes:2,soft:true})
+    }
+    if (name !== 'tune:ember') return
     done(w, it, { x: it.x + it.crack[0], y: it.y + it.crack[1], sets: 'moths' })
     w.noise('moth', it.x, it.y)
     w.glance(it.x + it.crack[0], it.y, 1.6)
   },
   step(it, w, dt) {
-    const goal = w.kept(it) ? 1 : 0
-    it.up = w.reduced ? goal : Math.min(goal, it.up + dt * 0.45)
+    // A wrong hum opens a thin seam. Only the whole tune moves
+    // the cloud of wings to the amber cell.
+    const goal = w.kept(it) ? 1 : it.warm > w.time ? 0.22 : 0
+    it.up = w.reduced ? goal : it.up+Math.min(dt*0.45,Math.max(-dt*0.45,goal-it.up))
   },
   light: (it) =>
     it.up > 0.5 ? { x: it.x + it.crack[0], y: it.y + it.crack[1], radius: 84 * it.up } : null,

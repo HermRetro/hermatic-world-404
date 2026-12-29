@@ -16,6 +16,15 @@ const under = (it, w) => {
 
 const kind = {
   returns: true,
+  toolPoint:it=>({x:it.x,y:it.y-2}),
+  acceptsTool:it=>it.state==='shut',
+  touchedBy: {
+    bobbin(it,w) {
+      if(!it.holds) it.on=bears+0.1
+      w.call(it.holds?'knock':'creak',it.x,it.y,it,100)
+      return 'operate'
+    },
+  },
   layer: 0,
   start(it) {
     it.state = 'shut'

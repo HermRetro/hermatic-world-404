@@ -124,7 +124,7 @@ const bell = {
 }
 
 export const pier = [
-  trinket({ id: 'bowls', col: 89.2, floor: 45, ...bowls }),
-  trinket({ id: 'rod', col: 92, floor: 45, ...rod }),
-  trinket({ id: 'pier-bell', col: 90.9, floor: 45, ...bell }),
+  trinket({ id: 'bowls', col: 89, floor: 45, reach: 1, touchedBy: { fork: true }, ...bowls }),
+  trinket({ id: 'rod', col: 92.6, floor: 45, reach: 1, touchedBy: { bobbin: true }, ...rod }),
+  trinket({ id: 'pier-bell', col: 90.55, floor: 45, reach: 3, touchedBy: { bobbin: true, fork: true }, ...bell }),
 ]

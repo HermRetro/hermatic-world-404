@@ -1,6 +1,6 @@
 import { mood, since, luck, beat, breath, pleases, startling, nearest } from './being.js'
 import { animal, blinks } from './manners.js'
-import { cast, hull, limb, sided } from './art.js'
+import { footingAt, cast, hull, limb, sided } from './art.js'
 import { ink, plum, rose, cream } from '../../../../art/brush.js'
 import { bring, stand, walkTo, face, clamber, footing, sees } from '../../steer.js'
 import { loose } from './mouths.js'
@@ -8,7 +8,7 @@ import { placesOf, placeBy, send, ponder, climb, soar, fold } from './climb.js'
 
 const wool = [cream, '#e6d3bd', '#c5b6b1', '#857d96']
 
-const trunk = cast(28, 18, 14, (d) => {
+const trunk = cast(28, 18, 14, (d, dye) => {
   hull(
     d,
     [
@@ -28,7 +28,7 @@ const trunk = cast(28, 18, 14, (d) => {
       [-2, -12, -5],
       [3, -13, -8],
     ],
-    ['#d48a59', '#98544e', '#98544e', '#603449'],
+    dye.saddle ?? ['#d48a59', '#98544e', '#98544e', '#603449'],
     1,
   )
   d(cream, -3, -13, 4, 1)
@@ -191,12 +191,13 @@ const kind = animal('goat', {
     const kick = it.butt > 0 ? 4 : 0
     // Neck, bell and head.
     const hx = u + kick
-    const hy = -5 + v - bob
+    const hy = lies ? -5 : -5 + v - bob + (it.mood === 'eat' ? footingAt(it, hx + 8) - 2 : 0)
     limb(d, wool[1], 5, -15 - bob, hx - 1, hy - 6, 5, 1)
     d(wool[0], 5, -16 - bob, 3, 1)
     d(ink, 7, -10 - bob, 5, 5)
     d('#e9a35e', 8, -9 - bob, 3, 3)
-    d(cream, 8, -9 - bob)
+    d(cream, 8, -9 - bob, 2)
+    d(ink, 9, -7 - bob)
     d(rose, 6, -12 - bob, 5, 1)
     // Whoever steps on it is looked at with one eye.
     const shut = lies ? w.hero.ground !== it && !it.awe : blinks(it, t)
@@ -236,8 +237,8 @@ function legs(d, it, at, tone, late) {
   for (const [n, u] of at.entries()) {
     const a = it.gait * 0.24 + n * 2.7 + late
     const foot = Math.round(u + (it.pace ? Math.sin(a) * 3 : 0))
-    const lift = it.pace ? Math.max(0, Math.round(Math.cos(a) * 2)) : 0
-    limb(d, tone, u, -8, foot, -4 - lift, 2, 1)
+    const lift = (it.pace ? Math.max(0, Math.round(Math.cos(a) * 2)) : 0) - footingAt(it, foot)
+    limb(d, tone, u, -9, foot, -4 - lift, 2, 1)
     d(ink, foot - 1, -2 - lift, 4, 2)
     d(plum, foot, -2 - lift, 2, 1)
   }

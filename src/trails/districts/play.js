@@ -44,8 +44,7 @@ export function ageOf(g, id) {
   return (g.world.ticks - last.tick) / 120
 }
 
-export function interact(g) {
-  const site = siteAt(g)
+export function interact(g, site = siteAt(g), tool = '') {
   if (!site) return
   const completed = g.errands.has(site.id)
   const blocked = site.requires && !g.errands.has(site.requires)
@@ -53,6 +52,11 @@ export function interact(g) {
     site,
     label: completed ? 'Look' : blocked ? 'Inspect' : site.label,
     run() {
+      const work = g.wild?.lands?.get('road')?.state.fittings?.get(site.id)
+      if (!completed && !blocked && work && !work(g, tool)) {
+        g.duration = 0
+        return 'operate'
+      }
       g.notice = completed ? site.after : blocked ? site.hint : site.notice
       g.duration = 3.6
       if (completed) return 'look'

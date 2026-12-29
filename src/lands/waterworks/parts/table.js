@@ -122,6 +122,7 @@ const kind = {
 }
 
 const small = {
+  touchedBy: {key:true,bobbin:true},
   layer: -1,
   reach: 12,
   start(it) {
@@ -156,6 +157,10 @@ const small = {
     const [x, y] = [R(it.x), R(it.y) - 13]
     const live = w.on(it.land, 'jar-table')
     const [from, to] = controls[it.moves]
+    // A spindle joins the handle to the underside of the model.
+    d(ink,x-4,y-14,9,10)
+    d(brass.dark,x-3,y-13,7,9)
+    d(brass.light,x-2,y-13,2,8)
     // Its plate says from where to where.
     d(ink, x - 20, y - 6, 41, 13)
     d('#163a48', x - 19, y - 5, 39, 11)

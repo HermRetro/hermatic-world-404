@@ -1,6 +1,8 @@
 import { corner } from '../lattice.js'
 import { dots } from '../look/dots.js'
 import { done } from '../../kit/parts/finds/done.js'
+import { sizeOf, stamp } from '../look/stamps.js'
+import { missingStamp } from './stamps.js'
 import { ask } from './focus.js'
 
 // One block on the terrace stays a block whatever light there is. It sounds hollow. Once somebody has worked out
@@ -23,6 +25,9 @@ const kind = {
   always: true,
   layer: 3,
   reach: 12,
+  first: (it, w) => ((it.x - w.hero.x) * w.hero.dir > 0 ? 12 : 0),
+  touchedBy: { fork: true },
+  toolPoint: (it, w) => ({ x: it.x + Math.sign(w.hero.x - it.x) * 17, y: it.y - 49 }),
   sign: { x: 0, y: 26 },
   start(it) {
     it.at = -99
@@ -58,7 +63,24 @@ const kind = {
         b.d(one, x + shake, y + n * 32, 32, 32)
         b.d(edge(one), x + shake, y + n * 32, 1, 32)
       }
-      return b.d('#e2d587', x + shake, y, 32, 4)
+      b.d('#e2d587', x + shake, y, 32, 4)
+      // Each shutter opens with a photograph. Knocking makes the
+      // next missing picture rise directly out of the block.
+      for (let n = 0; n < 5; n++) {
+        const u = x + 4 + n * 5 + shake
+        b.d('#54465c', u, y + 13, 4, 6)
+        b.d(it.land.kept.stamps.includes('jlhcs'[n]) ? '#ffe0a0' : '#8b794b', u + 1, y + 14, 2, 3)
+      }
+      if (w.time - it.knocked < 3.2) {
+        const picture = missingStamp(it, w)
+        const [width, height] = sizeOf(picture, 1)
+        const u = x + 16 - width / 2
+        b.d('#372b42', u - 3, y - height - 19, width + 6, height + 6)
+        b.d('#ffcc87', u - 2, y - height - 18, width + 4, height + 4)
+        stamp(b, picture, u, y - height - 16, 1)
+        for (const v of [5, 10]) b.d('#ffe0a0', x + 15, y - v, 2, 2)
+      }
+      return
     }
     const age = (w.time - it.at) / long
     const size = [16, 8, 4, 4][Math.min(3, Math.floor(age * 4))]

@@ -1,6 +1,5 @@
-import { alive } from '../../kit/screen/alive.js'
 import { xOf, yOf } from '../places.js'
-import { channelOf, stands } from '../channels.js'
+import { stands } from '../channels.js'
 
 // Figures built from squares, three across and five down.
 const shapes = [
@@ -17,18 +16,6 @@ export function figure({ d }, n, x, y, size, ink) {
   for (const [j, row] of rows[n - 1].entries())
     for (const [i, sign] of [...row].entries())
       if (sign === '#') d(ink, x + i * size, y + j * size, size, size)
-}
-
-const size = 32
-const large = rows.map((_, n) =>
-  alive(3 * size, 5 * size, (b) => figure(b, n + 1, 0, 0, size, '#000'), { grain: 4, seed: n }),
-)
-
-/** For a second after a change the number of the channel stands in the air, made of its own snow. */
-export function numeral(ctx, { ox, oy, W, H, w, land }) {
-  const since = w.time - land.state.turned
-  if (since < 0.3 || since > 1.5) return
-  large[channelOf(land.state) - 1](ctx, ox + W / 2, oy + H / 2 - 10)
 }
 
 // Where the floor of the hall is open. Both ends of it have a rim of iron that stays while the ground is gone.

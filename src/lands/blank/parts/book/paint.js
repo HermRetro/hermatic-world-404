@@ -3,7 +3,10 @@ import { still } from '../../../kit/paint/decor.js'
 import { speck } from '../../../kit/paint/raster.js'
 import { ink } from '../line/paint.js'
 import { size } from '../../../kit/tiles.js'
-import { across, down, opposite, pane, picture, windows } from '../../look/places.js'
+import { frames } from '../../look/frames.js'
+import { sign } from '../windows/shutters.js'
+import { level, falling, rising } from '../line/strokes.js'
+import { across, down, opposite, pane, picture } from '../../look/places.js'
 import { leaves, tall, wide } from './leaves.js'
 import { lift, open, standing } from './ground.js'
 
@@ -114,13 +117,19 @@ export function paintLeaf(b, { land, w, t, ox, oy, W, H }, desk) {
   b.d(paper[1], l, top + highAll - 3, wideAll, 3)
   // The place it will stand in: another paper, with the window behind it and the lines that end there.
   b.d('#fff3bb', x, y, long, high)
-  ghost(b, x, y, cell, from, seen)
+  ghost(b, x, y, cell, from, seen, desk.revealed)
   for (let v = 0; v <= tall; v++) b.d('#f0dfa0', x, y + v * cell, long, 1)
   for (let u = 0; u <= seen; u++) b.d('#f0dfa0', x + u * cell, y, 1, high)
-  const arrives = (col, v) => land.state.line.at(col, picture.top + v)
+  const { line } = land.state
   for (let v = 0; v < tall; v++) {
-    if (!from && arrives(picture.left - 1, v)) tick(b, x - 9, y + v * cell)
-    if (from + seen === wide && arrives(picture.right, v)) tick(b, x + long + 2, y + v * cell)
+    const left = !from && reaches(line, v, -1)
+    const right = from + seen === wide && reaches(line, v, 1)
+    const z = y + v * cell
+    if (left) tick(b, x - 9, z)
+    if (right) tick(b, x + long + 2, z)
+    if (desk.revealed && (left || right)) {
+      for (let u = 0; u < seen; u++) b.d('#84b4b0', x + u * cell + 2, z, cell - 4, 1)
+    }
   }
   for (let v = 0; v < tall; v++)
     for (let u = from; u < from + seen; u++)
@@ -147,13 +156,37 @@ const tick = (b, x, y) => {
   b.d(soft, x + 1, y + 2, 2, 1)
 }
 
-// The window behind the paper shows through here as well: a hint of what the drawing is good for.
-function ghost(b, x, y, cell, from, seen) {
-  for (const [col, row] of Object.values(windows)) {
+// Where the ink meets the page, including lines that arrive at
+// the lower end of a diagonal.
+export function reaches(line, v, side) {
+  const c = side < 0 ? picture.left - 1 : picture.right
+  const r = picture.top + v
+  return !!(
+    line.at(c, r) & (level | (side < 0 ? rising : falling)) ||
+    line.at(c, r - 1) & (side < 0 ? falling : rising)
+  )
+}
+
+// The window behind the paper shows through here as well.
+// The cut and sill stand out when the glass is held against the leaf.
+function ghost(b, x, y, cell, from, seen, revealed) {
+  for (const { front: col, row, cut } of frames) {
     const [u, v] = [col - picture.left, row - picture.top]
     if (u + pane.wide <= 0 || u >= wide || v < 0 || v + pane.tall > tall) continue
     const [a, z] = [Math.max(from, u), Math.min(from + seen, u + pane.wide)]
-    if (z > a) b.d('#fdf9dc', x + (a - from) * cell, y + v * cell, (z - a) * cell, pane.tall * cell)
+    if (z <= a) continue
+    const edge = x + (a - from) * cell,
+      top = y + v * cell
+    const w = (z - a) * cell,
+      h = pane.tall * cell
+    b.d(revealed ? '#d6eee0' : '#fdf9dc', edge, top, w, h)
+    b.d(revealed ? '#578e91' : '#f2cc84', edge, top + h - 2, w, 2)
+    const centre = x + Math.round((u - from + pane.wide / 2) * cell)
+    for (const side of [-1, 1]) {
+      const px = centre + side * cell - 3
+      if (px >= edge && px + 7 <= edge + w)
+        sign(b, revealed ? '#42728a' : '#f0d091', cut, px, top + (h >> 1) - 3, 1, side === -1)
+    }
   }
 }
 

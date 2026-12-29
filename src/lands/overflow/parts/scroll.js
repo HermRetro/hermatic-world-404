@@ -62,7 +62,7 @@ function freed(it, w, dt) {
 }
 
 function run(it, w, dt) {
-  const goal = it.rising ? 0 : it.weighed ? it.track : Math.ceil(it.s / notch - 1e-6) * notch
+  const goal = it.rising ? 0 : it.weighed && !it.land.kept.pinned ? it.track : Math.ceil(it.s / notch - 1e-6) * notch
   if (it.sinking && !it.rising && goal === it.s) it.sinking = false
   if (goal === it.s || !(it.rising || it.sinking || it.weighed)) return (it.pace = 0)
   const step = (it.rising ? up : down) * dt
@@ -104,7 +104,20 @@ function jam(it, w, dt) {
   freed(it, w, dt)
 }
 
+// A little brass dog rides the top of the bar. Catch it with thread
+// and it drops into the next notch, even with a weight still aboard.
+function catchBar(it, w) {
+  const { kept } = it.land
+  kept.pinned = !kept.pinned
+  w.call(kept.pinned ? 'clack' : 'snap', it.x - 18, it.y - it.h, it, 160)
+  w.save()
+  return 'operate'
+}
+
 const bar = {
+  touchedBy: { bobbin: catchBar },
+  toolPoint: (it, w) => ({ x: w.hero.ground === it ? w.hero.x : it.x - 18, y: it.y - it.h + 7 }),
+  acceptsTool: (it) => !it.rising && (it.land.kept.pinned || it.weighed || it.sinking),
   always: true,
   layer: -1,
   start(it, w) {
@@ -129,6 +142,7 @@ const bar = {
     const h = w.hero
     it.away = about(it, h) || it.spares?.(h) ? 0 : it.away + dt
     if (it.away > alone && it.s > 0 && !it.weighed) it.rising = true
+    if (it.rising) it.land.kept.pinned = false
     run(it, w, dt)
     // Straw in the track. It makes a little hop over it.
     const over = it.y > it.nest && it.y - it.h < it.nest && it.pace
@@ -144,6 +158,14 @@ const bar = {
     const { x } = it
     const hop = w.reduced || !it.ruffled ? 0 : R(Math.sin(it.s * 0.8))
     cap(b.ctx, x + hop, it.y)
+    const y = R(it.y) - it.h + 7
+    const bolt = x - 18 - (it.land.kept.pinned ? 6 : 0)
+    b.d(ink, x - 22, y - 1, 40, 3)
+    b.d('#b5857f', x - 22, y, 39, 1)
+    b.disk(ink, bolt, y, 5)
+    b.disk(it.land.kept.pinned ? '#ff8a66' : '#ffcc87', bolt, y, 4)
+    b.disk(ink, bolt, y, 2)
+    b.d('#fff3d6', bolt - 2, y - 3, 3, 1)
     emit(b.ctx, x, it.y - it.h, 58, '#c9c8dc', it.pace ? 0.7 : 0.4)
   },
 }
@@ -189,6 +211,14 @@ const track = {
       b.d('#3a3656', x - 21, v, 7, 1)
       b.d('#3a3656', x + 14, v, 7, 1)
     }
+    // The little gable lines up with the pin when the kitchen is level.
+    const sill = top + 10 * size + 7
+    const copper = Math.abs(it.bar.s - 10 * size) < 1 ? '#fff3bb' : '#b5857f'
+    b.d(ink, x - 23, sill - 5, 13, 11)
+    b.d(copper, x - 21, sill - 3, 9, 7)
+    b.d(ink, x - 18, sill, 3, 4)
+    for (let i=0; i<6; i++) b.d(copper, x - 22 + i, sill - 4 - i, 11 - i*2, 1)
+    b.d(copper, x - 24, sill, 4, 1)
     // The bar is at the top already: a light runs up to it.
     const u = (w.time - it.bar.asked) / 0.9
     if (u >= 0 && u < 1)
@@ -239,6 +269,7 @@ const post = still(20, 34, (b, w, h) => {
 })
 
 const arrow = {
+  touchedBy: { key: true, bobbin: true },
   layer: -1,
   reach: 16,
   start(it) {

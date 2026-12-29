@@ -1,3 +1,4 @@
+import { studying } from './postcard.js'
 import { usual, wide, xOf } from '../line.js'
 
 // Some passengers go by the country and not by a clock: when their piece comes to their carriage they get up,
@@ -26,7 +27,7 @@ export const leavesFor = (letter, room, { there, back = [], home = {}, pace = 60
     { to: [0, 0], ...home, by: back, at: half, name: 'home' },
   ],
   clock(w, land, it) {
-    const out = about(land, letter, room)
+    const out = about(land, letter, room) || studying(w,land,it.name)
     if (it.isOut !== out) {
       // Whoever is met for the first time has been where he is for a while.
       it.since = it.isOut === undefined ? w.time - half : w.time

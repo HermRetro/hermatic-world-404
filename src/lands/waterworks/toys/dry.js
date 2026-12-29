@@ -48,6 +48,9 @@ export const loose = ({
     ...cues(['stone', 0], ['scrape', 1.8]),
     paint({ d, disk }, x, y, u, it) {
       const off = u ? R(11 * Math.min(1, u * 5, (1 - u) * 5)) : 0
+      // A lip of grout ties the loose tile into the course behind it.
+      d(ink,x-10,y-18,20,20)
+      d(dark,x-9,y-17,18,18)
       d(ink, x - 8, y - 16, 16, 16)
       if (off) {
         // Somebody small lives there and was just reading.

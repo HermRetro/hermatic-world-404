@@ -34,7 +34,17 @@ const drips = (it, b, w, t, x, y) => {
   const k = (t * 0.7 + (it.homeX % 7) * 0.13) % 1
   if (k < 0.6) b.d('#a5d8d8', x + 5, y + R(20 * k * k), 1, 2)
 }
-export const dryBook = (options) => load({ name: 'dry-book', w: 16, h: 9, paint: kinds.dry, ...options })
+// Leave a light volume under the leak, or stand with it over her
+// head. Water wicks up its pages. It still fits through the same gap.
+export const dryBook = (options) => load({ name: 'dry-book', w: 16, h: 9, paint: kinds.dry,
+  start(it) { it.soaked=0; it.weight=1 },
+  live(it,b,w,t,x,y) {
+    if(!it.soaked)return
+    const n=R(12*it.soaked)
+    b.d('#5f8ba8',x-4,y-5,n,3)
+    b.d('#a5d8d8',x-5,y-8,n,1)
+    if(it.soaked===1)drips(it,b,w,t,x,y)
+  }, ...options })
 /** Twice as heavy as a dry one, and she feels it. */
 export const wetBook = (options) =>
   load({ name: 'wet-book', w: 16, h: 11, weight: 2, paint: kinds.wet, live: drips, ...options })
@@ -46,6 +56,8 @@ const place = { x: 6, y: -44 }
 const hangs = 40
 const rises = 74
 const tries = 1.5
+
+const heavy=(book)=>book?.what==='wet-book'||book?.soaked===1
 
 const gap = {
   layer: 1,
@@ -73,13 +85,13 @@ const gap = {
     const { has } = it
     const open = w.meets(it)
     // How high the weight wants to be: nearly nothing for a dry book, and that not for long.
-    const goal = open || has?.what === 'wet-book' ? 1 : has && it.held < tries * 0.7 ? 0.32 : 0
+    const goal = open || heavy(has) ? 1 : has && it.held < tries * 0.7 ? 0.32 : 0
     const before = it.up
     it.up += Math.sign(goal - it.up) * Math.min(Math.abs(goal - it.up), dt * (goal === 1 ? 0.8 : 0.35))
     if (R(before * 12) !== R(it.up * 12)) w.noise('chain', it.x + hangs, it.y - 40, { soft: true })
     if (!has) return
     it.held += dt
-    if (has.what === 'wet-book') {
+    if (heavy(has)) {
       if (it.up < 1) return
       release(w, has)
       w.remove(has)
@@ -161,6 +173,15 @@ const damp = {
   layer: -1,
   start: (it) => (it.next = 1),
   step(it, w, dt) {
+    for(const one of w.among.loose) {
+      if(one.what!=='dry-book'||heavy(one)||Math.abs(it.x-one.x)>it.w/2)continue
+      if(one.y<it.y-50||one.y>it.y+2)continue
+      one.soaked=Math.min(1,(one.soaked||0)+dt/2)
+      if(one.soaked===1) {
+        one.weight=2
+        w.noise('splash',one.x,one.y)
+      }
+    }
     if ((it.next -= dt) > 0) return
     it.next = 1.7 + speck(R(w.time * 10), 3, 3)
     w.noise('drip', it.x, it.y - 10, { soft: true })

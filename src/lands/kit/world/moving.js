@@ -7,7 +7,7 @@ export function moving(w) {
 
   /** What rests on a thing: she counts one and what she carries, a crate counts its own weight. */
   w.load = (it) => {
-    let sum = w.hero?.ground === it ? w.hero.weight() : 0
+    let sum = w.gear.tools.pocket.weightOn(it) + (w.hero?.ground === it ? w.hero.weight() : 0)
     for (const other of w.among.loose) if (other.under === it) sum += (other.weight ?? 1) + w.load(other)
     // Far from her everything sleeps, and still weighs as much.
     for (const other of it.freight ?? [])

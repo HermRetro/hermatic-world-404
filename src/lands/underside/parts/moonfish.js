@@ -48,12 +48,18 @@ function swims(b, x, y, dx, dy, wag) {
 
 const kind = {
   always: true,
+  // A whistle at the rim calls the school out early. Follow them.
+  hear(it, w, { name }) {
+    if (name !== 'whistle' || Math.hypot(w.hero.x-it.x,w.hero.y-it.y)>210) return
+    it.summoned = w.time
+    w.noise('bubble',it.x+40,it.y+70)
+  },
   layer: 6,
   start: (it) => (it.moon = null),
   step(it, w) {
     it.moon ??= find(it, 'moon-face')
     ;[it.x, it.y] = [it.moon.x, it.moon.y]
-    const round = Math.floor(w.time / every)
+    const round = Math.floor((w.time-(it.summoned ?? 0)) / every)
     if (round === it.round) return
     it.round = round
     if (w.reduced || Math.hypot(w.hero.x - it.x, w.hero.y - it.y) > 360) return
@@ -63,7 +69,7 @@ const kind = {
     if (!it.moon) return
     for (let n = 0; n < many; n++) {
       // Whoever wants it still sees them all along their way at once.
-      const u = w.reduced ? (n + 0.6) / many : ((t % every) - n * behind) / takes
+      const u = w.reduced ? (n + 0.6) / many : (((t - (it.summoned ?? 0)) % every) - n * behind) / takes
       if (u <= 0 || u >= 1) continue
       const [x, y] = track(u, n)
       const [px, py] = track(Math.max(0, u - 0.02), n)

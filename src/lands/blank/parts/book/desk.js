@@ -4,6 +4,10 @@
 // the Chair there she sits down to it.
 //
 // `land.state.desk` is the table: `open` while she draws, `u` and `v` where the pen is.
+import { equipped } from '../../../../game/inventory.js'
+import { prompts } from '../../../words.js'
+import { boxFits } from '../../../kit/boxes.js'
+import { hand, slideOff } from '../../../kit/parts/loads/holders.js'
 import { ring } from '../../../kit/ring.js'
 import { ink } from '../line/paint.js'
 import { size } from '../../../kit/tiles.js'
@@ -80,6 +84,10 @@ function write(it, w, input, dt) {
   if (input.jump || input.back) return close(it, w)
   if (it.age < 0.2) return
   trace(it, w)
+  if (input.tool && equipped(w) === 'lens') {
+    it.revealed = !it.revealed
+    w.noise('lens-click', it.x, it.y)
+  }
   const held = ways.find(([key]) => input[key])
   if (!held) it.key = null
   else if (it.key !== held[0]) Object.assign(it, { key: held[0], wait: glides.after, go: true })
@@ -111,6 +119,7 @@ function openBook(it, w, h) {
   const to = it.x - 24
   Object.assign(it, {
     open: true,
+    revealed: w.time < it.focus,
     age: 0,
     changed: false,
     key: null,
@@ -195,19 +204,49 @@ function lay(it, w, dt) {
 
 const kind = {
   always: true,
-  reach: 22,
+  reach: 10,
   layer: -1,
+  acceptsTool: (it, w) => !w.hero.old && !it.open,
+  touchedBy: {
+    lens(it, w) {
+      it.focus = w.time + 15
+      w.noise('lens-click', it.x, it.y - 24)
+    },
+  },
   start(it) {
     const { state, kept } = it.land
-    Object.assign(it, { open: false, u: wide - 1, v: 2, view: wide, rise: 0, age: 0, chair: null })
+    Object.assign(it, {
+      open: false,
+      focus: -1,
+      u: wide - 1,
+      v: 2,
+      view: wide,
+      rise: 0,
+      age: 0,
+      chair: null,
+    })
     state.desk = it
     state.shown = state.book.leaf(kept.leaf)
     state.laying = null
   },
   prompt: () => 'Draw',
-  // With something on her head she sets that down first.
-  wants: () => null,
+  // Two dents where the chair legs used to be. Appoint that one
+  // place, so she needn't release a heavy chair on a precise pixel.
+  wants(it, w, one) {
+    if (one.land !== it.land || one.name !== 'chair' || !w.hero.ground || Math.abs(w.hero.y - it.y) > 4)
+      return null
+    return boxFits(w, one, it.x - 32, it.y - one.h, it.x - 16, it.y) ? prompts.place : null
+  },
   use(it, w, h) {
+    const one = w.carried
+    if (one) {
+      if (!kind.wants(it, w, one)) return 'locked'
+      w.carried = null
+      h.carry = false
+      hand(w, one, it.x - 24, it.y)
+      if (!w.reduced) slideOff(one, -1)
+      return 'drop'
+    }
     openBook(it, w, h)
     return 'read'
   },
@@ -239,6 +278,12 @@ const kind = {
     b.d('#b9b4b0', x - 32, y, 16, 1)
     b.d('#e9e4d4', x - 30, y + 1, 12, 1)
     for (const u of [-32, -18]) b.d('#8f8c94', x + u, y, 3, 2)
+    if (w.carried?.name === 'chair' && Math.abs(w.hero.x - x) < 96 && Math.abs(w.hero.y - y) < 40) {
+      for (const u of [-32, -19]) {
+        b.d('#ba7653', x + u, y - 4, 3, 5)
+        b.d('#ffc888', x + u, y - 1, 3, 1)
+      }
+    }
     // The table, in ink, with a drawer.
     b.d(ink, x - 15, y - 22, 34, 4)
     b.d('#fffdf2', x - 13, y - 21, 26, 1)
@@ -252,6 +297,10 @@ const kind = {
     b.d('#fff3bb', x + 1, y - 26, 11, 3)
     for (const v of [-25, -24]) b.d('#d3cdc2', x - 8, y + v, 6, 1)
     if (it.open) return
+    if (w.time < it.focus) {
+      b.d('#4888a2', x + 1, y - 26, 11, 3)
+      b.d('#b8efdc', x + 5, y - 26, 5, 3)
+    }
     // It is not dry.
     b.line(ink, x + 6, y - 27, x + 12, y - 38, 2)
     b.d('#ed965b', x + 12, y - 39, 2, 2)

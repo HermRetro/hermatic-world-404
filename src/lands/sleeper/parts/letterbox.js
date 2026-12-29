@@ -14,7 +14,9 @@ const R = Math.round
 const kind = {
   always: true,
   layer: 1,
-  reach: 13,
+  reach: 9,
+  touchedBy: { key:true, bobbin:true },
+  toolPoint: (it)=>({x:it.x, y:it.y-28}),
   sign: { x: 0, y: -40 },
   start(it, w) {
     it.up = w.on(it.land, 'pole') ? 1 : 0
@@ -29,6 +31,8 @@ const kind = {
   use(it, w) {
     if (heavy(it.land, w)) {
       it.strain = 1
+      const sheets = it.land.things.find(one=>one.name==='washing')
+      if(sheets)sheets.tug=1
       w.call('creak', it.x, it.y - 60, it, 200)
       w.noise('drip', it.x - 40, it.y - 40)
       return 'locked'

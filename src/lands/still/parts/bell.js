@@ -33,6 +33,9 @@ const kind = {
   always: true,
   layer: -2,
   reach: 10,
+  touchedBy: { fork: true, bobbin: true },
+  acceptsTool: (it) => it.land.kept.t < drop.at,
+  toolPoint: (it) => ({ x: it.x, y: it.y - 34 }),
   start: (it) => (it.was = it.land.kept.t),
   step(it, w) {
     const { t, rung } = it.land.kept

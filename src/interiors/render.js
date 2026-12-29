@@ -1,3 +1,4 @@
+import { linksIn } from './mechanisms.js'
 import { ladderCamera, ladderX } from '../scene/camera.js'
 import { marker, touch } from './trail.js'
 import { sanctuary, sanctuaryLife } from '../nature/sanctuary-art.js'
@@ -11,7 +12,7 @@ import { windowViews } from './windows.js'
 import { buildings, buildingLife } from './buildings.js'
 import { forest, forestLife, caverns, lakeLife } from './wilds.js'
 import { ruins, ruinsLife } from './ruins.js'
-import { pack } from '../stream/library.js'
+import { cabinWalls, nearView } from '../lands/road/homes/cabin.js'
 import { observatory, observatoryLife, lens } from './observatory.js'
 
 const R = Math.round,
@@ -79,10 +80,9 @@ export function paintInterior(ctx, view, g, layout, t) {
   const { W, H, night } = layout
   const { place, scope } = g.room
   const b = brush(ctx)
-  const lands = g.wild && pack('lands')
   if (scope !== null) {
     if (!scope.look) lens(ctx, b, layout, g, t)
-    else lands?.nearView(b, g, layout, t)
+    else if (g.wild) nearView(b, g, layout, t)
     if (!touch.matches) marker(b, R(W / 2) + 59, R(H * 0.79) + 17, 0, true)
     return
   }
@@ -104,11 +104,11 @@ export function paintInterior(ctx, view, g, layout, t) {
   interior.windows.paint(b, g, t, ox, oy, W, H)
   ctx.drawImage(interior.layer, -180, -400)
   interior.artist[1](b, g, t)
-  if (place.id === 'cabin') lands?.cabinWalls(b, g, t)
+  if (place.id === 'cabin' && g.wild) cabinWalls(b, g, t)
   for (const gate of place.doors) {
     if (open(g, gate)) threshold(b, gate.x, gate.floor.y)
   }
-  for (const link of place.links) {
+  for (const link of linksIn(g.room)) {
     if (open(g, link)) staircase(b, link)
     else {
       const y = link.top.y + 16
@@ -122,6 +122,16 @@ export function paintInterior(ctx, view, g, layout, t) {
       if (place.id === 'cabin' || place.id === 'ruins')
         for (const x of [47, 58, 284, 307, 444]) b.hanging(x, y, 6 + ((x * 13) % 19))
     }
+  }
+  const cast = g.room.cast
+  if (cast && g.world.ticks - cast.tick < 35) {
+    const { x, y, tool, hit } = cast
+    const c = hit ? cream : '#9284a6'
+    const h = g.hero
+    if (tool === 'bobbin') b.line(c, h.x + h.dir * 7, h.y - 19, x, y)
+    else for (const dy of [-3, 0, 3]) b.line(c, h.x + h.dir * 7, h.y - 19, x, y + dy)
+    b.disk(ink, x, y, 4)
+    b.disk(c, x, y, 3)
   }
   const target = fixture(g)
   if (target && !g.hero.climbing) {

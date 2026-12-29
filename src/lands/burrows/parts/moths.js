@@ -15,7 +15,9 @@ const lampAt = (lamp) => [lamp.x, lamp.y - 55]
 function wish(it, w) {
   const lamp = it.land.things.find((one) => one.name === 'lamp')
   const sight = it.goal ? awake : asleep
-  const lights = w.gear.lights().filter((one) => one.hot)
+  // A cold glint can lead them away too, but loses to the steady flame sooner.
+  const lights = w.gear.lights().filter(one=>one.hot)
+  lights.push(...w.gear.tools.pocket.lights())
   for (const one of w.awake)
     if (one.what === 'lantern' && one.lit) lights.push({ x: one.x, y: one.y - 6, radius: 92 })
   let best = null

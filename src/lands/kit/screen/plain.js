@@ -62,12 +62,13 @@ export function plain() {
   // Only a tint: the picture stays, so that nobody has to look for the ground. A hush makes it fainter.
   function snowed(ctx, picture, one, { ox, oy }, { hush, moved }) {
     const grain = [one.grain, one.grain].flat().slice(0, 2)
+    ctx.globalAlpha = 1 - 0.54 * one.reception
     ctx.globalCompositeOperation = 'multiply'
     lay(ctx, sheetOf(['#2b3657', '#7f8fbf', ...grain]), -ox, -oy)
     ctx.globalCompositeOperation = 'lighter'
     lay(ctx, sheetOf([...one.air, ...grain]), -moved[0], -moved[1])
     ctx.globalCompositeOperation = 'source-over'
-    ctx.globalAlpha = 0.6 * hush * (1 - 0.5 * one.stays)
+    ctx.globalAlpha = (0.6 - 0.27 * one.reception) * hush * (1 - 0.5 * one.stays)
     lay(ctx, sheetOf([...one.air, ...grain]), -moved[0], -moved[1])
     ctx.globalAlpha = 1
     const copy = (x, y, w, h) => w > 0 && h > 0 && ctx.drawImage(picture, x, y, w, h, x, y, w, h)

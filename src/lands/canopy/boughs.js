@@ -23,8 +23,6 @@ export const boughs = [
     root: 43,
     tip: 34,
     row: 11,
-
-    crown: true,
     stout: 1.2,
   }),
   // F, the apple tree.

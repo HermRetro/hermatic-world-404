@@ -35,6 +35,34 @@ export function spell(land, w, text) {
   w.save()
 }
 
+// Carbon paper. The ink can keep one word folded over, still legible when
+// another is read. At a type case she turns the sheet over to use the other side.
+export function copy(it, w, text) {
+  it.land.kept.carbon = text
+  w.call('stamp', it.x, it.y - 8, it, 80)
+  w.save()
+  return 'read'
+}
+
+export function turn(it, w) {
+  const { kept } = it.land
+  const next = kept.carbon || kept.word
+  const before = kept.word
+  kept.word = next
+  return copy(it, w, before)
+}
+
+export function slip(it, b, x, y) {
+  const text = it.land.kept.carbon
+  if (!text || text === wordOf(it.land)) return
+  const length = long(text) + 8
+  const left = Math.round(x - length / 2)
+  b.d('#0e1530', left - 1, y - 19, length + 2, 21)
+  b.d('#d8c5df', left, y - 18, length, 19)
+  b.d('#b27fc4', left, y - 18, 2, 19)
+  spelled(b, text, left + 4, y - 1, 'read')
+}
+
 const readBefore = (it, w) => !!it.old || w.kept(it)
 
 // A line that goes round the word she has, a stitch at a time, once a second.
@@ -83,9 +111,10 @@ function scattered(it, b, w) {
   )
   let top = Infinity
   for (const [n, letter] of [...it.text].entries()) {
-    const y = it.feet[n] + 3
+    const y = it.feet[n]
     top = Math.min(top, y - highOf(letter) / 2)
     drawLetter(b, letter, left + each * (n + 0.5), y, read ? 'read' : 'blue', 2)
+    underline(b, read, left + each * n + 1, y + 1, each - 2)
   }
   if (wordOf(it.land) === it.text)
     stitched(b, w, left - 4, top - 5, left + it.text.length * each + 4, Math.max(...it.feet) + 3)
@@ -139,6 +168,14 @@ const backs = {
 }
 
 const kind = {
+  touchedBy: {
+    ink(it, w) {
+      w.keep(it)
+      it.at = w.time
+      return copy(it, w, it.text)
+    },
+    lens: true,
+  },
   layer: -1,
   reach: 16,
   start(it) {
@@ -164,6 +201,7 @@ const kind = {
     backs[it.on]?.(b, R(it.x), y, wideness, R(it.y) - (it.dy ?? 0))
     spelled(b, it.text, left, y, read ? 'read' : 'blue')
     underline(b, read, left - 1, y + 2, wideness)
+    if (it.land.kept.carbon === it.text) b.d('#b27fc4', left - 4, y - high - 1, 2, high + 5)
     if (wordOf(it.land) === it.text)
       stitched(b, w, left - 4, y - high - 3, left + wideness + 4, y + 6, it.on ? '#9f514b' : undefined)
   },

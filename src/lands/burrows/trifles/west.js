@@ -8,10 +8,10 @@ const R = Math.round
 const flour = ['#eef6e6', '#dfeee0', '#c9b3a8']
 
 const store = [
-  at(29, 29, shake({ id: 'sacks', noise: 'thud', up: 24, dx: 4, colors: flour, count: 12, vy: -20, wide: 34, gravity: 24, life: 1.6, w: 40, h: 26 })), // prettier-ignore
+  at(27, 29, shake({ id: 'sacks', reach:5, noise: 'thud', up: 24, dx: -2, colors: flour, count: 12, vy: -20, wide: 34, gravity: 24, life: 1.6, w: 40, h: 26 })), // prettier-ignore
   at(34, 29, shake({ id: 'sieve', word: 'Shake', noise: 'sand', up: 12, colors: ['#ffcf6d', '#d08a5c', '#ffcc87'], count: 16, vy: 10, wide: 24, gravity: 260 })), // prettier-ignore
   // They have hung here since a summer that was very well thought of.
-  at(23, 29, shake({ id: 'bundles', word: 'Smell', noise: 'inhale', up: 62, colors: ['#9b8cc0', '#ffcf6d', '#f39b9b'], count: 7, vy: 8, wide: 90, gravity: 14, life: 3, w: 40, h: 40 })), // prettier-ignore
+  at(24, 29, shake({ id: 'bundles', reach: 5, word: 'Smell', noise: 'inhale', up: 62, colors: ['#9b8cc0', '#ffcf6d', '#f39b9b'], count: 7, vy: 8, wide: 90, gravity: 14, life: 3, w: 20, h: 40 })), // prettier-ignore
 ]
 
 // Glass, and every one of them a little larger than the one before. Nobody has told her that she may not.
@@ -68,10 +68,10 @@ const back = [
   at(
     29,
     75,
-    echo({ id: 'horned', word: 'Touch', noise: 'cloth', back: 'horn', times: 1, pitch: 0.8, up: 18 }),
+    echo({ id: 'horned', reach: 6, w: 12, word: 'Touch', noise: 'cloth', back: 'horn', times: 1, pitch: 0.8, up: 18 }),
   ),
   at(36, 75, { ...lid, id: 'sock-kettle', dx: 6 }),
-  at(33, 74, flutter({ id: 'last-sock', up: 24, tone: '#7fb6bd', w: 20, h: 20 })),
+  at(33, 74, flutter({ id: 'last-sock', reach:5, up: 24, tone: '#7fb6bd', w: 12, h: 20 })),
 ]
 
 export const west = [store, museum, back]

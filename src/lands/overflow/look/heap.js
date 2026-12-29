@@ -54,16 +54,15 @@ export function heaped() {
     if (!(s.flags & k.solid) || s.stuff !== 4) return
     const top = s.open(0, -1)
     // Deeper in it is too dark to tell them apart.
-    if (!top && (s.chance() < 0.45 || !s.open(0, -2))) return
-    for (let n = 0; n < (top ? 2 : 1); n++) {
-      const x = s.x + s.chance() * 16 - 8
-      // On the ground they lie just deep enough that nobody would stumble over them.
-      const y = top ? s.floor(x - s.x + 8) + 9 + s.chance() * 5 : s.y + s.chance() * 16
-      const which = s.chance()
-      if (which < 0.6) letter(b, s, x, y)
-      else if (which < 0.93) button(b, s, x, y - 4)
-      else key(b, x, y)
-    }
+    if (!top && (s.chance() < 0.74 || !s.open(0, -2))) return
+    if (top && s.chance() < 0.3) return
+    const x = s.x + s.chance() * 16 - 8
+    // Keep the shapes below the letters she can read.
+    const y = top ? s.floor(x - s.x + 8) + 12 + s.chance() * 4 : s.y + s.chance() * 16
+    const which = s.chance()
+    if (which < 0.6) letter(b, s, x, y)
+    else if (which < 0.93) button(b, s, x, y - 4)
+    else key(b, x, y)
   }
   pass.along = 3
   pass.across = 3

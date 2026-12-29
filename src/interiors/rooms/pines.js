@@ -213,6 +213,22 @@ export function forestLife(b, g, t) {
     flicker(b, 504, -210, t, 105)
     garlands(b, true)
     for (const x of [187, 350, 516]) emit(b.ctx, x, -83, 70, undefined, 0.58)
+  } else {
+    const m = g.room.mechanism
+    const follows = m?.glow >= 1 && g.room.floor?.id === 'treehouse'
+    const x = follows ? g.hero.x - g.hero.dir * 20 : 312
+    const y = follows ? g.hero.y - 37 : -177
+    const radius = follows ? 5 : 21 - 16*(m?.glow ?? 0)
+    for(const i of [-1,0,1]){
+      const u = x + i*radius + 3*S(t+i)
+      const v = y - 12 + S(t*3+i)*4
+      b.disk(ink,u,v,4)
+      star(b,u,v,3,'#d5ff72')
+      d(cream,u-1,v-1,3,3)
+    }
+    if(g.world.ticks - m?.tug < 168) {
+      for(let j=0;j<6;j++) star(b,354+j*25,-196-10*S(j*.55),1,'#d5ff72')
+    }
   }
   for (let i = 0; i < (night ? 27 : 14); i++) {
     const x = 322 + S(i * 4 + t * 0.46) * 290,

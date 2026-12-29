@@ -264,6 +264,7 @@ export const lamp = {
     step(it, w, dt) {
       it.turned = Math.min(turning, it.turned + dt)
     },
+    touchedBy:{bobbin:true,lens:true},
     prompt: (it) => (it.west ? null : prompts.turn),
     use(it, w) {
       if (it.west) return

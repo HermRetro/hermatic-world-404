@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { playtest } from '../helpers/playtest.mjs'
 import burrows from '../../src/lands/burrows/index.js'
+import { floorAt } from '../../src/trails/atlas.js'
 import { check } from '../../tools/lands/check.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { open } from '../helpers/land.mjs'
@@ -193,7 +194,9 @@ test('She climbs out of the low water in the basin', () => {
 })
 
 test('The lift brings her down from Root Hollow and up again', () => {
-  const { h, run } = open('burrows', { x: -1240, y: 555 })
+  const trail = 'Root Hollow'
+  const lift = x(127)
+  const { g, h, run } = open('burrows', { x: lift, y: floorAt(lift, trail) - 2 })
   const ride = () => {
     run('use')
     assert.ok(h.ride)
@@ -201,11 +204,13 @@ test('The lift brings her down from Root Hollow and up again', () => {
     run('', 60)
   }
   run('', 30)
+  assert.equal(g.trail, trail)
   ride()
   assert.ok(h.ground && Math.abs(row(h) - 15) < 0.1, 'down in Mole End: ' + row(h))
-  run('left', 60, () => Math.abs(h.x - x(127)) < 4)
+  assert.ok(run('left', 60, () => Math.abs(h.x - lift) < 4))
   ride()
-  assert.ok(h.ground && Math.abs(h.y - 557) < 4, 'up in Root Hollow: ' + h.y)
+  assert.equal(g.trail, trail)
+  assert.ok(h.ground && Math.abs(h.y - floorAt(h.x, trail)) < 2, 'up in Root Hollow: ' + h.y)
 })
 
 test('Through every root and back', () => {

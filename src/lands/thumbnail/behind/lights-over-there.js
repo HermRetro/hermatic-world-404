@@ -22,8 +22,8 @@ const act = {
     const on = !s.w.on(land, it.lamp)
     const foot = groundAt(it, it.x)
     const [body, edge] = airAt(s.w.hour()).far
-    const at = dotAt(s, it.x, foot, 16)
-    dotted(b, s, land, { at, size: 16, rows: ['o', 'b'], inks: { o: on ? '#fff3bb' : mix(edge, body, 0.6), b: mix(body, '#11172f', 0.25) } }) // prettier-ignore
+    const at = dotAt(s, it.x, foot, 8)
+    dotted(b, s, land, { at, size: 8, rows: ['o', 'b', 'b'], inks: { o: on ? '#fff3bb' : mix(edge, body, 0.6), b: mix(body, '#11172f', 0.25) } }) // prettier-ignore
     seenIn(s, land, { left: it.x - 8, right: it.x + 8, top: foot - 26, bottom: foot + 1 }, () =>
       post[on ? 1 : 0](b.ctx, it.x, foot + 1),
     )

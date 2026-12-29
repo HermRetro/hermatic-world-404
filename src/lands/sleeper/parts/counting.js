@@ -67,6 +67,7 @@ const kind = {
   paint(it, b, w) {
     const x = it.x + (w.reduced ? 0 : Math.round(it.shiver * Math.sin(it.shiver * 20)))
     rail(b.ctx, x, it.y)
+    for(let n=0;n<many;n++) b.d(n<it.land.kept.jumps?'#fff3bb':ink,x-13+4*n,it.y-11,2,2)
   },
 }
 

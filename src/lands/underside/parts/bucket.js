@@ -80,7 +80,7 @@ const wettedBy = (it, w) => {
   if (w.levelAt(x, y) !== null) return true
   return w.awake.some(
     (one) =>
-      one.kind.wets?.(one) &&
+      one.kind.wets?.(one, y) &&
       Math.abs(one.x - x) < one.w / 2 &&
       y > one.y - one.h &&
       y < one.y &&
@@ -96,7 +96,18 @@ export function refill(w, it) {
   w.noise('gurgle', it.x, it.y, { volume: 0.6 })
 }
 
+// A struck rim throws its water just as a hard landing does. In either
+// case the pail itself stays on the same side of the room.
+function spill(it, w) {
+  if (!it.full) return 'locked'
+  it.full = false
+  it.pose = 0
+  splash(w, it, it.x, sense(it) > 0 ? it.y - 6 : it.y - it.h + 6)
+  return 'operate'
+}
+
 const kind = {
+  touchedBy: { fork: spill },
   start(it) {
     it.full = true
     it.pose = 1
@@ -105,10 +116,7 @@ const kind = {
     if (!it.full && w.ticks % 6 === 0 && wettedBy(it, w)) refill(w, it)
   },
   onLand(it, w, speed) {
-    if (!it.full || speed < hard) return
-    it.full = false
-    it.pose = 0
-    splash(w, it, it.x, sense(it) > 0 ? it.y - 6 : it.y - it.h + 6)
+    if (speed >= hard) spill(it, w)
   },
 }
 

@@ -158,7 +158,20 @@ const drawnTub = still(40, 20, (b) => {
   b.d('#7fb6bd', 4, 1, 32, 1)
 })
 
+// A pull on the hoop tips a whole dipper onto the peg. Once she has
+// taken the boot the same pull only splashes the floor.
+function tip(it,w) {
+  const peg=it.land.things.find(one=>one.holds==='boot')
+  if(!peg?.has)return 'locked'
+  it.tipped=w.time
+  peg.has.water=1
+  bathing.fill(it,w)
+  w.noise('splash',peg.has.x,peg.has.y-14)
+}
+
 const bathing = {
+  touchedBy: { bobbin:tip, key:tip },
+  acceptsTool: (it)=>it.land.things.some(one=>one.holds==='boot' && one.has),
   layer: -1,
   reach: 4,
   start: (it) => (it.rippled = -9),
@@ -175,6 +188,15 @@ const bathing = {
   fill: (it, w) => (it.rippled = w.time),
   paint(it, b, w) {
     drawnTub(b.ctx, it.x, it.y)
+    b.d(ink,it.x+13,it.y-16,9,7)
+    b.d('#ffcc87',it.x+14,it.y-15,7,5)
+    b.d('#35203a',it.x+15,it.y-14,5,3)
+    const tipped=w.time-(it.tipped??-1)
+    if(tipped<0.45)for(let n=0;n<20;n++) {
+      const u=n/20
+      if(!w.reduced && Math.abs(u-tipped*3)>0.4) continue
+      b.d(n%3?'#7fb6bd':'#dfeee0',it.x+12+n,it.y-19-R(10*u+Math.sin(Math.PI*u)*6),2,2)
+    }
     const since = w.time - it.rippled
     if (since > 0.9) return
     const half = R(since * 16)

@@ -1,4 +1,5 @@
 import { still } from '../../kit/paint/decor.js'
+import { atCup } from './bench-guests.js'
 import { at } from '../../kit/place.js'
 import { sight } from '../fold.js'
 import { answered } from '../puzzles/answer.js'
@@ -58,6 +59,7 @@ const kind = {
   always: true,
   layer: 1,
   reach: 8,
+  sign: { rise: 78 },
   first: () => 8,
   start: (it) =>
     Object.assign(it, {
@@ -92,14 +94,32 @@ const kind = {
     }
     // Every haste begins it anew, but not quite from the beginning.
     const beside = h.ground && h.sit > 0.2 && Math.abs(h.x - it.x) < near && Math.abs(h.y - it.y) < 24
-    it.waited = beside ? it.waited + dt : Math.max(0, it.waited - 2 * dt)
+    // A pair of wet footprints is enough for a first glance.
+    // The last invitation has to come from somebody staying with it.
+    const ink = w.gear.tools.pocket.print
+    const here = ink && Math.abs(ink.x - it.x) < near && Math.abs(ink.y - it.y) < 22
+    it.waited = beside
+      ? it.waited + dt
+      : here
+        ? Math.min(needed * 0.6, it.waited + dt)
+        : Math.max(0, it.waited - 2 * dt)
+    if (it.waited > 0 && !beside && here && w.time - it.finger > 4.4) {
+      it.hand = ink.x > it.x ? 1 : -1
+      it.finger = w.time - 2
+    }
     if (it.waited < needed) return
     it.gives = h.x > it.x ? 'left' : 'right'
     w.call('creak', it.x, it.y - 10, it, 200)
     answered(land, w, it)
   },
-  prompt: (it) => (isThere(it) && !it.land.kept.answered ? 'Talk' : null),
+  prompt(it, w) {
+    if (!isThere(it) || it.land.kept.answered) return null
+    const cup = cupOf(it)
+    if (cup.under === benchOf(it) && atCup(cup, w.hero) && !cup.hidden) return null
+    return 'Talk'
+  },
   wants: () => null,
+  touchedBy: { flag: true },
   use(it, w) {
     it.finger = w.time
     // On the side on which she is not in the way.

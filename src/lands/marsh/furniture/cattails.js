@@ -85,7 +85,7 @@ const kind = {
 const cattails = (salt, many, w) => ({ id: 'cattails-' + salt, kind, salt, many, w, h: 60, free: true })
 
 export const cattailBeds = [
-  at(327, 27, { ...cattails(1, 9, 110), dy: 12 }),
-  at(320, 27, { ...cattails(2, 4, 46), dy: 12, dx: 4 }),
-  at(281, 27, { ...cattails(3, 5, 56), dy: 12, dx: 8 }),
+  at(327, 27, { ...cattails(1, 4, 50), dy: 12, dx: -7 }),
+  at(331, 27, { ...cattails(2, 2, 24), dy: 12, dx: -3 }),
+  at(281, 27, { ...cattails(3, 2, 28), dy: 12, dx: 8 }),
 ]

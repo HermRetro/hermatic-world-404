@@ -108,6 +108,17 @@ export function carry(w) {
     name: 'carry',
     w,
 
+    // A gust carries only very light things directly off the headphones.
+    fan(h) {
+      if(!w.carried || w.carried.weight>0.25) return false
+      const it=letGo(h)
+      hand(w,it,it.x,it.y)
+      it.vx=h.dir*98
+      it.vy=-50*sense(it)
+      w.event='throw'
+      return true
+    },
+
     /** Puts a thing on her head, whether it stood somewhere or came flying. */
     lift(it) {
       if (w.carried) return 'locked'

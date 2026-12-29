@@ -52,6 +52,7 @@ function announce(it, w) {
 }
 
 const handle = {
+  touchedBy: { bobbin: true, key: true },
   layer: 1,
   reach: 16,
   prompt: () => 'Pull',

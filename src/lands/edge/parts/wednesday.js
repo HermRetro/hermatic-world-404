@@ -154,8 +154,9 @@ const kind = {
     it.gait += it.pace * dt
   },
   hear(it, w, call) {
-    if (call.name !== 'bell' || !w.on(it.land, 'hay') || it.mood !== 'stands' || it.asked) return
-    if (call.by?.name !== 'porch-bell') return
+    if (!w.on(it.land, 'hay') || it.mood !== 'stands' || it.asked) return
+    const whistle = call.name === 'whistle' && Math.hypot(call.x-it.slab.homeX,call.y-it.slab.homeY)<180
+    if (!whistle && (call.name !== 'bell' || call.by?.name !== 'porch-bell')) return
     it.asked = true
     w.noise('goat', it.x, it.y)
     goHome(it, w)
@@ -233,8 +234,7 @@ const head = (shut) =>
 const heads = [head(false), head(true)]
 
 function drawn(it, b, w, t) {
-  const slides = it.mood === 'rides' && !w.reduced ? Math.round(2 * it.slab.lean * it.side) : 0
-  const y = Math.round(it.y) + Math.max(0, slides)
+  const y = Math.round(it.y)
   const { x, dir } = it
   const d = sided(b, x, y, dir)
   const flies = it.mood === 'leaps'

@@ -135,7 +135,19 @@ const whole = still(wide, tall, ({ d }) => {
 /** On the old page: the whole of it. She stands on its crown, its shoulders, its sleeve and its hem. */
 const standing = {
   layer: -2,
-  paint: (it, b) => whole(b.ctx, it.x, it.y),
+  paint(it, b, w) {
+    whole(b.ctx, it.x, it.y)
+    // The cuff has a stitched hem. Through the handset a pulse
+    // travels along it in the direction of the hanging lantern.
+    if(!w.on(it.land,'sundial') || w.on(it.land,'statue'))return
+    const x=it.land.left+60*16+6,y=it.land.top+21*16+3
+    const at=w.reduced ? -1 : Math.floor(w.time*8)%14
+    for(let n=0;n<11;n++){
+      b.d('#232448',x-n*6,y,5,3)
+      b.d(n===at?'#fff3bb':'#dfaf75',x-n*6,y,4,1)
+    }
+    b.d('#ffcc87',x-60,y-2,1,5)
+  },
 }
 
 // Every dark spot is an edge where dust can lie, more of it on what faces up. On rock it is only a breath.

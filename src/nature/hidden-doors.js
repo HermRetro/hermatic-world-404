@@ -62,7 +62,7 @@ export function hiddenDoors(ctx, g, t, ox, oy, W) {
         line(active ? cream : peach, u, v, u - 3, v - 5, 2)
       }
       if (!active) continue
-      if (kind === 'glade') fireflies(b, x, y - 25, t, 10, 38)
+      if (kind === 'glade') fireflies(b, x, y - 25, t, 6, 30)
       if (kind === 'orbit')
         for (const [a, h] of [
           [-28, 31],

@@ -338,23 +338,18 @@ function land(b, f) {
     [242, 83],
     [333, 37],
     [482, 46],
-    [554, 60],
     [574, 43],
     [681, 56],
-    [721, 49],
     [964, 103],
     [983, 84],
     [1033, 45],
     [1190, 48],
     [1282, 74],
-    [1325, 49],
     [1388, 101],
   ]) {
     b.pine(x, ground(x) + 2, h, '#242640', '#45616b')
   }
-  for (const x of [
-    26, 59, 269, 356, 448, 556, 604, 613, 759, 778, 927, 969, 1039, 1168, 1205, 1273, 1356, 1391,
-  ]) {
+  for (const x of [26, 59, 269, 356, 448, 604, 759, 927, 969, 1039, 1205, 1273, 1356, 1391]) {
     b.rock(x, ground(x) + 2, 7 + (x % 5), 7 + (x % 9), [ink, plum, teal, '#90be97'])
     b.tuft(x + 6, ground(x + 6))
   }
@@ -387,7 +382,34 @@ function seeds({ d }, f) {
   }
 }
 
+// Streamers belong to the two summits and the launch rail. Their
+// increasing lift gives the path, even before the first flight.
+function streamers({ d, line }, f) {
+  for (const [i, [x, y, rise]] of [
+    [448, 190, 3],
+    [631, 209, 14],
+    [880, 112, 9],
+  ].entries()) {
+    if (!near(f, x, 40)) continue
+    const top = y - 21
+    d(ink, x - 1, top, 3, 23)
+    d('#c48254', x, top, 1, 22)
+    line(peach, x, y - 8, x + 4, y + 1)
+    d(ink, x - 2, top - 2, 5, 4)
+    d(peach, x - 1, top - 1, 3, 2)
+    for (let k = 1; k <= 25; k++) {
+      const v = top + 4 - (rise * k) / 25 + Math.sin(k * 0.28 - f.t * 4) * k * 0.088
+      const h = 6 - Math.floor(k * 0.16)
+      if (i === 2 && k % 4 === 3 && k > 15) continue
+      d(ink, x + k, v - 1, 1, h + 2)
+      d(f.lights?.[i] ? '#7fdcc4' : '#b65347', x + k, v, 1, h)
+      d(k < 6 ? cream : peach, x + k, v)
+    }
+  }
+}
+
 function live(b, f) {
+  streamers(b, f)
   seeds(b, f)
   const { d } = b
   const { x, y, width, level } = spring

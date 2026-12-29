@@ -23,6 +23,9 @@ export const threads = {
   5: { left: [2, 3], right: [1, 2] },
 }
 
+// The order in the far book. The case itself still checks the thread of each pair.
+export const pattern = [3, 1, 5, 2, 4]
+
 /** Whether the thread goes on from one volume to the one on its right. */
 export const joins = (a, b) => {
   if (!a || !b) return false

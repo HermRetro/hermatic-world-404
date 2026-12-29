@@ -156,7 +156,7 @@ export const papers = {
     by: 'Ori',
     shows: 'Two sharp folds. The writing runs along one of them.',
   },
-  // Star room, above the seven tin telescopes. No caption.
+  // Star room, above the sliding tin telescope. No caption.
   stars: {
     title: '',
     text: '',

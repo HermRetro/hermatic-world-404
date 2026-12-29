@@ -62,7 +62,10 @@ export function checkExport(target, dir = 'dist') {
       assert.doesNotMatch(html, /(?:href|src)="\/assets\//)
       break
     case 'wasm':
-      assert.equal(manifest.wasm, true)
+      // The exploration game uses the same collision code in every edition.
+      // An explicit false distinguishes unused traversal from a plain web build.
+      assert.equal(manifest.wasm, false)
+      assert.match(html, /src="\/assets\/world-404\//)
       break
     case 'web':
       assert.match(html, /src="\/assets\/world-404\//)
@@ -73,4 +76,21 @@ export function checkExport(target, dir = 'dist') {
   return manifest
 }
 
-if (import.meta.main) checkExport(process.argv[2])
+if (import.meta.main) {
+  const target = process.argv[2]
+  checkExport(target)
+  if (target === 'wasm') {
+    // The editor road does use traversal. Verify actual inclusion on the same
+    // engine and compiler that omitted it from the desktop game.
+    const { roadFixture } = await import('./road-preview.mjs')
+    const { buildPage } = await import('./export-web.mjs')
+    const road = roadFixture()
+    try {
+      await buildPage('web', { root: road.root, wasm: true, logLevel: 'error' })
+      const manifest = checkExport('web', road.dist)
+      assert.equal(manifest.wasm, true)
+    } finally {
+      road.dispose()
+    }
+  }
+}

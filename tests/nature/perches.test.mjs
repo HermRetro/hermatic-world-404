@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { cryptPerch } from '../../src/nature/perches.js'
+import { winch } from '../../src/trails/regions/whispering-pines.js'
 import { floorAt } from '../../src/trails/atlas.js'
 import { brush } from '../../src/art/brush.js'
 import { newGame } from '../../src/game/index.js'
@@ -26,13 +28,16 @@ test('Every owl has a permanent ledge or rooted branch, including while asleep',
     // Isolate this habitat so unrelated background pixels cannot support it.
     g.world.animals = [[owl]]
     const x = owl.home
-    const y = floorAt(x) - 54
+    const y = x === winch.perch ? floorAt(winch.x) - winch.height - 2 : floorAt(x) - 54
     const { art, has } = pixels()
     wildlifeArt(art, g, 0, x - 48, y - 24, 96, 110)
     for (let u = x - 5; u <= x + 5; u++) assert.ok(has(u, y), 'feet at ' + u)
-    if (x === 3320) {
-      for (let u = 3310; u <= 3334; u++) assert.ok(has(u, y), 'corbel at ' + u)
-      for (let v = y; v < floorAt(3314); v++) assert.ok(has(3314, v), 'buttress at ' + v)
+    assert.equal(owl.perch.y, y)
+    if (x === winch.perch) {
+      for (let v=y;v<floorAt(x+6);v++)assert.ok(has(x+6,v),'winch brace at '+v)
+    } else if (x === cryptPerch) {
+      for (let u = x-10; u <= x+14; u++) assert.ok(has(u, y), 'corbel at ' + u)
+      for (let v = y; v < floorAt(x-6); v++) assert.ok(has(x-6, v), 'buttress at ' + v)
     } else {
       for (let u = x - 20; u <= x - 12; u++)
         for (let v = y; v < floorAt(u); v++) assert.ok(has(u, v), 'root at ' + u)
@@ -42,7 +47,7 @@ test('Every owl has a permanent ledge or rooted branch, including while asleep',
 
 test('At dusk the owl takes off from its ledge before hunting over the path', () => {
   const g = newGame()
-  const owl = g.world.animals.flat().find((a) => a.home === 3320)
+  const owl = g.world.animals.flat().find((a) => a.home === cryptPerch)
   setTime(g.world, { hour: 19.5 })
   assert.equal(owl.mode, 'perch')
   assert.equal(owl.y, owl.perch.y)
@@ -54,7 +59,7 @@ test('At dusk the owl takes off from its ledge before hunting over the path', ()
 
 test('The owl keeps its wings extended until it reaches the ledge on both axes', () => {
   const g = newGame()
-  const owl = g.world.animals.flat().find((a) => a.home === 3320)
+  const owl = g.world.animals.flat().find((a) => a.home === cryptPerch)
   setTime(g.world, { hour: 20 })
   assert.equal(owl.mode, 'perch')
   Object.assign(g.hero, { x: owl.home + 300, y: floorAt(owl.home) })
@@ -85,6 +90,10 @@ test('Reduced motion brings hunting owls and startled kingfishers to their suppo
       assert.equal(a.mode, 'perch')
       assert.equal(a.x, a.home)
       const height = kind === 'owl' ? 54 : a.home === 168 ? 44 : 0
+      if (a.home === winch.perch) {
+        assert.equal(a.y,floorAt(winch.x)-winch.height-2)
+        continue
+      }
       assert.equal(a.y, floorAt(a.home) - height)
     }
   }

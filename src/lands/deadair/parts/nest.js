@@ -116,24 +116,35 @@ const kind = {
   sign: { x: 0, y: -14 },
   start(it) {
     it.pose = 'sits'
-    it.t = it.calm = it.cross = it.rise = 0
+    it.t = it.calm = it.cross = it.rise = it.shine = 0
     it.dir = -1
+  },
+  touchedBy: {
+    // The reflection looks just like another egg. As long as the light
+    // lasts, she keeps the nest open. A sudden noise still scares her.
+    lens(it, w) {
+      it.shine = 8
+      w.noise('lens-click', it.x, it.y - 24)
+    },
   },
   step(it, w, dt) {
     const h = w.hero
+    it.shine = Math.max(0, it.shine - dt)
     const watched = Math.abs(h.x - it.x) < near && Math.abs(h.y - it.y) < 260
-    const calm = stands(it.land, w) && !w.rings.some((ring) => w.time - ring.at < 0.2 && ring.by !== it)
+    const calm =
+      (it.shine || stands(it.land, w)) &&
+      !w.rings.some((ring) => w.time - ring.at < 0.2 && ring.by !== it)
     it.cross = Math.max(0, it.cross - dt)
     it.calm = calm && watched ? it.calm + dt : 0
     if (!calm && open(it)) down(it, w)
     if (it.pose === 'sits' && it.calm > waits && !it.cross) {
       it.t += dt
       // She has to have sat for a while before she wonders again.
-      if (it.t > it.pause) {
+      if (it.shine || it.t > it.pause) {
         it.pose = 'looks'
         it.t = 0
       }
-    } else if (open(it) && (it.t += dt) > up) down(it, w, false)
+    } else if (open(it) && !it.shine && (it.t += dt) > up) down(it, w, false)
     it.rise = Math.max(0, Math.min(1, it.rise + (open(it) ? dt * 5 : -dt * 7)))
     if (!open(it) && Math.abs(h.x - it.x) > 14 && it.pose === 'sits') it.dir = h.x > it.x ? 1 : -1
     const has = inside(it, w)
@@ -172,6 +183,11 @@ const kind = {
     return 'drop'
   },
   paint(it, b, w) {
+    if (it.shine) {
+      const x = R(it.x) + it.dir * 20
+      b.disk('#8fd8f0', x, it.y - 14, 5)
+      b.disk('#fff8e0', x - 1, it.y - 15, 3)
+    }
     const [x, y] = [R(it.x), R(it.y)]
     nest(b, x, y)
   },

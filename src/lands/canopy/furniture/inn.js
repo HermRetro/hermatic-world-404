@@ -278,11 +278,11 @@ const jar = (more) => lamp({ look: 'jar', radius: 46, ...more })
 export const atInn = [
   at(98, 35, { ...pot, dy: 1 }),
   at(104, 35, { ...till, dx: 2 }),
-  at(101, 32, { ...baskets, dx: 0 }),
-  at(96, 29, { ...hat(0), dx: -8 }),
-  at(97, 29, { ...hat(1), dx: -4 }),
-  at(98, 29, { ...hat(2), dx: 0 }),
-  at(101, 35, { ...scales, dx: -16 }),
+  at(101, 32, { ...baskets, dx: 12 }),
+  at(96, 29, { ...hat(0), dx: -8, w: 14, reach: 2 }),
+  at(97, 29, { ...hat(1), dx: -4, w: 14, reach: 2 }),
+  at(98, 29, { ...hat(2), dx: 0, w: 14, reach: 2 }),
+  at(101, 35, { ...scales, dx: -13, w:18, reach: 4 }),
   at(101, 28, { ...coatHooks, free: true, dx: 18, dy: 6 }),
   at(101, 30, jar({ hang: false, dx: 20, dy: -18, free: true, radius: 40 })),
   // Outside, where one waits for a table.

@@ -4,7 +4,7 @@ import { toward } from '../../kit/numbers.js'
 import { at } from '../../kit/place.js'
 import { bedAt, bedsFrom, bedsTo } from '../look/below.js'
 
-// About forty small lights at home, each on its hook, its spoon or its saucer, breathing in its own time. When
+// Fourteen small lights at home, each on its hook, its spoon or its saucer, breathing in its own time. When
 // she sits down with them they turn a little brighter once, from the left to the right, as a row of people looks
 // up from their books.
 const R = Math.round

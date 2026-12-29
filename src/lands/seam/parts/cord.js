@@ -32,7 +32,9 @@ const arm = still(40, 66, ({ d, line }, w, h) => {
 const kind = {
   always: true,
   layer: 1,
-  reach: 12,
+  reach: 3,
+  touchedBy: { bobbin: true, key: true },
+  toolPoint: (it) => ({ x: it.x + 4, y: it.y - 24 }),
   sign: { x: 0, y: -2 },
   start(it, w) {
     it.pulled = 0

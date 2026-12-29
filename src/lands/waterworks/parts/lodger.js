@@ -127,6 +127,12 @@ const kind = {
     }
     drawing.paint(it, b, w, t)
     if (it.offered || !it.has) return
+    // It has already made room for another pair of feet.
+    const side=it.dir*48
+    for (const u of [-4,4]){
+      b.d('#7fb6aa',x+side+u-2,y-2,5,2)
+      b.d('#a5f3ee',x+side+u-1,y-3,3)
+    }
     // It holds its box a little tighter while she stands about.
     const lunch = it.patience > thinks * 0.4
     tin(b, x + it.dir * 22, y, !lunch)
@@ -210,7 +216,12 @@ function sits(it, w, dt, seat, ground) {
   const beside = Math.abs(h.x - it.x) < 90 && Math.abs(h.y - it.y) < 20
   if (it.offered) return
   if (beside) it.dir = h.x > it.x ? 1 : -1
-  const still = beside && h.sit > 0.05
+  // When she leaves a pair of prints and steps back it sits down with those.
+  const print = w.gear.tools.pocket.print
+  const offset = print && Math.abs(print.y-ground) < 6 ? print.x-it.x : 0
+  const guest = !beside && Math.abs(offset)>20 && Math.abs(offset)<85
+  if (guest) it.dir = Math.sign(offset)
+  const still = guest || (beside && h.sit > 0.05)
   const before = it.patience
   it.patience = still ? it.patience + dt : Math.max(0, it.patience - dt * 2)
   for (const n of [1, 2])

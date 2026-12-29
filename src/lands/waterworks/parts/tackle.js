@@ -18,6 +18,7 @@ const part = (it, name) => it.land.things.find((one) => one.name === name)
 const down = (it) => it.car.runs && Math.abs(it.car.y - topOf(it.land.row0 + 74)) < 2 && !it.car.pace
 
 const kind = {
+  touchedBy:{bobbin:true},
   always: true,
   reach: 20,
   layer: -2,

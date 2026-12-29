@@ -15,7 +15,9 @@ const both = (what, floor, face, more) => [
 ]
 
 const basin = {
-  col: 124.5,
+  col: 124.125,
+  reach: 0,
+  asks: (it,w) => w.hero.x < it.x + 10 && it.prompt,
   wide: 30,
   tall: 58,
   lasts: 2.6,
@@ -97,20 +99,22 @@ const clock = {
   },
 }
 
-const count = 24
-/** The 24 towels on the ceiling. Somebody has folded all of them, and nobody has come. */
+const count = 8
+const rail = 4 + (count / 2) * 9
+/** The spare towels on the ceiling. Somebody has folded all of them, and nobody has come. */
 const towels = {
-  wide: 104,
+  wide: rail,
+  reach: 2,
   tall: 14,
   lasts: 1.8,
   prompt: 'Stroke',
   sound: 'cloth',
   stands(p) {
-    p(ink, 0, 0, 104, 3)
-    p(brass[1], 0, 1, 104, 1)
+    p(ink, 0, 0, rail, 3)
+    p(brass[1], 0, 1, rail, 1)
     for (let n = 0; n < count / 2; n++)
       for (const v of [0, 1]) {
-        const x = 2 + n * 8.5
+        const x = 2 + n * 9
         p(ink, R(x) - 1, 3 + v * 5, 9, 5)
         p(n % 2 ? glass[3] : glass[2], R(x), 3 + v * 5, 7, 4)
         p(cream, R(x), 6 + v * 5, 7, 1)
@@ -120,9 +124,9 @@ const towels = {
   moves(p, { u, it, w }) {
     // The nearest of them comes undone, thinks about it, and folds itself up again.
     if (u === null) return void (it.n = null)
-    it.n ??= Math.max(0, Math.min(11, R((w.hero.x - it.x + 48) / 8.5)))
+    it.n ??= Math.max(0, Math.min(count / 2 - 1, R((w.hero.x - it.x + rail / 2 - 6) / 9)))
     const open = R(13 * there(u, 0.3))
-    const x = R(2 + it.n * 8.5)
+    const x = R(2 + it.n * 9)
     p(ink, x - 1, 13, 9, open + 1)
     p(glass[3], x, 13, 7, open)
     if (open > 6) p(rose[2], x, 9 + open, 7, 1)

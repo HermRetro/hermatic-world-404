@@ -42,10 +42,16 @@ function gather(it, w, dt) {
   const lit = lampLit(w)
   // Who has gone by twice without an idea sees the first of them already there.
   const early = it.land.kept.hill === 2 && rounds > 1 ? 0.34 : 0
-  const calls = !lit && beside(it, w.hero)
+  // A cold light attracts the insects just as it does the moths.
+  // Only a cluster close enough to the glass will stay.
+  const pool =
+    !lit &&
+    w.gear.tools.pocket.lights().find((point) => Math.hypot(point.x - it.x, point.y - it.y - pane) < 48)
+  const calls = !lit && (beside(it, w.hero) || !!pool)
+  it.lure = pool || null
   const goal = lit ? 0 : calls ? 1 : early
   // They stay in the pane until the flame is as bright as they are.
-  const pace = lit ? 1 : goal > it.swarm ? 1 / needed : 0.5
+  const pace = lit ? 1 : goal > it.swarm ? (pool && !beside(it, w.hero) ? 0.62 : 1) / needed : 0.5
   it.swarm += Math.max(-pace * dt, Math.min(pace * dt, goal - it.swarm))
   if (calls && Math.floor(it.swarm * 5) > it.heard) {
     it.heard = Math.floor(it.swarm * 5)
@@ -58,7 +64,7 @@ function gather(it, w, dt) {
 const kind = {
   ...base,
   always: true,
-  reach: 10,
+  reach: 4,
   start(it, w) {
     base.start(it, w)
     Object.assign(it, { swarm: 0, heard: 0, opened: -9, by: null })
@@ -85,6 +91,14 @@ const kind = {
     return 'operate'
   },
   paint(it, b, w, t) {
+    const side = it.name === 'lamp-turned' ? -1 : 1
+    const tip = it.x + side * 32
+    const under = it.y - 53
+    b.line('#11172f', it.x, it.y - 36, tip, under, 3)
+    b.line('#76484c', it.x, it.y - 36, tip, under)
+    b.line('#11172f', it.x, under, tip + side * 7, under, 3)
+    b.line('#ad7061', it.x, under, tip + side * 6, under)
+    b.d('#ffcc87', tip - 1, under, 3)
     base.paint(it, b, w, t)
     const [x, y] = [R(it.x), R(it.y) + pane]
     const { swell = 0 } = it.land.state
@@ -107,8 +121,8 @@ function flies(it, b, x, y, w) {
   for (let n = 0; n < shown; n++) {
     const far = (30 + 130 * speck(n, 3)) * spread + 3 * speck(n, 5)
     const a = speck(n, 1) * 6.28 + now * (0.5 + speck(n, 2)) * (n % 2 ? 1 : -1)
-    const u = x + far * Math.cos(a) + 4 * S(now * 2 + n)
-    const v = y + far * 0.55 * S(a) + 3 * S(now * 1.7 + 2 * n)
+    const u = x + (it.lure ? (it.lure.x - x) * spread : 0) + far * Math.cos(a) + 4 * S(now * 2 + n)
+    const v = y + (it.lure ? (it.lure.y - y) * spread : 0) + far * 0.55 * S(a) + 3 * S(now * 1.7 + 2 * n)
     if (S(now * 3 + n * 2) < -0.55) continue
     b.d('#eeff78', u, v, 2, 2)
     b.d('#fff3bb', u, v)

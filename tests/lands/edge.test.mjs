@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { playtest } from '../helpers/playtest.mjs'
+import { guestFromRoad } from '../helpers/edge.mjs'
 import { open } from '../helpers/land.mjs'
 import { explore } from '../../tools/lands/explore.mjs'
 import { load } from '../../tools/lands/read.mjs'
@@ -130,7 +131,7 @@ const onBack = (node) => node.ride?.name === 'holder'
 // The same with each tool, with all of them, from the other end and from the ledge in the hall was tried by hand
 // when the ground was made. It takes minutes, for there is a great deal of air to fall through here.
 playtest('With no tool she gets everywhere from the road, and out again', () => {
-  const result = explore(edge.def, { from: 'left', also: flown, on: pushed, seconds: 600 })
+  const result = explore(edge.def, { from: 'left', also: [...flown, guestFromRoad()], on: pushed, seconds: 600 })
   assert.ok(result.seconds < 600, 'there was time enough to try everything')
   // Below the last rock is the White, where she is wound back.
   const lost = result.lost.filter((node) => !onBack(node)).map(squareOf)

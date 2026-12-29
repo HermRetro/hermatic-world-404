@@ -1,15 +1,26 @@
 import { opening } from './opening/index.js'
-import { $ } from './page/elements.js'
 
-// Relative builds run outside the website. The host root may even be file:///.
-if (import.meta.env.BASE_URL === './') $('#home').removeAttribute('href')
-else document.title = 'Page not found – HermRetro'
+// A narrow window on a computer is still a desktop. Decide before starting
+// the opening, loading a save or fetching the playable world.
+const phone =
+  /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+  (matchMedia('(pointer: coarse) and (hover: none)').matches &&
+    !matchMedia('(any-pointer: fine)').matches)
 
-// The page stands at once. The game follows while the world is being made in front of it.
-const show = opening()
-import('./page/play.js')
-  .then((game) => show.build(game))
-  .catch((error) => {
-    show.abandon()
-    throw error
-  })
+const fallback = document.getElementById('fallback')
+if (import.meta.env.BASE_URL === './') {
+  document.querySelector('#home').removeAttribute('href')
+  fallback.querySelector('a').hidden = true
+} else document.title = 'Page not found – HermRetro'
+
+if (phone) fallback.style.animation = 'none'
+else {
+  const show = opening()
+  import('./page/explore.js')
+    .then((game) => show.build(game))
+    .catch((error) => {
+      show.abandon()
+      console.error(error)
+    })
+}

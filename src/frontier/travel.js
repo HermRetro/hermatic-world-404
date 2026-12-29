@@ -9,7 +9,7 @@ const limits = (zone) => (zone.ride === 'boat' ? channel : banks)
 export const berth = (zone, x) => clamp(x, limits(zone).left, limits(zone).right)
 const water = { top: 145 }
 const bounds = { left: 14, right: 1426 }
-export const anchor = { anchorX: 720, anchorY: 93, length: 173 }
+export const anchor = { anchorX: 720, anchorY: 93, length: 141, grip: 32 }
 export const updraft = { left: 530, right: 935 }
 export const crossing = (zone) => zone.ride === 'boat' || zone.ride === 'train'
 
@@ -104,6 +104,17 @@ export function move(a, input, ticks) {
     pitch: input.held || input.up ? 1 : 0,
     windY: h.x > updraft.left && h.x < updraft.right ? -124 : 0,
   }
+  if (ride === 'rope') {
+    // The body origin is at her feet. Constrain the knot at her hands,
+    // keeping the visible rope at its actual length through a whole arc.
+    controls.anchorY += anchor.grip
+    // She runs out of leverage near the canopy. Ease off the pump as
+    // kinetic and potential energy approach a full swing. Leave gravity
+    // and steering back towards the centre alone.
+    const height = controls.anchorY + anchor.length - h.y
+    const rise = height + (h.vx * h.vx + h.vy * h.vy) / (2 * 960)
+    if (h.vx * drive > 0) controls.drive *= clamp((106 - rise) / 30, 0, 1)
+  }
   if (ride === 'glider' && input.down) {
     controls.brake = 0
     controls.pitch = -1
@@ -116,6 +127,7 @@ export function move(a, input, ticks) {
     a.ride = ''
   }
   if (ride === 'glider') {
+    if (a.canopy && !input.down) h.vy = Math.min(h.vy, 28)
     h.x = clamp(h.x, bounds.left, bounds.right)
     if (h.y < 88) {
       h.y = 88

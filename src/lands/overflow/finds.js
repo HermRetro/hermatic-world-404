@@ -39,9 +39,9 @@ const squares = [
 ]
 
 const paper = [
-  at(107, 55, note({ id: 'page:cal-7' })),
+  at(107, 55, note({ id: 'page:cal-7', dx: 10, reach: 6 })),
   at(107, 74, note({ id: 'page:kit-7', dx: 4 })),
-  at(118, 12, note({ id: 'page:visitors-5', sets: 'b' })),
+  at(118, 12, note({ id: 'page:visitors-5', sets: 'b', reach: 6 })),
 ]
 
 // What comes after her. The cup, the chair and the door stay, to be carried about and to be opened.
@@ -57,15 +57,15 @@ const after = [
       feet: {
         cup: [101, 54],
         chair: [85, 52],
-        door: [99, 54, 8],
+        door: [99, 53.5, 8],
         ampersand: [108, 55],
         saucer: [97, 54],
       },
     }),
   ),
-  at(101, 53, { ...teacup(), id: 'fallen-cup' }),
+  at(101, 53, { ...teacup(), id: 'fallen-cup', reach: 7 }),
   at(85, 51, { ...chair(), id: 'fallen-chair' }),
-  at(99, 53, frontDoor({ id: 'front-door', dx: 8 })),
+  at(99, 53, frontDoor({ id: 'front-door', dx: 8, dy: -8, free: true })),
   at(108, 54, odd({ ...odds.overflow, when: 'landed' })),
 ]
 
@@ -74,17 +74,17 @@ const secrets = [
   at(88, 16, quietPlace({ id: 'a', w: 70 })),
   ...frames({ id: 'six', x: col(128) + 8, y: row(14), each: 42, texts: prints.firstSix }),
   at(
-    27,
+    29,
     35,
     snailFrame({
       id: 'snail',
       dx: 0,
-      stamp: [16, -56],
-      shutter: [-24, -40],
-      rug: [col(30) + 8, 36],
+      stamp: [-2, -56],
+      shutter: [-58, -91],
+      rug: [col(30) + 18, 36],
     }),
   ),
-  at(204, 40, moonFrame({ id: 'moon-frame', waits: 'road/home-deadair', dx: 0, dy: -34 })),
+  at(204, 40, moonFrame({ id: 'moon-frame', waits: 'road/home-deadair', dx: 4, dy: -34 })),
   at(
     206,
     40,

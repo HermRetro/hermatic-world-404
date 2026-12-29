@@ -8,6 +8,7 @@ const answers = 1.3
 
 const kind = {
   reach: 6,
+  touchedBy: { fork: true },
   start: (it) => (it.at = -9),
   first: () => -20,
   prompt: (it, w) => (w.time - it.at < answers + 1 ? null : 'Knock'),

@@ -50,20 +50,27 @@ const under = (it, w) =>
 
 const kind = {
   layer: -1,
-  reach: 12,
+  reach: 6,
+  touchedBy: { bobbin: true, key: true },
+  toolPoint: (it) => ({ x: it.x - 2, y: it.turned ? it.y - 2 : it.y - 32 }),
   start(it) {
+    // Hang from the ceiling by the base, just as the pail does.
+    if (it.turned) it.y = it.homeY + it.h
     it.on = 0
     it.caught = 0
     it.open = 0
   },
-  prompt: () => 'Turn on',
+  prompt: (it, w) => !it.on && !!w.hero.turned === !!it.turned ? 'Turn on' : null,
   wants: (it, w, one) => (one.what === 'bucket' && !one.full ? 'Fill' : null),
   // The bucket before it comes first.
-  first: () => -8,
+  first: (it, w) => w.hero.x < it.x - 9 ? 8 : -8,
   use(it, w) {
     it.on = runs
     w.call('splash', it.x, it.y - size.h / 2, it, 120)
-    if (w.carried?.what === 'bucket') refill(w, w.carried)
+    const base = it.turned ? it.y - it.h : it.y
+    if (w.carried?.what === 'bucket' && Math.abs(w.hero.y - base) < size.h &&
+        Math.abs(it.x - w.hero.x) <= size.w / 2 + kind.reach)
+      refill(w, w.carried)
     return 'operate'
   },
   step(it, w, dt) {
@@ -102,7 +109,8 @@ const kind = {
       return
     }
     // One drop at a time, towards the floor it stands on.
-    const u = w.reduced ? 0.12 : dropAt(it, t) % 1
+    const phase = dropAt(it, t)
+    const u = w.reduced ? 0.12 : phase - Math.floor(phase)
     const fallen = u < 0.4 ? 0 : 20 * ((u - 0.4) / 0.6) ** 2
     put(u < 0.3 ? '#ffb07a' : cream, 0, 21 - R(fallen), 1, 2)
   },

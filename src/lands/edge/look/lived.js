@@ -97,9 +97,9 @@ export const outlines = hung(
   [
     [49, 87, door],
     [53, 87, bed],
-    [54, 84, window],
-    [59, 87, table],
-    [60, 82, lamp],
+    [53, 84, window],
+    [58, 87, table],
+    [56, 82, lamp],
     [63, 87, stand],
   ],
   { along: 3, across: 5 },
@@ -151,14 +151,11 @@ function evening(b, x, y) {
 export const clocks = hung(
   [
     [14, 41, clock(6, '#a67a78', 0.42)],
-    [16, 42, clock(5, '#c9a08f', 0.38)],
     [17, 40, clock(8, '#7c5a68', 0.44)],
     [19, 42, clock(6, '#c57351', 0.4)],
-    [21, 41, clock(5, '#8f6f6c', 0.47)],
     [22, 42, evening],
     [25, 41, clock(6, '#a67a78', 0.41, 22)],
     [27, 42, clock(7, '#c9a08f', 0.43)],
-    [28, 41, clock(4, '#7c5a68', 0.36)],
   ],
   { along: 3, across: 4 },
 )

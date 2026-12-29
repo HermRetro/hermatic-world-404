@@ -1,12 +1,17 @@
+import { winch } from '../trails/regions/whispering-pines.js'
 import { floorAt } from '../trails/atlas.js'
 import { ink, peach } from '../art/brush.js'
+
+// The low roof of the crypt, above the missing piece of stained glass.
+export const cryptPerch = 3342
 
 // The bridge already has a lamp post. The other kingfishers land on the trail.
 export function perchFor(kind, x) {
   if (kind === 'bird') return { x, y: floorAt(x) - (x === 168 ? 44 : 0) }
   if (kind !== 'owl') return null
+  if (x === winch.perch) return { x, y: floorAt(winch.x) - winch.height - 2, winch: true }
   const y = floorAt(x) - 54
-  if (x === 3320) return { x, y, stone: true }
+  if (x === cryptPerch) return { x, y, stone: true }
   // Fit the snag to the whole slope once when the habitat is loaded.
   const roots = Array.from({ length: 9 }, (_, i) => floorAt(x - 20 + i))
   return { x, y, roots }
@@ -41,6 +46,14 @@ function corbel({ d }, x, y) {
 export function owlPerch(b, perch) {
   const { x, y, roots, stone } = perch
   if (stone) return corbel(b, x, y)
+  if (perch.winch) {
+    // The beam has one brace even while the lift itself is loading.
+    b.d(ink, x+4, y, 5, floorAt(x+6)-y+1)
+    b.d('#573441', x+5, y, 3, floorAt(x+6)-y)
+    b.d(ink,x-8,y,18,5)
+    b.d('#99564e',x-7,y+1,16,3)
+    return
+  }
   const { d, line } = b
   const bark = '#673c48'
   const rim = x > 6200 ? '#b7d5e8' : '#d1845d'

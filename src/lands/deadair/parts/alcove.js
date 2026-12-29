@@ -1,4 +1,4 @@
-import { ink } from '../../../art/brush.js'
+import { brush, ink } from '../../../art/brush.js'
 import { stands } from '../channels.js'
 import { decor } from '../../kit/paint/decor.js'
 import { speck } from '../../kit/paint/raster.js'
@@ -58,6 +58,23 @@ const seat = decor({
 })
 export const oldSeat = (options) => ({ kind: seat, w: 34, h: 30, ...options })
 
+/** A line of pinholes between the true stars, cast by a lens. It goes
+ * away on the next channel and points to Sol's circled star. */
+export function constellation(ctx, { w, land }) {
+  if (land.state.shown !== 'fifth' || w.hero.old || !(land.state.trace > w.time)) return
+  const stars = land.things.filter((it) => it.name?.startsWith('star-') && it.name !== 'star-chart')
+  const chart = land.things.find((it) => it.name === 'star-chart')
+  const path = stars.map((it) => [it.x, it.y - 3])
+  path.push([chart.x + 13, chart.y - 26])
+  const { d } = brush(ctx)
+  for (let i = 1; i < path.length; i++) {
+    const [x, y] = path[i - 1]
+    const [dx, dy] = [path[i][0] - x, path[i][1] - y]
+    const many = Math.ceil(Math.hypot(dx, dy) / 6)
+    for (let n = 1; n < many; n++) d('#8d9cc4', x + (dx * n) / many, y + (dy * n) / many, 2, 1)
+  }
+}
+
 /**
  * The light of a star that bears her on the fifth channel. While she stands the star itself has gone, and this is all
  * that is left of it: in a night full of grain it is the only thing that twinkles.
@@ -65,13 +82,19 @@ export const oldSeat = (options) => ({ kind: seat, w: 34, h: 30, ...options })
 export const twinkle = ({ beat = 0, ...options }) => ({
   kind: {
     layer: 2,
+    touchedBy: {
+      lens(it, w) {
+        it.land.state.trace = w.time + 9
+        w.noise('lens-click', it.x, it.y)
+      },
+    },
     step(it, w) {
-      it.clears = !w.reduced && stands(it.land, w) ? 13 : 0
+      it.clears = it.land.state.trace > w.time || stands(it.land, w) ? 13 : 0
     },
     paint(it, { d }, w, t) {
       if (!it.clears) return
       const [x, y] = [Math.round(it.x), Math.round(it.y) - 3]
-      const arm = [2, 4, 8, 4][Math.floor(t * 2.2 + beat) % 4]
+      const arm = w.reduced ? 4 : [2, 4, 8, 4][Math.floor(t * 2.2 + beat) % 4]
       d('#fff8e0', x - 1, y - arm, 2, arm * 2)
       d('#fff8e0', x - arm - 2, y - 1, arm * 2 + 4, 2)
       d('#fff8e0', x - 2, y - 2, 4, 4)

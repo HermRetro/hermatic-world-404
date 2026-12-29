@@ -25,20 +25,35 @@ const drawn = heights.map((tall) => [needle(tall, tones.high.dull), needle(tall,
 const xOf = (it, n) => it.x + (n - (heights.length - 1) / 2) * apart
 const missing = (it, w, n) => n === it.gap && !w.meets(it, it.whole)
 
+function brush(it,w,n) {
+  if (missing(it,w,n) || w.time-it.rung[n] <= 0.4) return
+  it.rung[n] = w.time
+  const where = { up: it.h - down, aside: xOf(it, n) - it.x, over: 34 }
+  w.play(it, n, { name: 'chime', sound: 'glass-note', voice: 'high', range: 200, ...where })
+}
+
 const kind = {
   layer: -3,
+  touchedBy: {
+    umbrella(it,w,h) {
+      it.blow = { dir: h.dir, at: w.time, n: 0 }
+    }
+  },
+  step(it,w) {
+    const a = it.blow
+    if (!a || w.time < a.at + a.n * 0.09) return
+    brush(it,w,a.dir > 0 ? a.n : it.scale-1-a.n)
+    if (++a.n === it.scale) it.blow = null
+  },
   start(it) {
     it.rung = heights.map(() => -99)
+    it.blow = null
   },
   touch(it, w, h) {
     for (const n of heights.keys()) {
       if (Math.abs(h.x - xOf(it, n)) > 5 || missing(it, w, n)) continue
-      const fresh = w.time - it.rung[n] > 0.4
       if (h.low || (Math.abs(h.vx) < 30 && Math.abs(h.vy) < 60)) continue
-      it.rung[n] = Math.max(it.rung[n], fresh ? w.time : it.rung[n])
-      if (!fresh) continue
-      const where = { up: it.h - down, aside: xOf(it, n) - it.x, over: 34 }
-      w.play(it, n, { name: 'chime', sound: 'glass-note', voice: 'high', range: 200, ...where })
+      brush(it,w,n)
     }
   },
   paint(it, b, w) {

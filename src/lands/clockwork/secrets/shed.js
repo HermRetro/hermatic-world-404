@@ -177,8 +177,8 @@ const buffer = small({
 })
 
 export const shed = [
-  at(33, 36, square({ art: 'clockwork-1', roam: 10 })),
-  at(32, 36, bench),
+  at(32, 36, square({ art: 'clockwork-1', roam: 10 })),
+  at(8, 35, bench),
   at(
     28,
     32,
@@ -186,12 +186,12 @@ export const shed = [
     { ...hole({ art: 'clockwork-1', view: 'room' }) },
     { ...wallHands, dx: -8, dy: -22 },
   ),
-  at(6, 35, suitcase),
+  at(5, 35, suitcase),
   at(2, 35, buffer),
 ]
 
 export const wheels = [
   at(74, 23, bats({ id: 'gallery-bats', count: 7, over: [-64, -16], dip: 60 })),
   at(63, 35, tinMouse({ id: 'tin-mouse' })),
-  at(65, 35, label({ text: labels.tinMouse, look: 'stake', width: 110, dx: 4 })),
+  at(64, 35, label({ text: labels.tinMouse, look: 'card', width: 88, up: 21, dx: -3 })),
 ]

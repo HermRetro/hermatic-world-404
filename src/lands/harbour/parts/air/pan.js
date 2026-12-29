@@ -11,7 +11,7 @@ const most = 3
 const pace = 60
 const between = 40
 
-const rings = (it, w) => (w.kept(it) ? 3 : 1)
+const rings = (it, w) => (w.kept(it) ? 3 : it.draft > 0 ? 2 : 1)
 
 // The balloon stands over the middle of the deck and leans to where she stands.
 function moored(it, b, w, t) {
@@ -26,7 +26,10 @@ function moored(it, b, w, t) {
     b.d(ink, from - 3, top - 3, 7, 4)
     b.d('#6b7ba6', from - 2, top - 2, 5, 2)
   }
-  balloon(b, neck[0], neck[1], 20, 17, 1)
+  // A gust buys a second ring for one ascent. The crate still weighs one.
+  const filling = it.draft > 0 && !w.kept(it)
+  balloon(b, neck[0], neck[1], filling ? 23 : 20, 17, filling ? 2 : 1)
+  if (filling) b.d('#a5f3ee', neck[0] - 2, neck[1] + 3, 5, 2)
   if (it.cover > 0.02) tarpaulin(b, neck[0], neck[1] - 42, 24, 44, it.cover)
   // Somebody has tied a second one to it for good, of two rings, so that the crate may stay where it is.
   if (!w.kept(it)) return
@@ -53,14 +56,24 @@ export function balloonPan({ id, low, high, ...more }) {
   const kind = {
     ...base,
     reach: 10,
+    toolPoint: (one) => ({x:one.x,y:one.y-one.h-16}),
+    acceptsTool: (one,w) => !w.kept(one),
+    touchedBy: {
+      umbrella(one,w) {
+        one.draft = 5
+        w.call('blow', one.x, one.y - between, one, 100)
+      },
+    },
     start(one, w) {
       one.tied = []
+      one.draft = 0
       one.shiver = one.last = one.wish = one.cover = 0
       one.pace = pace
       one.veiled = false
       base.start(one, w)
     },
     step(one, w, dt) {
+      one.draft = Math.max(0, one.draft - dt)
       base.step(one, w, dt)
       one.shiver = toward(one.shiver, 0, dt * 1.6)
       one.cover = toward(one.cover, one.veiled ? 1 : 0, dt * 2)

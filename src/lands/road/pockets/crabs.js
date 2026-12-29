@@ -51,6 +51,7 @@ function lodger(b, x, y, r, out) {
 }
 
 const queue = {
+  touchedBy:{bobbin:true,key:true},
   layer: 1,
   sign: { x: 0, y: -24 },
   start(it, w) {
@@ -83,6 +84,10 @@ const queue = {
     const gone = it.moved === null ? 0 : w.reduced ? 5 : Math.min(5, since * 1.6)
     const inside = w.time - it.hid < 1.6
     if (it.moved !== null) jar(b, vacant, it.y)
+    else if(inside || w.carried?.name === 'emptyjar') {
+      for(const side of [-1,1]) b.d(cream,vacant+side*7,it.y-14,1,14)
+      b.d('#a5d8d8',vacant-6,it.y-1,12,1)
+    }
     for (const [n, x] of places.entries()) {
       const step = Math.max(0, Math.min(1, gone - n))
       const to = n ? places[n - 1] : vacant

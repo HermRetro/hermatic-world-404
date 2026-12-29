@@ -73,6 +73,16 @@ const plugs = {
     d(ink, x, y, it.w, 5)
     d(brass.light, x + 1, y + 1, it.w - 2, 3)
     d(brass.rim, x + 1, y + 1, it.w - 2, 1)
+    // Slung from the capitals behind the lift chain.
+    for (const u of [x+5,x+it.w-6]){
+      d(ink,u-2,y-38,5,39)
+      d(iron.body,u-1,y-37,3,38)
+      d(iron.rim,u-1,y-37,1,37)
+      d(ink,u-4,y-40,9,6)
+      d(iron.body,u-3,y-39,7,4)
+      disk(brass.rim,u,y-37,1)
+      disk(brass.rim,u,y+2,1)
+    }
     const swing = w.reduced ? 0 : 3 * pulse(it.land, w, 0.8)
     for (let n = 0; n < 6; n++) {
       const [u, r] = [x + 7 + n * 14 + n * n * 0.9, 2 + n * 1.5]

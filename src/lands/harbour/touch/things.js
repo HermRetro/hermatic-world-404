@@ -125,6 +125,7 @@ export const tube = (id, to) =>
     to,
     w: 18,
     h: 40,
+    reach: 7,
     word: prompts.blow,
     lasts: 1.8,
     does(it, w) {

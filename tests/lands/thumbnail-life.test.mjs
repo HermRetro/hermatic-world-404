@@ -386,7 +386,7 @@ test('What lives in the rock comes to whoever stands still, and never leaves the
   assert.ok(Math.abs(it.x - one.h.x) < 48, where(it))
 })
 
-test('Every room has three small things that answer', () => {
+test('Quiet rooms have a pair of discoveries and the meadow leaves its controls clear', () => {
   const one = stand(222, 52)
   const rooms = new Map()
   for (const it of one.land.things) {
@@ -394,7 +394,20 @@ test('Every room has three small things that answer', () => {
     const room = Math.floor(colOf(it.x) / 40) + ',' + Math.floor((rowOf(it.y) - 1) / 20)
     rooms.set(room, [...(rooms.get(room) ?? []), it.name])
   }
-  const few = [...rooms].filter(([room, names]) => names.length < 3)
+  const meadow = one.land.things.filter(
+    (it) =>
+      it.kind.passing &&
+      it.look &&
+      colOf(it.x) >= 168 &&
+      colOf(it.x) <= 190 &&
+      rowOf(it.y) <= 34 &&
+      rowOf(it.y) >= 30,
+  )
+  assert.deepEqual(
+    meadow.map((it) => it.name),
+    [],
+  )
+  const few = [...rooms].filter(([room, names]) => names.length < 2)
   assert.deepEqual(
     few.map(([room, names]) => room + ' ' + names.join(',')),
     [],

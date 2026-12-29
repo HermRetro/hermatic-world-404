@@ -1,3 +1,4 @@
+import { roofOver } from '../kit/parts/movers/machinery.js'
 import { at } from '../kit/place.js'
 import { chalk, ink, light, silk, wood } from './look/tones.js'
 import { toy } from './parts/toy.js'
@@ -18,7 +19,10 @@ const nestLamp = toy({
   h: 40,
   layer: -4,
   free: true,
-  begin: (it) => (it.woken = -99),
+  begin(it, w) {
+    it.woken = -99
+    it.stem = it.y - (roofOver(w, it.x, it.y) ?? it.y)
+  },
   hears(it, w, { name }) {
     if (name !== 'bell' && name !== 'thud') return
     if (w.time - it.woken > 4) w.noise('swallow', it.x, it.y + 20, { volume: 0.7 })
@@ -26,6 +30,8 @@ const nestLamp = toy({
   },
   shines: (it) => ({ x: it.x + 1, y: it.y + 17, radius: 84, hot: false }),
   draw({ d, disk }, { it, w, t }) {
+    d(ink, -2, -it.stem, 5, it.stem)
+    d(chalk[4], -1, -it.stem, 2, it.stem)
     d(ink, -3, -4, 7, 9)
     d(chalk[5], -2, -4, 5, 8)
     d(chalk[4], -2, -4, 1, 8)

@@ -118,6 +118,12 @@ const kind = animal('crab', {
       claws(it, d, w, t)
     } else {
       naked(b, x, y - 1, 1, it.dye)
+      if (it.dye?.q) {
+        d(it.dye.q, -4, -5, 9, 3)
+        d(it.dye.Q, -3, -3, 7)
+        d(it.dye.u, -3, -5, 3)
+        d(ink, -1, -4, 3)
+      }
       eyes(it, d, w, t, -3, -12)
     }
   },
@@ -155,8 +161,8 @@ function eyes(it, d, w, t, u, v) {
   const look = w.hero.x < it.x ? 0 : 1
   for (const n of [0, 5]) {
     d(ink, u + n, v + shy, 3, 6 - shy)
-    d('#e17c50', u + n + 1, v + 3, 1, 3)
-    d(blinks(it, t) ? '#e17c50' : cream, u + n, v + shy, 3, 2)
+    d(it.dye?.q ?? '#e17c50', u + n + 1, v + 3, 1, 3)
+    d(blinks(it, t) ? (it.dye?.q ?? '#e17c50') : cream, u + n, v + shy, 3, 2)
     if (!blinks(it, t)) d(ink, u + n + look, v + shy, 2, 2)
   }
 }

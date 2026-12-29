@@ -160,7 +160,7 @@ const yearring = {
 }
 
 export const samehill = [
-  foremost('samehill'),
+  foremost('samehill', { after: opened, tones: ['#84444a', '#ffd091'] }),
   door,
   birds('samehill', middle, 60),
   { kind: yearring, id: 'yearroom', x: room.x + 18, y: room.y, w: 72, h: 76, free: true },

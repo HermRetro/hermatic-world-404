@@ -31,7 +31,39 @@ const frame = still(narrow + wide + stone, tall + 9, (b) => {
   b.d(ink, narrow, tall - 1, wide, 2)
 })
 
+// A picture develops through the rock, right side up on one bank and
+// the other way round on the other. The stone still needs to get there.
+export function trace(it,w) {
+  it.land.state.rubbing = w.time
+  w.noise('lens-click',it.x,it.y-6)
+  return 'read'
+}
+
+function echo(it,b,w) {
+  const age = w.time - (it.land.state.rubbing ?? -9)
+  if (it.open || age > 6) return
+  const x = R(it.x+32)
+  const y = R(it.top+24)
+  // The rain stops at the roof. Its reflection is falling up.
+  const t = w.reduced ? 0 : Math.floor(age*12)
+  for(const dir of [1,-1]){
+    const v = dir>0 ? y-96 : y
+    for (let j=0; j<16; j+=4) {
+      b.d('#9fd8d8', x-8+j, v-9, 2, 1)
+      b.d('#9fd8d8', x-8+j, v+8, 2, 1)
+      b.d('#9fd8d8', x-9, v-8+j, 1, 2)
+      b.d('#9fd8d8', x+8, v-8+j, 1, 2)
+    }
+    for(let i=0; i<3; i++){
+      const d = (t+i*8) % 24
+      b.d('#8cc7b0', x-4+i*4, v-dir*(13+24-d), 1, 3)
+    }
+  }
+}
+
 const kind = {
+  touchedBy: {lens:trace},
+  acceptsTool: (it,w) => !it.open && !w.found.has(it.waits),
   always: true,
   layer: 1,
   start(it, w) {
@@ -60,7 +92,7 @@ const kind = {
     w.call('clank', it.x, it.top + tall, it, 260)
     done(w, it, { y: it.top + 24 })
   },
-  paint(it, b) {
+  paint(it, b, w) {
     const left = R(it.x) - wide / 2
     const from = R(tall * it.open)
     if (it.open < 1) {
@@ -76,6 +108,7 @@ const kind = {
       b.d('#ffcc87', left + 1, it.top + from, wide - 2, 2)
     }
     frame(b.ctx, it.x + (stone - narrow) / 2, it.top + tall + 9)
+    echo(it,b,w)
   },
 }
 

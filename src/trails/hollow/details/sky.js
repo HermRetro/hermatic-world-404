@@ -67,8 +67,6 @@ export function dial(b, place) {
     [128, 0],
     [151, 0],
     [480, 0],
-    [356, -144],
-    [385, -144],
   ]) {
     const h = 26 + Math.round(S(x) * 6)
     disk(ink, x, y - h / 2, 13, h / 2)

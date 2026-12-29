@@ -110,7 +110,7 @@ export const announcer = {
         const at = frontOf(it, w)
         w.say(
           line(it, w, n),
-          { land: it.land, x: at.x, y: at.y + 16, h: 0, voice: -6 },
+          { land: it.land, x: at.x, y: at.y - 40, h: 0, voice: -6 },
           { murmur: true },
         )
       }

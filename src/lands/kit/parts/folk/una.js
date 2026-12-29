@@ -41,7 +41,7 @@ export const una = folk({
     shawl(b)
     list(b, p.act === 'work' ? p.n : 0)
     lit(b, p.act === 'work' && !p.seen ? { ...p, gaze: Math.max(-1, p.gaze - 1) } : p)
-    if (p.act === 'ask') return arm(b, [2, -17], [8, -13], [16, -17], sleeve, skins.tan)
+    if (p.act === 'ask') return arm(b, [2, -17], [6, -12], [11, -15], sleeve, skins.tan)
     tallying(b, p)
   },
   parts: {
@@ -50,6 +50,7 @@ export const una = folk({
       shawl(b, dx, dy, Math.min(upTo, -12))
     },
     face: lit,
+    hem: 8,
     chin: -19,
     sleeve,
     long: true,

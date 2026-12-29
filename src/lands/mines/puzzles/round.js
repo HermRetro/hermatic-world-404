@@ -20,7 +20,7 @@ export const theRound = [
     }),
   ),
   at(128, 20, pointsEar({ id: 'points-ear', dx: -4, layer: -7 })),
-  at(100, 15, signalArm({ id: 'arm-shaft' })),
+  at(103, 15, signalArm({ id: 'arm-shaft', dx: 7 })),
   at(145, 35, signalArm({ id: 'arm-points', h: 44, free: true, dy: 8 })),
   at(143, 13, signalArm({ id: 'arm-watch' })),
 ]

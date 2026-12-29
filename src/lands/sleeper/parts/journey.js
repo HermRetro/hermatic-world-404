@@ -7,7 +7,7 @@ const [black, dark, mid, light] = ['#141f1c', '#3d5247', '#879c80', '#d6dfc4']
 export const minute = 60
 const near = 70
 /** From where on nothing but the last hill goes by. */
-const last = 0.9
+export const last = 0.9
 
 const hill = (x, seed, high) =>
   high * drift(x * 0.012, seed, 31) + 0.3 * high * drift(x * 0.05, seed, 32)
@@ -143,9 +143,14 @@ function platform(b, W, H) {
  * Paints into a frame of `W` by `H` whose upper left corner is the origin. `u` is how much of the minute has gone,
  * or null for the platform; `met` whether nobody sits on the last hill any more.
  */
-export function journey(b, W, H, u, t, met) {
+export function journey(b, W, H, u, t, met, answered=false, still=false) {
   if (u === null) return platform(b, W, H)
   const { d, disk } = b
+  // With the motion turned down the journey is eight still postcards.
+  if (still) {
+    u = u>=last ? 0.95 : [0.047, 0.145, 0.255, 0.37, 0.47, 0.61, 0.714, 0.83][Math.floor(u*8/last)]
+    t=0
+  }
   const gone = u * minute
   const white = Math.max(0, Math.min(1, (u - 0.82) / 0.1))
   const snow = u > 0.62 && u < 0.8
@@ -160,7 +165,13 @@ export function journey(b, W, H, u, t, met) {
   const at = u * (long + W) * (1 / last)
   for (const [place, kind] of line) {
     const x = Math.round(W + place - at)
-    if (x > -140 && x < W + 140) sights[kind](b, x, ground + 4)
+    if (x <= -140 || x >= W + 140) continue
+    sights[kind](b, x, ground + 4)
+    if (answered && kind==='cabin') {
+      // The same cloth, hanging outside a house on all later journeys.
+      pennant(b,x-21,ground+4)
+      friend(b,x+18,ground+4,Math.sin(t*3))
+    }
   }
   for (let x = 0; x < W; x += 2) {
     const y = ground + 6 - hill(x + gone * near, 9, 7)
@@ -180,8 +191,17 @@ export function journey(b, W, H, u, t, met) {
     for (let v = -70; v < 70; v += 2) d(mid, x + v, ground + 6 - 26 * Math.cos((v / 70) * 1.57), 2, H)
     const lifts = k > 0.32 ? Math.sin(t * 5) : null
     if (!met) friend(b, x, ground - 19, lifts)
+    if (answered) pennant(b,x-9,ground-19)
   }
   // The posts of the line, close by.
   const post = 150 - ((gone * near * 2) % 150)
-  if (u < last) d(black, post, 0, 3, H)
+  if (u < last && !still) d(black, post, 0, 3, H)
+}
+
+function pennant({d},x,y) {
+  d(black,x,y-26,1,27)
+  for(let i=0;i<4;i++) {
+    d(black,x-13+i*3,y-26,4,8)
+    d(light,x-12+i*3,y-25+(i%2)*3,3,3)
+  }
 }

@@ -46,7 +46,7 @@ const lift = [
 
 const engine = [
   // What the copper in the puddle has to say.
-  at(172, 55, clamp({ id: 'puddle-clamp', to: 'puddle', path: [[172.4, 55.9], [183.2, 55.9]] })), // prettier-ignore
+  at(169, 55, clamp({ id: 'puddle-clamp', to: 'puddle', path: [[169.4, 55.9], [183.2, 55.9]] })), // prettier-ignore
   at(184, 55, puddle({ id: 'puddle' })),
   // Over the roof and down with the flume.
   at(181, 55, swept({ id: 'stroke', dx: -10, when: 'jar-pump', to: [[-6.6, -1], [-6.6, -12, 1], [-13.6, -12, 1], [-13.6, -36.5, 1], [-17.6, -36.5, 1], [-17.6, -52.4, 1], [-23, -50.4, 1], [-61, -49], [-97, -47.8, 2], [-102, -46, 2], [-106, -44]] })), // prettier-ignore

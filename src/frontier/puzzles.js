@@ -1,7 +1,7 @@
+import { lit, peal, puzzles } from './puzzles/machines.js'
 import { brush } from '../art/brush.js'
 import { constellation } from './puzzles/details.js'
-import { buoy, bell, mill, ice } from './puzzles/landmarks.js'
-import { prism, cap, clock, scope } from './puzzles/starlight.js'
+import { projection } from './puzzles/projection.js'
 import { connections } from './puzzles/connections.js'
 import { routes, markers } from './routes.js'
 
@@ -17,125 +17,6 @@ const stops = new Map(
         .map((site) => site.x),
     ]),
 )
-
-const peal = [2, 0, 1, 0, 2]
-const puzzles = {
-  shore: {
-    label: 'Pump water',
-    clue: 'Match marks. Overflow goes right',
-    initial: [1, 2, 2],
-    limit: 4,
-    target: [3, 1, 0],
-    turn(s, i) {
-      // The inlet must be at its mark to isolate the next tank from
-      // the tide. Otherwise working that pump just equalizes the levels.
-      if (i > 0 && s[i - 1] !== this.target[i - 1]) {
-        s[i] = this.initial[i]
-        return 'Tide flows in. Set the left gauge'
-      }
-      s[i] = (s[i] + 1) % 4
-      if (!s[i] && i < 2) s[i + 1] = (s[i + 1] + 1) % 4
-    },
-    paint: buoy,
-    stars: [-36, -5, -19, 12, 20, 12, 35, -5, 18, -5, 0, -23, 0, -5, -36, -5],
-  },
-  drowned: {
-    label: 'Ring bell',
-    clue: 'Follow the bronze bells in order',
-    initial: [0],
-    limit: peal.length + 1,
-    target: [peal.length],
-    turn(s, i) {
-      if (i === peal[s[0]]) s[0]++
-      else {
-        s[0] = i === peal[0] ? 1 : 0
-        return s[0] ? 'A new peal begins' : 'Echo fades. Start with the largest'
-      }
-    },
-    paint: bell,
-    stars: [-30, 14, -16, 1, -12, -12, 0, -19, 12, -12, 16, 1, 30, 14, -30, 14],
-  },
-  amber: {
-    label: 'Turn sails',
-    clue: 'Match red sails to the flags',
-    initial: [0, 3, 2],
-    limit: 4,
-    target: [1, 3, 1],
-    turn(s, i) {
-      s[i] = (s[i] + 1) % 4
-      // A taut belt advances the next rotor. Without tension its
-      // weighted red vane falls to the bottom.
-      if (i < 2) s[i + 1] = s[i] === this.target[i] ? (s[i + 1] + 1) % 4 : 2
-    },
-    paint: mill,
-    stars: [-27, -12, 0, 0, 14, -22, 0, 0, 27, 12, 0, 0, -14, 22],
-  },
-  frost: {
-    label: 'Slide ice',
-    clue: 'Pass right in a loop. Two each',
-    initial: [5, 1, 0],
-    limit: 7,
-    target: [2, 2, 2],
-    valid: (s) => s[0] + s[1] + s[2] === 6,
-    turn(s, i) {
-      if (!s[i]) return 'Empty cradle. Send ice here first'
-      s[i]--
-      s[(i + 1) % 3]++
-    },
-    paint: ice,
-    stars: [-37, 11, -20, -8, -9, 3, 7, -19, 24, 4, 31, -3, 41, 11],
-  },
-  glass: {
-    label: 'Aim prism',
-    clue: 'Relay the light from right to left',
-    initial: [1, 2, 3],
-    limit: 4,
-    target: [0, 3, 1],
-    turn(s, i) {
-      s[i] = (s[i] + 1) % 4
-      // The beam trips the spring on the next lens when it arrives.
-      if (i > 0 && lit('glass', s, i)) {
-        s[i - 1] = this.initial[i - 1]
-        return 'Light wakes the prism to the left'
-      }
-    },
-    paint: prism,
-    stars: [-36, 5, -16, 5, 0, -19, 22, 13, -22, 13, -16, 5, 14, 0, 37, -13],
-  },
-  root: {
-    label: 'Feed roots',
-    clue: 'Grow caps. Roots feed neighbors',
-    initial: [0, 1, 2],
-    limit: 4,
-    target: [3, 3, 3],
-    turn(s, i) {
-      for (let j = 0; j < 3; j++) if (Math.abs(i - j) <= 1) s[j] = (s[j] + 1) % 4
-    },
-    paint: cap,
-    stars: [-29, 1, -13, -13, 6, -18, 21, -9, 30, 1, 5, 1, 3, 21, -7, 21, -4, 1, -29, 1],
-  },
-  silent: {
-    label: 'Turn hands',
-    clue: 'Set noon. All clocks to right turn',
-    initial: [4, 3, 0],
-    limit: 6,
-    target: [0, 0, 0],
-    turn(s, i) {
-      for (let j = i; j < 3; j++) s[j] = (s[j] + 1) % 6
-    },
-    paint: clock,
-    stars: [-20, -19, 20, -19, 0, 0, -20, 19, 20, 19, 0, 0, -20, -19],
-  },
-  basin: {
-    label: 'Slide stars',
-    clue: 'Fit the stars to the etched trail',
-    initial: [4, 6, 5],
-    limit: 7,
-    target: [0, 0, 0],
-    paint: scope,
-    stars: [0, 22, -20, 11, 0, 0, 20, -11, 0, -22],
-  },
-}
 
 function valid(s, length, limit) {
   if (!Array.isArray(s) || s.length !== length) return false
@@ -180,16 +61,6 @@ function legacy(id, s) {
   }
 }
 
-function lit(id, s, i) {
-  if (id === 'drowned') return s[0] > peal.lastIndexOf(i)
-  if (id === 'glass') {
-    // A mirror can be turned in darkness but only a live beam lights a socket.
-    for (let j = i; j < 3; j++) if (s[j] !== puzzles.glass.target[j]) return false
-    return true
-  }
-  return s[i] === puzzles[id].target[i]
-}
-
 export function createPuzzles(saved = {}) {
   const state = {}
   for (const [id, p] of Object.entries(puzzles)) {
@@ -211,14 +82,13 @@ export function createPuzzles(saved = {}) {
   // Movement is visual only. Committing a turn never depends on a frame,
   // elapsed time or the animation finishing before the next input.
   let motion, viewed, time
-  function act(id, i) {
+  function act(id, i, tool = 'hand', other = -1) {
     if (!label(id, i)) return ''
     const p = puzzles[id],
       s = state[id]
-    motion = viewed === id && time > 0 ? { id, index: i, before: [...s], start: time } : undefined
-    let notice
-    if (p.turn) notice = p.turn(s, i)
-    else s[i] = (s[i] + 1) % p.limit
+    motion =
+      viewed === id && time > 0 ? { id, index: i, before: [...s], start: time, tool, other } : undefined
+    const notice = p.turn(s, i, tool, other)
     return solved(id) ? 'Constellation found' : notice || p.clue
   }
 
@@ -230,25 +100,47 @@ export function createPuzzles(saved = {}) {
       b = brush(ctx)
     viewed = f.id
     time = f.t
-    let progress = 1
-    if (motion?.id === f.id && f.t > 0) {
-      const fraction = Math.max(0, Math.min(1, (f.t - motion.start) / 0.28))
-      progress = fraction * fraction * (3 - 2 * fraction)
+    // Leave room for the impulse to travel between the farthest pair.
+    // All logical state, including saves, changes on the original tick.
+    const age = motion?.id === f.id && f.t > 0 ? Math.max(0, f.t - motion.start) : Infinity
+    if (age > 0.94 || f.reduced) motion = undefined
+    const active = motion
+    const before = active?.before ?? s
+    function movement(i) {
+      if (!active) return 1
+      const distance = Math.abs(i - active.index)
+      const delay =
+        f.id === 'frost' && s[i] > before[i]
+          ? 0.52
+          : f.id === 'silent'
+            ? 0.24 * distance
+            : f.id === 'root'
+              ? active.tool === 'cable' && i === active.other
+                ? 0.45
+                : 0.28 * distance
+              : f.id === 'amber' || f.id === 'glass' || f.id === 'shore'
+                ? 0.21 * distance
+                : 0
+      const p = Math.max(0, Math.min(1, (age - delay) / 0.28))
+      return p * p * (3 - 2 * p)
     }
-    if (progress === 1) motion = undefined
-    const before = motion?.before ?? s
     const sockets = stations.map((u, i) => ({
+      index: i,
+      value: s[i],
+      previous: before[i],
       x: u - Math.round(f.ox),
       y: Math.round(f.ground(u)),
       on: lit(f.id, s, i),
       target: p.target[i],
     }))
     const complete = solved(f.id)
-    connections(b, f, sockets, complete)
+    connections(b, f, sockets, complete, active, age)
+    if (f.id === 'basin' && !complete && f.away?.project) projection(b, sockets[1].x, s)
     for (let i = 0; i < stations.length; i++) {
       const { x, y, on, target } = sockets[i]
       if (x < -50 || x > f.W + 50) continue
-      if (i === 1 && complete) constellation(b, x, Math.min(82, y - 143), p.stars, f.t)
+      if (i === 1 && complete && (!active || age > 0.84))
+        constellation(b, x, Math.min(82, y - 143), p.stars, f.t)
       // Extend a level stone footing down the slope under both legs.
       const radius = f.id === 'drowned' ? 25 : f.id === 'basin' || f.id === 'shore' ? 20 : 14
       for (let u = -radius; u <= radius; u++) {
@@ -259,8 +151,11 @@ export function createPuzzles(saved = {}) {
         value: s[i],
         previous: before[i],
         before,
-        progress,
-        struck: motion?.index === i,
+        progress: movement(i),
+        struck: active?.index === i,
+        tool: active?.tool,
+        heard: f.away?.reaction?.index === i,
+        echo: f.away?.echo?.index === i,
         on,
         target,
         t: f.t,
@@ -278,5 +173,6 @@ export function createPuzzles(saved = {}) {
     return { version: 2, ...Object.fromEntries(Object.entries(state).map(([id, s]) => [id, [...s]])) }
   }
 
-  return { save, solved, label, act, paint }
+  const lights = (id) => (stops.has(id) ? stops.get(id).map((_, i) => lit(id, state[id], i)) : [])
+  return { save, solved, label, act, paint, lights }
 }

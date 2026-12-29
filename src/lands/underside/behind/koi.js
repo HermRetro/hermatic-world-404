@@ -27,15 +27,18 @@ const body = once(wide, tall, ({ d }) => {
   for (let n = 0; n < 9; n++) d(rim, 146 + n * 0.4, 42 + n, 1, 1)
 })
 
+/** Its tail follows its head a little later. The origin is the middle of the fish. */
+export function drawKoi(ctx, t) {
+  for (const [n, from] of [0, 44, 90].entries()) {
+    const across = [44, 46, 60][n]
+    const dy = Math.round((3 - n) * 1.4 * Math.sin(t + n * 0.9))
+    ctx.drawImage(body(), from, 0, across, tall, from - wide / 2, -tall / 2 + dy, across, tall)
+  }
+}
+
 const passes = passing({
   paint({ ctx }, s, it) {
-    // Its tail follows its head: three pieces, each a little later.
-    const t = s.w.reduced ? 0 : it.gone * 0.05
-    for (const [n, from] of [0, 44, 90].entries()) {
-      const across = [44, 46, 60][n]
-      const dy = Math.round((3 - n) * 1.4 * Math.sin(t + n * 0.9))
-      ctx.drawImage(body(), from, 0, across, tall, from - wide / 2, -tall / 2 + dy, across, tall)
-    }
+    drawKoi(ctx, s.w.reduced ? 0 : it.gone * 0.05)
   },
   wide,
   pace: 52,

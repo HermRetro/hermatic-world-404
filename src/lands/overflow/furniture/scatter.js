@@ -7,7 +7,7 @@ const tones = ['#fff3bb', '#ffcc87', '#c9a08a', '#c57351', '#a9a2c0']
 const names = [...'abdeghknorstuwxz&'].filter((name) => letters.has(name))
 const heap = 4
 const pull = 620
-const hop = 46
+const hop = 74
 
 const kind = {
   always: true,
@@ -21,7 +21,7 @@ const kind = {
     const h = w.hero
     const on = !!h.ground && w.plane.stuffAt(h.x, h.y + 3) === heap
     if (on && it.aloft && h.impact > 170) {
-      const many = Math.min(14, R(h.impact / 34))
+      const many = Math.min(8, R(h.impact / 49))
       for (let n = 0; n < many; n++) toss(it, h, (n / (many - 1) - 0.5) * 2, h.impact / 540)
       w.noise('coin', h.x, h.y, { volume: 0.5, note: -3 })
       w.noise('rubble', h.x, h.y, { volume: 0.4 })

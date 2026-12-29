@@ -89,6 +89,18 @@ function hat(d, [u, v], n) {
 const kind = {
   animal: true,
   layer: 3,
+  touchedBy:{ bobbin:true },
+  // Catch the near edge of the pad. Once past its singer she can
+  // reach the next one without making the frog behind her sing.
+  toolPoint(it,w) {
+    const dx=it.x-w.hero.x
+    if(dx*w.hero.dir < -5) return null
+    return { x:it.x-Math.sign(dx)*Math.min(Math.abs(dx),it.w/2), y:it.y-it.h+1 }
+  },
+  // Hearing his own note from the fork gets a second reply.
+  hear(it,w,{name,voice,note}){
+    if (name==='fork-hum' && voice===it.name && note===it.note) sing(it,w,true)
+  },
   reach: 8,
   start(it) {
     it.dir = it.face ?? -1

@@ -85,7 +85,7 @@ export const lowest = [
   ),
   at(
     46,
-    74,
+    73,
     trifle({
       id: 'dead-lamp',
       word: 'Shake',
@@ -146,7 +146,7 @@ export const lowest = [
     124,
     65,
     trifle({
-      id: 'bell-hook',
+      id: 'bell-hook', dx: -10, reach:5, w:10,
       word: 'Swing',
       draw: small.shoe,
       h: 14,

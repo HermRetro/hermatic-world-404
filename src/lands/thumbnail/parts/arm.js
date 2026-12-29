@@ -17,6 +17,10 @@ const seatUp = 60
 const iron = { edge: '#11172f', dark: '#343c58', face: '#4f5a72', light: '#8da0c0', shine: '#d6e4ee' }
 const brass = ['#9b4c40', '#c9744c', '#ef9954', '#ffcc87']
 
+function turnArm(it, w) {
+  it.goal = it.goal ? 0 : 1
+  w.call('creak', it.x, it.y - tall, it, 220)
+}
 const ease = (u) => u * u * (3 - 2 * u)
 /** How far beside its post the end of the arm is: right of it over the lip, left of it over the hole. */
 const reachOf = (it) => R(Math.cos(Math.PI * ease(it.turn)) * long)
@@ -47,10 +51,12 @@ const kind = {
     it.cradle = partOf(it, 'cradle')
     it.over = 0
   },
+  touchedBy: { bobbin: turnArm, key: turnArm },
+  toolPoint: (it) => ({ x: it.x, y: it.y - 19 }),
+  acceptsTool: (it) => !it.done && it.turn === it.goal,
   prompt: (it) => (it.done ? null : 'Turn'),
   use(it, w, h) {
-    it.goal = it.goal ? 0 : 1
-    w.call('creak', it.x, it.y - tall, it, 220)
+    turnArm(it, w)
     h.vx = 0
     h.dir = 1
     let still = false

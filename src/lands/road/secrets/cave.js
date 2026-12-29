@@ -71,6 +71,7 @@ const crack = {
   sign: { x: 0, y: -48 },
   start: (it) => Object.assign(it, { lit: 0, blink: null }),
   // The lamp itself says how it is turned away from the east; this is for whoever wants it back.
+  touchedBy:{bobbin:true,lens:true},
   prompt: (it, w) => (w.found.has('road/thorns') && lampOf(it).west ? prints.turn : null),
   use(it, w) {
     Object.assign(lampOf(it), { west: false, turned: 0 })
@@ -161,7 +162,7 @@ const heap = {
 }
 
 export const caveFinds = [
-  rings({ id: 'inner-ring', of: 'wall', sets: 'inner-open', keep: true, x: wall.x, y: wall.y }),
+  rings({ id: 'inner-ring', of: 'wall', reach: 10, sets: 'inner-open', keep: true, x: wall.x, y: wall.y }),
   { kind: niche, id: 'inner', ...wall, w: 28, h: 34 },
   note({
     id: 'road/cave',

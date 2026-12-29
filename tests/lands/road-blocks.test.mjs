@@ -59,7 +59,34 @@ test('The thread continues along the ground at every doorway on a detour', () =>
       crossed.push(x)
     }
   }
-  assert.deepEqual(crossed, [-1855, -1100, 5060])
+  assert.deepEqual(crossed, [-1796, -1100, 5060])
+})
+
+test('At night the grove can always be entered and the tether is a separate action',()=>{
+  const her=road(-1375)
+  her.w.sky.setHour(22)
+  her.run('', 12)
+  assert.equal(action(her.g),'Enter')
+  assert.equal(her.w.target(her.h),null)
+  her.to(-1297)
+  assert.equal(action(her.g),'Untie')
+  her.to(-1258)
+  assert.equal(action(her.g),'Untie')
+  her.to(-1375)
+  her.use()
+  assert.equal(her.g.room?.place.id,'nature:glade')
+})
+
+test('There are two separate weights before the icefall and neither returns after the crash',()=>{
+  for (const [at,name] of [[8392,'ice-sack-1'],[8416,'ice-sack-2']]){
+    const her=road(at)
+    assert.equal(her.w.target(her.h)?.it.name,name)
+    her.use()
+    assert.equal(her.w.carried?.name,name)
+    const later=road(at,{found:['road/ice']})
+    assert.ok(!later.w.here(later.it(name)))
+    assert.notEqual(action(later.g),'Lift')
+  }
 })
 
 // Which side one can open it from: east of the lake it is the east, west of it the west.
@@ -209,8 +236,9 @@ test('A wrong answer costs nothing', () => {
   assert.equal(action(saw.g), 'Pull')
   saw.use(5)
   assert.ok(saw.it('sequoia').rings > 0)
+  assert.equal(saw.land.state.startled.dir,1)
   assert.equal(saw.it('sequoia').since, null)
-  saw.to(-1855)
+  saw.to(-1796)
   assert.equal(action(saw.g), 'Enter')
   saw.use()
   assert.equal(saw.g.room.place.id, 'pines')
