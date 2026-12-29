@@ -1,11 +1,21 @@
-import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import {
+  copyFileSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 // Build the editor road separately so checks can exercise its streaming and
 // traversal code without overwriting the playable game's export.
 export function roadFixture() {
-  const root = mkdtempSync(join(tmpdir(), 'world-404-road-'))
+  // Vite resolves the project root. Use the same path for its output so
+  // a second bundle clears the first even when macOS aliases the temp dir.
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'world-404-road-'))
   const sources = ['src', 'assets', 'node_modules']
   function dispose() {
     const files = readdirSync(root)
