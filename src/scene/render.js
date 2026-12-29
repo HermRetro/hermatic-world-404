@@ -1,3 +1,4 @@
+import { mapViews } from '../lands/kit/map-view.js'
 import { crossings, passing } from './crossing.js'
 import { onOldTrails } from './gestures.js'
 import { threshold, veil } from './threshold.js'
@@ -221,15 +222,32 @@ function lying({ x, y, paint }) {
   paint(brush(ctx), 0)
   return picture
 }
+// A still interior in the editor shares the room painter with play, but
+// there is no travelling character to reflect or light.
+export function paintRoomMap(game) {
+  resize(game, true)
+  const { W, H } = layout
+  const camera = { x: 0, y: 0, warp: -1 }
+  pack('rooms').followRoom(camera, game, 0, layout, true)
+  const sky = skyFor(game.world.zones[game.region], true, 0, halfMoon(game))
+  shiftSky(0, 0, game.room.outside - opening(W), sky)
+  ctx.clearRect(0, 0, W, H)
+  paintInside(camera, game, 0, true, false, null)
+}
 // The development map frame shares the outdoor painter, with a free camera.
 export function paintMap(g, ox, oy, W, H, settings) {
+  // A draft and the unchanged map can alternate on the same canvas. Each
+  // needs its own ground cache and seams, even at the same coordinates.
+  const view = mapViews.get(g.wild)
+  if (view) country = view
   setTime(g.world, settings)
   g.region = regionAt(ox + W / 2)
   const night = g.world.zones[g.region].night > 0.5
-  if (!layout || layout.W !== W || layout.H !== H || layout.night !== night) {
+  if (!layout?.map || layout.W !== W || layout.H !== H || layout.night !== night) {
     layout = { W, H, phone: false, night, map: true }
     layer.width = W
     layer.height = H
+    ctx.imageSmoothingEnabled = false
     sunset({ phone: false, pad: 0, rise: 0, stage: { width: W, height: H } }, Number(night))
     background = landscape()
   }

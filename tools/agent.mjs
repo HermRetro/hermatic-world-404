@@ -190,3 +190,54 @@ export function register(tool, { z, readOnly }) {
     (args) => run(args, true),
   )
 }
+
+// The browser bridge and the legacy painter are development-only.
+export const studioEntry = new URL('./atlas/studio.mjs', import.meta.url)
+// The walking game can open before indexing the separate older world.
+export async function studioAtlas({ root }) {
+  const { walkArea, walkFrame } = await import('./atlas/walk.mjs')
+  const area = await walkArea({ root })
+  if (!area) return
+  return {
+    title: 'World 4-04',
+    start: area.sample.id,
+    groups: [area],
+    more: 'Load old road, interiors & voyages',
+    frame: walkFrame,
+  }
+}
+export async function studioFiles() {
+  const { studio } = await import('./lands/shoot.mjs')
+  const files = await studio({ entry: '../tools/atlas/legacy.mjs', preview: true, assetsOnly: true })
+  const types = {
+    js: 'text/javascript',
+    css: 'text/css',
+    html: 'text/html',
+    png: 'image/png',
+    woff2: 'font/woff2',
+  }
+  const result = new Map()
+  for (const [path, file] of files) {
+    const type = types[path.split('.').at(-1)] ?? 'application/octet-stream'
+    result.set(path, [type, file.code ?? file.source])
+  }
+  return result
+}
+
+// Run by the engine in a short-lived build process for an offline camera.
+export async function atlasFiles(profile) {
+  const { files } = await import('./atlas/offline.mjs')
+  return files(profile)
+}
+
+// The library only loads the visual index for Atlas requests.
+export async function createAtlas(host) {
+  const { at, mode } = host.request ?? {}
+  if (at && mode !== 'find' && [at].flat().every((id) => id === 'walk' || id.startsWith('walk/'))) {
+    const { walkingAtlas } = await import('./atlas/walking-atlas.mjs')
+    const model = await walkingAtlas(host)
+    if (model) return model
+  }
+  const { atlas } = await import('./atlas/index.mjs')
+  return atlas(host)
+}

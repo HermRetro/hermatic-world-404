@@ -29,14 +29,20 @@ export async function studio({
   bench = '',
   calm = false,
   bare = false,
+  entry = '../tools/lands/studio.mjs',
+  preview = false,
+  assetsOnly = false,
+  plugins = [],
 } = {}) {
   const result = await build({
     root: root(''),
     configFile: false,
     publicDir: false,
     envDir: false,
+    define: preview ? { 'import.meta.env.DEV': 'true' } : undefined,
     logLevel: 'silent',
     plugins: [
+      ...plugins,
       {
         name: 'lands-studio',
         enforce: 'pre',
@@ -46,7 +52,7 @@ export async function studio({
         load(id) {
           if (id === empty) return 'export default null'
 
-          if (id === root('src/main.js')) return "import '../tools/lands/studio.mjs'"
+          if (id === root('src/main.js')) return 'import ' + JSON.stringify(entry)
         },
       },
     ],
@@ -54,6 +60,12 @@ export async function studio({
   })
   const { output } = Array.isArray(result) ? result[0] : result
   const files = new Map(output.map((item) => ['/' + item.fileName, item]))
+  if (assetsOnly) return files
+  return openDesk(files, { viewport, calm, bare })
+}
+
+// Atlas can build these files in a separate process and discard the bundler.
+export async function openDesk(files, { viewport, calm, bare }) {
   const browser = await launch()
   const reducedMotion = calm ? 'reduce' : 'no-preference'
   const page = await browser.newPage({ viewport, reducedMotion, serviceWorkers: 'block' })
