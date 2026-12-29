@@ -1,3 +1,5 @@
+import { wickBounds, wickHatch, workshop } from './living/lake.js'
+import { marks, progress, livingHint } from './living/index.js'
 import { keeps, proofs } from './hollows/paths.js'
 import {
   restoreHollow,
@@ -63,6 +65,7 @@ import {
 import { districtAt, districts, lake, spawn } from './routes.js'
 
 const keepsakes = [
+  ...marks,
   ...keeps,
   ...memories,
   fissure,
@@ -202,7 +205,12 @@ export function wander(storage = undefined) {
       x >= site.path.left + endMargin &&
       x <= site.path.right - endMargin &&
       (!branch?.below ||
-        ((branch.west || x >= branch.left + 12) && (branch.east || x <= branch.right - 12))))
+        ((branch.west || x >= branch.left + 12) &&
+          (branch.east ||
+            x <= branch.right - 12 ||
+            (branch === site.wick?.hollow &&
+              Array.isArray(save.finds) &&
+              save.finds.includes('wick-ebb'))))))
   const hero = resume ? stand(ground, x, save.dir === -1 ? -1 : 1) : stand(lake.floor, spawn)
   const here = hero.ground.site
   // Height is stored in the lower district’s coordinates, even when the
@@ -417,6 +425,8 @@ export function prompt(g) {
   }
   const target = indoorAction(g) ?? pocket(g)
   if (target) return { key: 'E', name: target.name, up: true }
+  const nearby = !g.room && !g.reading && livingHint(g)
+  if (nearby) return nearby
   if (g.climb && g.hero.ground?.wide) return { key: 'S', name: g.climb.name, up: false }
   const stop = contact(g)
   if (!stop) {
@@ -516,6 +526,13 @@ function stepDown(g) {
     }
     if (ground === g.room.lower?.bed) return
     g.checkpoint = { ground, x }
+    h.dropping = true
+    drop(h)
+    return
+  }
+  if (wickHatch(g)) {
+    g.checkpoint = { ground, x }
+    g.trail = workshop
     h.dropping = true
     drop(h)
     return
@@ -800,6 +817,7 @@ export function step(g, input) {
   if (!g.room) dryInk(g)
   const listened = listen(g, input)
   const event = useTools(g, input) ?? listened
+  progress(g, dt)
   awaken(g, dt)
   const latent = illuminate(g)
   if (latent) {
@@ -829,6 +847,7 @@ export function step(g, input) {
   const bounds =
     g.room?.lower ??
     (g.room ? roomBounds(g) : null) ??
+    wickBounds(g, gallery) ??
     fairBounds(g, gallery) ??
     (gallery
       ? { left: (gallery.west ?? gallery).left + 12, right: (gallery.east ?? gallery).right - 12 }

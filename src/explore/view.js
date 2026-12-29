@@ -1,3 +1,4 @@
+import { surroundings } from './living/index.js'
 import { interiors, iris } from './hollows/view.js'
 import { farWall, reservoir } from './hollows/travel.js'
 import { wilds } from './wilds/view.js'
@@ -430,6 +431,7 @@ export function landscape(ctx, layout, ground = terrain()) {
       wader(ctx, shown, ox, oy, t)
       // Pilings on the far bank pass behind the shops, including the glasshouses.
       sidings(ctx, path, ox, oy, W, g.night, null, false)
+      surroundings('back', ctx, shown, ox, oy, W, t)
       lakeside(ctx, shown, ox, oy, W)
       facades(ctx, shown, ox, oy, W)
       street(ctx, shown, ox, oy, W, t)
@@ -439,6 +441,15 @@ export function landscape(ctx, layout, ground = terrain()) {
       })
       facades(ctx, shown, ox, oy, W, true)
       adventure(ctx, shown, ox, oy, W, t)
+      surroundings('draw', ctx, shown, ox, oy, W, t)
+      // The ray, breath and bell wave must be visible over the rooms
+      // cut into solid ground, just as they are over the open road.
+      if (!shown.trip && !shown.cable && !shown.climb) {
+        ctx.save()
+        ctx.translate(-ox, -oy)
+        traces(brush(ctx), shown, t)
+        ctx.restore()
+      }
     } else ground.prepare(moving.altitude > r.height / 2 ? r.top : r.bottom, g.night)
     if (onRoad) mechanisms(ctx, shown, ox, oy, W, t)
     handOver('ground', ctx)

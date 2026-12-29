@@ -85,6 +85,8 @@ export const secrets = {
 const news = {
   'visit-sunset-lake-3824': [
     ['missing-star', 'It’s back. That little light on our way home.'],
+    ['first-batch', 'The baker came out in a cloud of flour.'],
+    ['grist-sack', 'Take it west. Past the lake, to the red oven.'],
     ['mill-delivery', 'I found flour on the bakery steps again.'],
     ['head-water', 'The flour run goes west, under the bakery.'],
     ['imprint-flour', 'A little flour on every paw. Right up to the pines.'],

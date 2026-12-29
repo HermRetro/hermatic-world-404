@@ -3,6 +3,7 @@ import { brush } from '../../art/brush.js'
 import { hull, limb, once, smooth } from '../../lands/kit/behind/marks.js'
 import { halo } from '../scenery/light.js'
 import { blend } from '../scenery/palettes.js'
+import { projection, quay, rooftop } from '../living/negative.js'
 
 const { cos, sin, floor, round, PI } = Math
 const width = 1280,
@@ -71,9 +72,9 @@ function skyline(night) {
       [0, 169],
       [235, 157],
     ]) {
-      d('#231e40', x, 131, w, 31)
-      d('#32254b', x, 131, w, 4)
-      for (let u = x + 6; u < x + w - 3; u += 10) d('#4a3258', u, 132, 6)
+      d('#231e40', x, 138, w, 24)
+      d('#32254b', x, 138, w, 4)
+      for (let u = x + 6; u < x + w - 3; u += 10) d('#4a3258', u, 139, 6)
     }
   })
 }
@@ -82,14 +83,14 @@ const sunset = skyline(false),
 
 // Keep the feet planted through the support half of each stride. During
 // the jump the hind legs trail and the front paws reach for the next roof.
-function cat(b, t) {
+function cat(b, t, raised) {
   const black = '#18142c'
   const jump = Math.max(0, Math.min(1, (t - 5.6) / 1.6))
   const arc = 4 * jump * (1 - jump)
   const crouch = 11 * (smooth((t - 5) / 0.6) - smooth((t - 5.6) / 0.45))
   const stride = Math.min(194, t * 48) + Math.max(0, t - 7.2) * 48
   const x = -61 + stride + jump * 145
-  const y = 130 - 59 * arc
+  const y = 137 - 59 * arc - (raised ? 41 * jump : 0)
   const back = y - 25 + crouch
   const reach = 33 * arc
   const tail = []
@@ -143,10 +144,10 @@ function cat(b, t) {
 }
 
 let cell
-function picture(ctx, night, age) {
+function picture(ctx, g, age) {
   cell ??= canvas(392, 162)
   const screen = cell.getContext('2d')
-  screen.drawImage(night ? moonlight() : sunset(), 0, 0)
+  screen.drawImage(g.night ? moonlight() : sunset(), 0, 0)
   const b = brush(screen)
   // The cat is stuck on the last exposed frame before a gap. Repairing
   // the print draws the damaged strip back through the gate, then the
@@ -163,7 +164,17 @@ function picture(ctx, night, age) {
       b.d(rim, 203, y, 5, 6)
     }
   }
-  cat(b, floor(((Math.max(0, age) + 4) % 11.8) * 12) / 12)
+  const raised = g.finds.has('held-print')
+  if (raised) {
+    screen.save()
+    screen.translate(-521, -43)
+    quay(b)
+    screen.restore()
+  }
+  // With the print upside down the far parapet keeps her silhouette
+  // clear of the lens in reduced motion.
+  const pose = g.reduced && raised ? 8.1 : floor(((Math.max(0, age) + 4) % 11.8) * 12) / 12
+  cat(b, pose, raised)
   ctx.drawImage(cell, 521, 43)
 }
 
@@ -336,7 +347,9 @@ function paint(ctx, g) {
   const age = !restored ? -1 : g.reduced ? 2.4 : t - (g.foundAt[bench.id] ?? -11.8)
   const roll = restored ? age : 0
   ctx.drawImage(booth(), 0, 0)
-  picture(ctx, g.night, age)
+  picture(ctx, g, age)
+  projection(b, g, t)
+  rooftop(b, g, t)
   // Feed the proof strip between the bottom reels, above the road.
   // Its tiny missing cat reappears when the film is spliced.
   b.d(dark, 266, 381, 845, 46)
@@ -346,6 +359,10 @@ function paint(ctx, g) {
     b.d(metal, x, 412, 64, 8)
     for (let j = 0; j < 6; j++) for (const y of [384, 422]) b.d('#674260', x + j * 12, y, 6, 3)
     if (restored) ears(b, x + 28, 413, '#e8ae7c', false)
+    if (g.finds.has('rooftop-family')) {
+      ears(b, x + 11, 417, '#e8ae7c', true)
+      ears(b, x + 45, 417, '#e8ae7c', true)
+    }
   }
   for (const [x, y, r] of [
     [272, 382, 51],

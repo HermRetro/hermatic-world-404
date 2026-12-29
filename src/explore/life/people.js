@@ -1,3 +1,4 @@
+import { jobFor, route } from './rounds.js'
 import { workerPosition } from '../towns/streets.js'
 import { bat, sandpiper, newt, perch } from './habitats.js'
 import { ash } from '../../lands/kit/parts/folk/ash.js'
@@ -241,7 +242,24 @@ export function animals(b, g, s, t, ox, W) {
     const { home, kind, seed } = a
     if (home < ox - 132 || home > ox + W + 132) continue
     const road = (x) => round(a.ground.surface(x))
-    const r = behaviour(g, s, a)
+    let r = behaviour(g, s, a)
+    // Let familiar animals turn toward a keeper at their own front step.
+    // Use their current ground position, never move their paws to the caller.
+    if (
+      !r.moving &&
+      !r.hearing &&
+      a.ground === s.floor &&
+      (kind === 'dog' || kind === 'cat' || kind === 'mouse')
+    ) {
+      for (const p of s.homes ?? []) {
+        if (jobFor(g, p)?.pet !== home - p.x) continue
+        const shift = route(g, p)?.shift
+        if (!shift?.away) continue
+        const side = Math.sign(p.x + shift.x - r.x)
+        r = { ...r, dir: side || r.dir, alert: true, nap: false, still: 0 }
+        break
+      }
+    }
     const { x, dir, gait, moving, pace, hearing, alert, nap, gap, idle } = r
     const clock = t + seed * 13
     const y = road(x)

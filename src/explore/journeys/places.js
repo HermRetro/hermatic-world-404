@@ -5,8 +5,8 @@ import { blend } from '../scenery/palettes.js'
 import { woodcut } from '../scenery/woodcut.js'
 import { halo } from '../scenery/light.js'
 import { wheel } from '../life/craft.js'
-import { hand } from '../scenery/hand.js'
-import { nib, platformAt } from './motion.js'
+import { sketch } from '../living/paper.js'
+import { platformAt } from './motion.js'
 
 const { sin, cos, round, abs, PI } = Math
 const trees = new WeakMap()
@@ -300,16 +300,9 @@ function district(b, c, g, site, t) {
       }
       break
     }
-    case 'unfinished': {
-      const f = nib(t)
-      const rise = sin((PI * Math.max(0, (t % 9) - 4.4)) / 4.6)
-      const x = 481 + 348 * (f === 1 ? (9 - (t % 9)) / 4.6 : f),
-        y = -28 - 90 * rise
-      if (!g.finds.has('ink-bridge')) d(c.steel, 481, -28, x - 481)
-      hand(b.ctx, round(x), round(y), round(4 * rise))
-      halo(b.ctx, x, y, 22, c.light)
+    case 'unfinished':
+      sketch(b, c, g, t)
       break
-    }
     case 'blank': {
       // Each foothold puts another layer of hatching into the paper.
       const [grass, ears, ink, rabbit] = site.journey.keys.map((k) => g.finds.has(k))

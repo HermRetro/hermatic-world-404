@@ -1,3 +1,7 @@
+import { invitation } from '../living/supper.js'
+import { exchange } from '../living/fishing.js'
+import { clutch, sack, batch, gristOffer, flourReady } from './grist.js'
+import { beginRounds, jobFor } from './rounds.js'
 import { replies } from '../towns/keepers.js'
 import { workerPosition, streetOffer } from '../towns/streets.js'
 import { keeperAt, screenAction, panelKey, unsealed } from './household.js'
@@ -235,9 +239,11 @@ export function offer(g) {
             r[3] === p.name && g.finds.has(r[1]) && !g.finds.has(rounds[i + 1]?.[1] ?? 'nightpost'),
         )
         if (letter >= 0) return { name: 'Deliver letter', kind: 'deliver', letter, p }
-        return { name: tradeAt(p)[0], kind: 'help', p }
+        const bake = p.plan === 'kiln' && flourReady(g)
+        return { name: bake ? 'Bake for the quay' : tradeAt(p)[0], kind: 'help', p }
       }
-      if (abs(pos - keeperAt(g, p).x) < 26) return { name: 'Talk', kind: 'talk', p }
+      const keeper = keeperAt(g, p)
+      if (!keeper.outside && abs(pos - keeper.x) < 26) return { name: 'Talk', kind: 'talk', p }
     }
     if (
       h.ground === p.findFloor &&
@@ -261,9 +267,27 @@ export function offer(g) {
     return { kind: 'toss', name: g.activity?.kind === 'toss' ? 'Throw ring' : 'Ring toss' }
   if (!g.finds.has('flight') && h.ground.id === 'post-deck' && abs(h.x - 6260) < 31)
     return { kind: 'flight', name: 'Release mail' }
+  const flour = gristOffer(g)
+  if (flour) return flour
   const local = streetOffer(g)
   if (local) return local
   if (h.ground !== site.floor) return
+  for (const home of site.homes ?? []) {
+    if (abs(h.x - home.x) > 245 || !jobFor(g, home)) continue
+    const shift = keeperAt(g, home)
+    const at = home.x + shift.x
+    if (shift.outside && abs(shift.x) > 49 && abs(h.x - at) < 25 && abs(h.x - home.x) > 35)
+      return {
+        kind: 'round',
+        name: 'Talk',
+        p: home,
+        at,
+        text:
+          home.plan === 'kiln' && (g.finds.has('silver-run') || g.finds.has('wick-fire'))
+            ? invitation(g)
+            : shift.job.says,
+      }
+  }
   for (const scene of stopAt(site)) {
     const [at, object, person, use] = scene
     if (!person || abs(site.left + at - h.x) > 72) continue
@@ -327,6 +351,21 @@ export function act(g, choice) {
   const prior = g.finds.has(seen)
   g.speech = null
   if (seen) remember(g, seen)
+  if (kind === 'round') {
+    remember(g, 'met-' + p.id)
+    say(g, choice.text, at)
+    g.speech.speaker = p.id
+    return 'talk'
+  }
+  if (kind === 'grist') {
+    if (!g.finds.has(clutch)) {
+      say(g, 'Still. The drive cart is west of here.', at)
+      return 'metal'
+    }
+    remember(g, sack)
+    say(g, 'A sack for Last Light Bakery, west by the pines.', at)
+    return 'chime'
+  }
   if (kind === 'points') {
     remember(g, choice.key)
     return 'metal'
@@ -359,9 +398,13 @@ export function act(g, choice) {
         g,
         !before && p.cave && !g.finds.has(p.cave.open)
           ? secrets[p.cave.home.trade]
-          : tradeAt(p)[before ? 1 : 2],
+          : before
+            ? tradeAt(p)[1]
+            : (exchange(g, p) ??
+              (p.plan === 'kiln' && g.finds.has(batch) ? invitation(g) : tradeAt(p)[2])),
         p.x + keeperAt(g, p).x,
       )
+      g.speech.speaker = p.id
     } else {
       const line = neighbours[g.site.id]?.[person] ??
         encounters[g.site.id] ??
@@ -370,9 +413,13 @@ export function act(g, choice) {
         g,
         person === 'postman' && g.finds.has('nightpost')
           ? 'A letter all the way home. Thank you.'
-          : g.finds.has(work) && afterWork[g.site.id]
-            ? afterWork[g.site.id]
-            : line[Number(prior)],
+          : work === clutch && g.finds.has(batch)
+            ? 'The heel was still warm. Thanks for the walk.'
+            : work === clutch && !flourReady(g)
+              ? 'See the first hopper? A flour sack is waiting.'
+              : g.finds.has(work) && afterWork[g.site.id]
+                ? afterWork[g.site.id]
+                : line[Number(prior)],
         at,
       )
     }
@@ -387,8 +434,14 @@ export function act(g, choice) {
   }
   if (kind === 'help') {
     const first = remember(g, 'open-' + p.id)
+    const bake = p.plan === 'kiln' && flourReady(g)
+    if (bake) remember(g, batch)
+    if (first || bake) beginRounds(g, p)
     start(g, p.trade, p.x + p.station, 3.5)
-    say(g, first ? tradeAt(p)[2] : 'Good to have you back.', p.x + p.station)
+    const message = bake
+      ? 'A whole batch! I’ll take it to the post.'
+      : (exchange(g, p) ?? (first ? tradeAt(p)[2] : 'Good to have you back.'))
+    say(g, message, p.x + p.station)
     return 'model'
   }
   if (kind === 'uncover') {
@@ -444,6 +497,7 @@ export function act(g, choice) {
       say(g, 'One page for every lost stamp. Ten in all.', at)
     } else remember(g, work)
   } else if (work) remember(g, work)
+  if (kind === 'mill') say(g, 'Hear that? The mill east of here is grinding again.', at)
   start(g, kind, at, kind === 'look' ? 6 : 4)
   if (kind === 'feed') g.activity.dir = choice.facing
   return ['echo', 'tune', 'light'].includes(kind) ? 'chime' : kind === 'skip' ? 'splash' : 'model'
@@ -493,14 +547,29 @@ export function tickLife(g, input, dt) {
     const pause = worker.paused ? 1 : g.night && worker.resting ? 0.55 : 0
     if (pause) g.waiting[r.key] = (g.waiting[r.key] ?? 0) + dt * pause
   }
-  if (standing && g.room?.place.floors[0] === visitor.ground) {
+  for (const home of g.site.homes ?? []) {
+    if (!jobFor(g, home)) continue
+    const shift = keeperAt(g, home)
+    const x = home.x + shift.x
+    const met =
+      standing &&
+      visitor.ground === (shift.outside ? home.site.floor : home.floors[0]) &&
+      abs(visitor.x - x) < 25 &&
+      (shift.outside || abs(visitor.x - home.x - home.station) >= 33) &&
+      (!shift.job || (abs(shift.x) > 49 && abs(visitor.x - home.x) > 35))
+    if (met || g.speech?.speaker === home.id) {
+      g.waiting[home.id] = (g.waiting[home.id] ?? 0) + dt
+      nearby = { at: x, x }
+    }
+  }
+  if (standing && g.room?.place.floors[0] === visitor.ground && !jobFor(g, g.room.place)) {
     const p = g.room.place
     const x = p.x + keeperAt(g, p).x
     if (abs(x - visitor.x) < 29) nearby = { at: x, x }
   }
   if (!g.room) {
     for (const scene of stopAt(g.site)) {
-      if (!scene[2] || scene[3]) continue
+      if (!scene[2]) continue
       const x = g.site.left + scene[0]
       if (
         g.speech?.at === x ||
@@ -510,7 +579,7 @@ export function tickLife(g, input, dt) {
           const person = roadPerson(g, g.site, scene)
           if (!person.seated && abs(person.x - visitor.x) < 32) nearby = { at: x, x: person.x }
         }
-        if (g.reduced) continue
+        if (g.reduced || scene[3]) continue
         const key = visited(g.site, scene[0])
         g.waiting[key] = (g.waiting[key] ?? 0) + dt
       }

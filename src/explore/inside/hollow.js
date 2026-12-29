@@ -292,7 +292,7 @@ function flock(b, x, y, t, n) {
 }
 
 // The eyes on the two hindwings echo the three lights over a knot.
-const moth = poses(
+export const moth = poses(
   144,
   122,
   (b, frame) => {
@@ -373,7 +373,7 @@ const moth = poses(
   60,
 )
 
-function cocoon(b, g, t) {
+function cocoon(b, g) {
   const { ctx, d, disk } = b
   const open = g.finds.has('silk')
   const x = silk.x,
@@ -394,15 +394,7 @@ function cocoon(b, g, t) {
     halo(ctx, x, y, 53, gold)
     b.line(gold, x, y + 22, x + 1, y + 43)
     disk(gold, x + 1, y + 43, 3)
-    return
   }
-  const age = g.reduced ? 2 : g.time - (g.foundAt.silk ?? -100)
-  const rise = smooth(age / 1.35)
-  const glide = smooth((age - 1.2) / 5)
-  const u = x - 116 * rise - glide * (280 + 210 * sin(t * 0.32))
-  const v = y - 80 * rise + glide * (203 + 78 * sin(t * 0.72)) + rise * 8 * sin(t * 2.4)
-  halo(ctx, u, v, 113, mint)
-  moth(ctx, u, v, round(rise * (8 + 4 * sin(t * 5))))
 }
 
 let picture, moonlit, shelves
@@ -445,7 +437,7 @@ function paint(ctx, g) {
       [822, 178],
     ])
       flock(b, x, y, t, 7)
-  cocoon(b, g, t)
+  cocoon(b, g)
   ctx.drawImage(shelves, 0, 0)
 }
 

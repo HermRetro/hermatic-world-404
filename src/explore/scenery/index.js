@@ -1,3 +1,4 @@
+import { flotilla } from '../living/fishing.js'
 import { backcountry } from './backcountry.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../art/brush.js'
@@ -336,6 +337,7 @@ export function scenery(W, H) {
           ? { hero: traveller, position: (traveller.x - s.left) / width }
           : null
       landscape(ctx, land, x + middle / 2, landY, t, pulse, exposure)
+      flotilla(ctx, site, tone, x, landY + level, frame, s.index)
       if (land.roots) landscape(ctx, land.roots, x + middle / 2, roofY, t)
       const tile = terrain(s, middle)
       banks.push({ tile, x })

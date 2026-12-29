@@ -1,7 +1,7 @@
 import { brush } from '../../art/brush.js'
 import { fairground } from './fair.js'
 import { windpump, belfry, vent } from './lofts.js'
-import { roadside, traces } from './pocket.js'
+import { roadside } from './pocket.js'
 export { pockets } from './pocket.js'
 
 export function adventure(ctx, g, ox, oy, W, t) {
@@ -25,12 +25,6 @@ export function adventure(ctx, g, ox, oy, W, t) {
       belfry(b, g, t)
       vent(b, g, site, t)
     }
-    ctx.restore()
-  }
-  if (!g.trip && !g.cable && !g.climb) {
-    ctx.save()
-    ctx.translate(-ox, -oy)
-    traces(b, g, t)
     ctx.restore()
   }
 }

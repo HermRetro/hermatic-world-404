@@ -176,7 +176,7 @@ export const neighbourhoods = {
       [75, 'goat'],
       [1130, 'owl'],
       [1737, 'hare'],
-      [2991, 'dog'],
+      [2991, 'dog', 26],
       [3323, 'goat', 9],
     ],
   ],
@@ -307,7 +307,7 @@ export const neighbourhoods = {
     ],
     [
       [292, 'hare'],
-      [697, 'cat', 19],
+      [777, 'cat', 12],
       [1278, 'otter'],
       [1924, 'squirrel'],
       [2606, 'cat'],

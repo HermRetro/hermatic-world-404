@@ -1,3 +1,4 @@
+import * as diving from '../living/diving.js'
 import { inRiver } from '../journeys/river.js'
 import { contour } from '@hermretro/hermatic-engine/physics/collision'
 import { clamp } from '@hermretro/hermatic-engine/core/math'
@@ -111,6 +112,7 @@ export function flood(g) {
 }
 
 export function afloat(g) {
+  if (g.site.nursery) return diving.water(g)
   const pool = inRiver(g)
   if (pool) return pool
   const water = flood(g)
@@ -118,6 +120,7 @@ export function afloat(g) {
 }
 
 export function inPool(g) {
+  if (g.site.nursery) return diving.swim(g)
   const h = g.hero
   if (g.trail !== fair || h.y <= basin.lip + 0.01) return
   h.x = clamp(h.x, basin.pool + 8, basin.quay - 8)

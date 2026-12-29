@@ -265,7 +265,24 @@ export function lighthouse(b, c, p, ground) {
   line(c.ink, 13, -317, 13, -307, 2)
 }
 
-export function waterfrontLife(b, c, p, t, lit) {
+// Hang the first returning catch under the open end of the clinker roof.
+// Leave the window, the painted sign and the door readable at night.
+function windfall(b, c, t) {
+  const { d, line, disk } = b
+  for (let i = 0; i < 3; i++) {
+    const hook = 109 + i * 10
+    const x = hook + round(2 * sin(t * 1.7 + i))
+    const y = -55 - (i % 2) * 7
+    line(c.ink, hook, -79, x, y - 2, 2)
+    line(c.rope, hook, -79, x, y - 2)
+    for (const side of [-1, 1]) line(c.iron, x + side * 3, y - 4, x, y + 2, 2)
+    disk(c.ink, x, y + 7, 4, 8)
+    disk(c.steel, x, y + 7, 3, 7)
+    d(c.ice, x - 2, y + 4, 2, 7)
+    d(c.ink, x - 1, y + 10, 2, 2)
+  }
+}
+export function waterfrontLife(b, c, p, t, lit, finds) {
   const { d, disk, ctx } = b
   switch (p.plan) {
     case 'fishtrap':
@@ -278,6 +295,7 @@ export function waterfrontLife(b, c, p, t, lit) {
         if (abs(u) > 42) disk(c.ice + '95', u, -77 + sin(u * 0.15 + t) * 2, 1)
       }
       if (lit) halo(ctx, 0, -106, 45, c.ice)
+      if (finds?.has('silver-run')) windfall(b, c, t)
       break
     case 'keel':
       for (let i = 0; i < 10; i++) {
@@ -306,6 +324,17 @@ export function waterfrontLife(b, c, p, t, lit) {
       break
     }
     case 'tower': {
+      // The keeper's three lights stay on once the first crew is in.
+      if (finds?.has('silver-run'))
+        for (const [u, v, r] of [
+          [-36, -41, 4],
+          [40, -41, 4],
+          [12, -93, 7],
+        ]) {
+          disk(c.light, u, v, r)
+          b.line(c.ice, u - r + 1, v, u, v - r + 1, 2)
+          halo(ctx, u, v, 22, c.light)
+        }
       const x = 13 + sin(t * 0.8) * 26
       if (lit) {
         const side = cos(t * 0.8)

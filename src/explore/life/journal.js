@@ -93,6 +93,19 @@ export function stamp(b, trade, x, y) {
 }
 
 const trophies = [
+  ['quay-supper', 'Supper under the bridge'],
+  ['wick-fire', 'A moth of spun glass'],
+  ['first-batch', 'A warm heel of bread'],
+  ['silver-run', 'Harbour lights'],
+  ['silk-brood', 'A skein of moon silk'],
+  ['line-current', 'Song of the cuckoo'],
+  ['market-lamps', 'Light under the market'],
+  ['lamp-nursery', 'The lantern nursery'],
+  ['rooftop-family', 'A print of three cats'],
+  ['fold-nest', 'An origami egg'],
+  ['paper-flight', 'A feather in ink'],
+  ['reed-brood', 'A speckled eggshell'],
+  ['lamp-wax', 'A drop of moon honey'],
   ['silver-fry', 'Scale of a silver fry'],
   ['low-bell', 'Salt on the clapper'],
   ['dead-letter', 'Developed envelope'],

@@ -1,12 +1,15 @@
+import { route, benchTime, jobFor } from './rounds.js'
 import { shopBounds } from '../towns/streets.js'
 
 // Positions shared by the keeper's sprite, conversation and speech bubble.
 // The work cycle pauses when a visitor is close enough to talk.
 export function keeperAt(g, p) {
-  const time = g.room?.workTime ?? 0
+  const plan = route(g, p)
+  if (plan?.shift) return plan.shift
+  const time = plan?.time ?? g.room?.workTime ?? 0
   const span = Math.abs(p.errand - p.keeper),
     duration = span / 36
-  const wait = 4 + Math.abs(p.keeper % 5) * 0.5
+  const wait = benchTime(p)
   const phase = time % (wait + 3 + duration * 2)
   const motion = phase < wait ? 0 : phase < wait + duration ? 1 : phase < wait + duration + 3 ? 0 : -1
   const part = Math.max(
@@ -34,6 +37,7 @@ export function tend(g, dt) {
     r.shift = p.id
     r.workTime = 0
   }
+  if (jobFor(g, p)) return
   const { x } = keeperAt(g, p)
   const busy =
     g.speech?.at === p.x + x || (Math.abs(g.hero.x - p.x - x) < 52 && Math.abs(g.hero.y - p.y) < 47)

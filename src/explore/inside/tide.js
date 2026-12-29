@@ -422,6 +422,13 @@ function paint(ctx, g) {
   ctx.clip()
   ctx.drawImage(g.night ? (night ??= seafloor(true)) : (day ??= seafloor(false)), 0, 0)
   water(b, t, age)
+  // Fry released under the street swim up the east side of the nave.
+  if (g.finds.has('lamp-nursery')) {
+    for (let i = 0; i < 3; i++) {
+      const y = 846 - ((t * 21 + 211 * i + 112) % 989) - 5 * sin(t * 2 + i)
+      medusa(b, 683 + 30 * sin(t * 0.28 + i), y, 18 + i * 2, t + i)
+    }
+  }
   if (rung && age < 2.2) {
     // A pulse passes through the water. The glass settles as the lights reach the quay.
     for (let i = 0; i < 3; i++) {

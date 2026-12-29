@@ -1,3 +1,4 @@
+import { clutch, chuteX, sack, batch, flourBag } from '../life/grist.js'
 import { brush, cream, peach } from '../../art/brush.js'
 import { halo } from '../scenery/light.js'
 import { blend, palette } from '../scenery/palettes.js'
@@ -321,7 +322,9 @@ export function mill(ctx, g) {
     b.d(g.night ? '#7297bf' : '#ebb276', 212 + sin(t + i) * 4, y, 5 + sin(t * 0.7 + i) * 2)
     b.d('#5e9aa381', 221 + sin(t + i) * 3, 361 + 4 * i, 4)
   }
-  const angle = t * 0.28
+  const running = g.finds.has(clutch)
+  const drive = running ? Math.max(0, t - (g.foundAt[clutch] ?? 0)) : 0
+  const angle = drive * 0.28
   // The seam rises on the left and descends on the right of the shaft.
   for (const side of [-1, 1]) {
     const v = (173 + side * ((angle * 8) % 173)) % 173
@@ -329,11 +332,23 @@ export function mill(ctx, g) {
   }
   cog(b, 623, 264, 60, 36, angle)
   cog(b, 700, 312, 30, 18, 3 * Math.atan2(48, 77) + PI / 18 - 2 * angle)
-  hoist(b, t)
-  for (let i = 0; i < 11; i++) {
-    const u = (t * 2.6 + b.rnd()) % 1
-    b.d('#ce8958', 407 + b.rnd() * 11, 282 + 11 * u ** 2, 1, 2)
+  hoist(b, drive)
+  // The little gate on the first landing is reachable from the street.
+  // It stays visibly shut when the drive is still, even with sound off.
+  b.d(shade, chuteX + 7, 298, 31, 15)
+  b.d(running ? '#ad7547' : '#723848', chuteX + 9, 300, 27, 11)
+  b.d(running ? '#ffdb93' : '#ce7560', chuteX + 9, 300, 27, 2)
+  if (!running) {
+    b.line('#e99b69', chuteX + 10, 310, chuteX + 32, 301, 2)
+  } else if (!g.finds.has(sack) && !g.finds.has(batch) && !g.finds.has('mill-delivery')) {
+    halo(ctx, chuteX, 332, 39, '#ffd07d')
+    flourBag(b, chuteX, 344)
   }
+  if (running)
+    for (let i = 0; i < 11; i++) {
+      const u = (drive * 2.6 + b.rnd()) % 1
+      b.d('#ce8958', 407 + b.rnd() * 11, 282 + 11 * u ** 2, 1, 2)
+    }
   for (let i = 0; i < 22; i++) {
     const u = (t * 0.066 + b.rnd()) % 1
     const x = (i % 2 ? 387 : 615) + b.rnd() * 28 + u * 73

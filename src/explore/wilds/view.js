@@ -1,3 +1,4 @@
+import * as warren from '../living/warren.js'
 import { clipSlope } from '../scenery/paths.js'
 import { strata, exposure } from './strata.js'
 import { roadside, mole } from '../hollows/echoes.js'
@@ -237,6 +238,7 @@ function gallery(b, c, cut, g, t, ox, oy, W, H) {
   vault(b, c, t, g, cut, l - start, r - start)
   ctx.restore()
   d(c.deep + '44', l, oy, r - l, H)
+  if (id === 'nursery') warren.backBelow(b, g, cut, c, t)
   for (let i = l; i < r; i++) {
     const y = round(bed.surface(i)),
       u = i - start
@@ -277,8 +279,16 @@ function gallery(b, c, cut, g, t, ox, oy, W, H) {
     if (sin(u * 0.63) > 0.8) d(c.glow, i, y - 1, 1, 3)
   }
   for (const w of cut.steps)
-    if (w.index && w.right >= l && w.left < r && (w.solid || w.top < waterHeight(g, cut)))
+    if (
+      !w.living &&
+      (!w.secret || g.finds.has(w.secret)) &&
+      w.index &&
+      w.right >= l &&
+      w.left < r &&
+      (w.solid || w.top < waterHeight(g, cut))
+    )
       ledge(b, c, w, bed, id)
+  if (id === 'nursery') warren.drawBelow(b, g, cut, c, t)
   if (cut.id === 'nursery') mole(b, g, t, start + 1814, datum + 144)
   for (const s of g.site.path.sites)
     for (const gate of s.apertures)

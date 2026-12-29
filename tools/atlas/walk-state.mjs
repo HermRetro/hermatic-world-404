@@ -24,6 +24,7 @@ export function references(routes) {
     add(site.spring, key + 'spring')
     for (const ridge of site.obstacles ?? [])
       for (const piece of ridge.pieces) add(piece, key + 'ridge/' + piece.left + '/' + piece.right)
+    for (const w of site.nursery?.walls ?? []) add(w, key + 'nursery/' + w.id)
     for (const w of site.platforms ?? []) add(w, key + 'deck/' + w.id)
     for (const hall of site.buildings ?? [])
       for (const floor of hall.floors.slice(1)) add(floor, key + 'hall/' + floor.id)

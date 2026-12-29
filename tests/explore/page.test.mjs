@@ -536,3 +536,47 @@ test('Reading reuses settled scenery across unchanged resizes and refreshes on n
   await advance(page, 100)
   assert.ok((await picture()) !== resized)
 })
+
+test('The prism ray crosses the workshop wall and fades after it lights the glass', async (t) => {
+  const page = await desktop(t, { reducedMotion: 'reduce' })
+  const bench = lake.wick.bench
+  const save = {
+    id: lake.id,
+    x: bench.left + 18,
+    foot: bench.id,
+    trail: bench.trail,
+    finds: ['bell', 'prism', 'wick-ebb'],
+    dir: -1,
+  }
+  await page.goto(new URL('/', page.url()).href)
+  await page.evaluate(([key, s]) => localStorage.setItem(key, JSON.stringify(s)), [walk, save])
+  await visit(page)
+  await advance(page, 100)
+  assert.equal((await state(page)).trail, bench.trail)
+  // The state machine can succeed while an opaque wall covers the ray.
+  // Measure a horizontal streak just left of the traveller. Keep the
+  // check independent of the palette and individual animation frames.
+  const visible = () =>
+    page.locator('#game').evaluate((canvas) => {
+      const avatar = document.querySelector('#avatar')
+      const x = Math.round((parseFloat(avatar.style.left) * canvas.width) / 100)
+      const foot = Math.round((parseFloat(avatar.style.top) * canvas.height) / 100)
+      const stripe = canvas.getContext('2d').getImageData(x - 140, foot - 26, 100, 12).data
+      for (let y = 0; y < 12; y++) {
+        let bright = 0
+        for (let x = 0; x < 100; x++) {
+          const i = 4 * (y * 100 + x)
+          if (stripe[i] + stripe[i + 1] + stripe[i + 2] > 550) bright++
+        }
+        if (bright > 90) return true
+      }
+      return false
+    })
+  assert.ok(!(await visible()))
+  await page.keyboard.press('2')
+  await advance(page, 150)
+  assert.ok(await visible())
+  assert.ok((await savedWalk(page)).finds.includes('wick-fire'))
+  await advance(page, 900)
+  assert.ok(!(await visible()))
+})

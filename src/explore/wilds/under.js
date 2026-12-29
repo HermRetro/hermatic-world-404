@@ -1,3 +1,4 @@
+import * as warren from '../living/warren.js'
 import { drop } from '../ascent.js'
 import { litBy } from '../hollows/travel.js'
 import { defaultMovement, heroSize, integrate } from '@hermretro/hermatic-engine/physics/collision'
@@ -34,7 +35,13 @@ export function recover(site, save, x) {
     return cut.steps.find((w) => {
       // A boot can still be supported just beyond a solid lip.
       const margin = w.solid ? heroSize.half - 0.001 : 0
-      return w.id === save.foot && w.site === site && x >= w.left - margin && x <= w.right + margin
+      return (
+        (!w.secret || finds.includes(w.secret)) &&
+        w.id === save.foot &&
+        w.site === site &&
+        x >= w.left - margin &&
+        x <= w.right + margin
+      )
     })
   }
 }
@@ -75,7 +82,10 @@ export function insideWater(g, cut = current(g)) {
 export function footholds(g, cut) {
   const top = waterHeight(g, cut)
   return cut.steps.filter(
-    (w) => (!g.hero.dropping || w !== g.checkpoint.ground) && (!w.index || w.solid || w.top < top),
+    (w) =>
+      (!w.secret || g.finds.has(w.secret)) &&
+      (!g.hero.dropping || w !== g.checkpoint.ground) &&
+      (!w.index || w.solid || w.top < top),
   )
 }
 
@@ -135,6 +145,7 @@ export function deeper(g, cut, dt, input, arrive, save) {
     x = h.x
   const n = g.finds.size
   const event = useTools(g, input)
+  if (cut.id === 'nursery') warren.updateBelow(g, cut)
   if (
     cut.id === 'tide' &&
     g.echo?.at === g.time &&

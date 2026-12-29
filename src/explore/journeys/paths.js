@@ -123,7 +123,7 @@ export function journey(b, c, s, g, t, ox, W) {
   if (hoist) vehicles(b, c, g, s, t, ox, W)
   if (j.device) instrument(b, c, g, j, t)
   for (const w of j.layers) {
-    if (w.left > ox + W + 36 || w.right < ox - 36) continue
+    if (w.living || w.left > ox + W + 36 || w.right < ox - 36) continue
     if (w.secret && !g.finds.has(w.secret)) {
       if (glint(b, c, w, t, true)) continue
       // Unlit facets, tracing marks or a shadow can hint at a direction.

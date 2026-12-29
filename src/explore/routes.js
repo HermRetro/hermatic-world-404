@@ -1,3 +1,4 @@
+import { connectLife } from './living/index.js'
 import { tiered } from './towns/bearings.js'
 import { excavate } from './hollows/paths.js'
 import { ridges } from './wilds/heights.js'
@@ -1476,6 +1477,7 @@ risingWater(districts)
 burrow(districts)
 ridges(districts)
 excavate(districts)
+connectLife(districts)
 for (const { town, journey, floor } of districts.values()) {
   town.layers = tiered(town.decks, floor)
   journey.layers = tiered(journey.decks, floor)

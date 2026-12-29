@@ -1,3 +1,4 @@
+import { batch, flourBag } from './grist.js'
 import { uniforms } from '../towns/keepers.js'
 import { tailoredLegs } from './travellers.js'
 import { benchWork } from './handiwork.js'
@@ -73,7 +74,7 @@ const workbench = {
   },
 }
 
-function costume(plan) {
+export function costume(plan) {
   if (cache.has(plan)) return cache.get(plan)
   const [cut, color, trim, hat, job, tone, hue] = costumes[plan]
   const hair = hairs[hue],
@@ -283,6 +284,14 @@ function onDuty(g, p, shift, t, actor, close, talks) {
     ? ['case', uniforms[p.plan][4], null, 'point']
     : errands[p.plan]
   if (talks) return reply(g, greeting)
+  if (shift.job)
+    return {
+      act: shift.carrying ? 'carry' : 'walk',
+      holds: shift.carrying,
+      n: shift.step,
+      step: shift.step,
+      blink: blink(t, p.x),
+    }
   const worked = g.finds.has('open-' + p.id)
   const gaze = close ? 0 : -1
   const expression = { blink: blink(t, p.keeper), gaze, seen: close }
@@ -341,6 +350,8 @@ export function shopkeeper(b, c, p, g, t) {
       disk(cream, u, -18, 10, 3)
     }
   }
+  if (p.plan === 'kiln' && g.finds.has(batch)) flourBag(b, 170, -1)
+  if (shift.outside) return
   const step = giveRoom(g, p.x + x, p.x + x, -1)
   const dir = attending
     ? g.hero.x < p.x + x + step
