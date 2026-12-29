@@ -81,16 +81,19 @@ function shoal(b, p, x, y, t) {
   }
 }
 
-export function strait(b, p, W, level, u, t, vista) {
+export function strait(b, p, W, level, u, t, vista, left = 0, right = W) {
   if (vista === 'bells') {
     floodplain(b, p, W, level, u, t)
     drownedBells(b, p, W, level, u, t)
   } else if (vista === 'falls') spillway(b, p, W, level, u, t)
   else {
-    ridge(b, W, level, p.far, level + 14, 58, 210 * u, 742)
-    headlands(b, p, W, level, u, t)
-    shoal(b, p, round(W / 2 + (0.46 - u) * 1130), level, t)
-    flight(b, p, round(W / 2 + (0.68 - u) * 320 + sin(t * 0.16) * 94), level - 90, t)
+    const H = b.ctx.canvas.height
+    if (level - 46 < H) ridge(b, W, level, p.far, level + 14, 58, 210 * u, 742)
+    headlands(b, p, W, level, u, t, left, right)
+    const mast = round(W / 2 + (0.46 - u) * 1130)
+    if (level - 120 < H && mast + 72 >= left && mast - 72 <= right) shoal(b, p, mast, level, t)
+    const flock = round(W / 2 + (0.68 - u) * 320 + sin(t * 0.16) * 94)
+    if (level - 118 < H && flock + 68 >= left && flock - 12 <= right) flight(b, p, flock, level - 90, t)
   }
 }
 

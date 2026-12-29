@@ -1,6 +1,6 @@
 import { paperSea } from './paper-sea.js'
 import { stilt } from './stilt.js'
-import { halo } from './light.js'
+import { halo, shaft } from './light.js'
 import { hillsInARow } from '../../lands/samehill/look/row.js'
 import { wetland } from '../../lands/marsh/look/wetland.js'
 import { leavers, hand, sheet } from '../../lands/edge/look/distance.js'
@@ -151,7 +151,8 @@ function pines(b, p, move) {
     d(near, x, y, 1, 240 - y)
     if (rnd() > 0.55) d(near, x, y - 3, 1, 4)
   }
-  move((b, t) => {
+  move((b, t, touch, viewer, bounds) => {
+    if (bounds && (bounds.right < -111 || bounds.left > 108)) return
     smoke(b, p, -59, 143, t)
     // The crowns part and close overhead. Each opening casts one shaft;
     // the pool of light below follows the same gap through the needles.
@@ -159,12 +160,17 @@ function pines(b, p, move) {
     for (let j = 0; j < 5; j++) {
       const a = 33 + j * 6 + sway
       const width = 0.5 + 0.5 * sin(t * 0.91 - j * 1.7)
-      hull(b, light + (j % 2 ? '0c' : '19'), [
-        [a + 31, -79],
-        [a + 33 + width * 3, -79],
-        [a - 72 + width * 14, 184],
-        [a - 87, 184],
-      ])
+      shaft(
+        b.ctx,
+        bounds,
+        light + (j % 2 ? '0c' : '19'),
+        -79,
+        184,
+        a + 31,
+        a + 33 + width * 3,
+        a - 72 + width * 14,
+        a - 87,
+      )
     }
     const x = -33 + sway
     halo(b.ctx, x, 160, 55, light)
@@ -258,8 +264,9 @@ function shallows(b, p, move) {
       if (i % 3) stems.push([x, h])
     }
   }
-  move(({ line, d }, t) => {
+  move(({ line, d }, t, touch, viewer, bounds) => {
     for (const [x, h] of stems) {
+      if (bounds && (x + 2 < bounds.left || x - 6 > bounds.right)) continue
       const v = x - 3 + 2 * sin(t * 1.65 - x * 0.082)
       line(p.near, x - 2, 193 - h * 0.65, v, 192 - h)
       d(wood, v, 187 - h, 2, 5)
@@ -331,7 +338,10 @@ function lake(b, p, move, index) {
   ])
     b.pine(x, y, h, p.near, p.mid)
   for (let i = 0; i < 2; i++) cabin(b, p, 308 + i * 34, 176, 23, 14 + i * 7)
-  move((b, t) => sailboat(b, p, t))
+  move((b, t, touch, viewer, bounds) => {
+    if (bounds && (bounds.right < -136 || bounds.left > 160 || bounds.bottom < 154)) return
+    sailboat(b, p, t)
+  })
 }
 
 // Bank over the arches, then fold the wings and skim the water on the

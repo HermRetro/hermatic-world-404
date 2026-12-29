@@ -9,7 +9,7 @@ const { round, min, max, abs } = Math
 // The same material continues from the low road onto the higher walks.
 // The lit lip never moves. Keep nine pixels of depth for the seats of
 // bridge supports and the lintels of passages beneath the road.
-export function decking(b, p, a, z, top, masonry, raised) {
+export function decking(b, p, a, z, top, masonry, raised, from = a, to = z) {
   const { d } = b
   const trim = blend(p.mid, p.rim, 0.45)
   const face = blend(p.near, p.rim, 0.26)
@@ -17,14 +17,15 @@ export function decking(b, p, a, z, top, masonry, raised) {
   if (p.country === 'forest' || id === 'root') {
     const depth = (x) =>
       raised ? 10 : 12 + 7 * drift(x / 34, 51) + 8 * max(0, 1 - min(x - a, z - x) / 45)
-    bark(b, p, a, z - 1, top, depth, a)
+    bark(b, p, max(a, from), min(z, to) - 1, top, depth, a)
     return
   }
   const frozen = id === 'frost' || id === 'moonlit-heights'
   const mineral = frozen || id === 'mines' || id === 'crystal-caverns' || id === 'rainwell'
   const iron = id === 'clockwork' || id === 'waterworks' || id === 'deadair'
   const marsh = id === 'marsh' || id === 'sunset-lake' || id === 'shore'
-  for (let x = a; x < z; x++) {
+  // Trailing leaves reach into adjacent strips.
+  for (let x = max(a, from - 4); x < min(z, to + 4); x++) {
     const y = top(x)
     const i = x - a
     d(ink, x, y, 1, 9)

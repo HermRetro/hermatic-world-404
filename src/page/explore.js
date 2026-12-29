@@ -4,6 +4,7 @@ import { $, all, motion } from './elements.js'
 import { keyboard } from './explore-keys.js'
 import { plate } from './plate.js'
 import { layoutFor } from '../scene/layout.js'
+import { terrain } from '../explore/terrain.js'
 import { landscape } from '../explore/view.js'
 import { parkPlatforms } from '../explore/traversal.js'
 import { audio } from '../explore/sound.js'
@@ -43,18 +44,27 @@ let open = false,
   selected = game.site
 let view, layout, previous
 const input = keyboard()
+const ground = terrain()
 
-function resize() {
-  layout = layoutFor(scene)
+function resize(reset = false) {
+  const next = layoutFor(scene)
+  const resized = reset || layout?.W !== next.W || layout.H !== next.H
+  const changed = game.reduced !== motion.matches
+  game.reduced = motion.matches
+  const size = (52 * scene.clientHeight) / next.H
+  avatar.style.width = avatar.style.height = size + 'px'
+  if (!resized) {
+    if (changed) parkPlatforms(game)
+    return changed
+  }
+  layout = next
   screen.width = layout.W
   screen.height = layout.H
   avatar.width = avatar.height = 104
-  const size = (52 * scene.clientHeight) / layout.H
-  avatar.style.width = avatar.style.height = size + 'px'
   previous = null
-  view = landscape(screen.getContext('2d'), layout)
-  game.reduced = motion.matches
+  view = landscape(screen.getContext('2d'), layout, ground)
   parkPlatforms(game)
+  return true
 }
 
 function figure(pic, pos, dir) {
@@ -110,13 +120,19 @@ function update() {
   )
 }
 
+let refreshPending = false
 function frame(ms) {
+  const refreshed = refreshPending && resize()
+  refreshPending = false
   if (!document.hidden && !panel) {
     let event
     const n = clock.advance(ms)
     for (let j = 0; j < n; j++) event = step(game, input.read()) ?? event
     view.paint(game, clock.elapsed, figure)
     sound.update(game, clock.elapsed, event)
+    update()
+  } else if (refreshed) {
+    view.paint(game, 0, figure)
     update()
   }
   requestAnimationFrame(frame)
@@ -194,7 +210,7 @@ $('#resume').onclick = () => show('')
 $('#again').onclick = () => {
   if (panel !== 'confirm') return show('confirm')
   game = startOver(game)
-  resize()
+  resize(true)
   view.paint(game, 0, figure)
   show('')
 }
@@ -257,10 +273,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) leave()
 })
 function refresh() {
-  if (!open) return
-  resize()
-  view.paint(game, 0, figure)
-  update()
+  if (open) refreshPending = true
 }
 window.addEventListener('resize', refresh)
 motion.addEventListener('change', refresh)

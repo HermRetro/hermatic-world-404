@@ -1,3 +1,4 @@
+import { clipSlope } from '../scenery/paths.js'
 import { yesterday } from './reels.js'
 import { backdoor } from './backdoors.js'
 import { routeLight } from './waylights.js'
@@ -107,18 +108,13 @@ export function openingArt(b, p, g, t, inside = null) {
   ctx.save()
   ctx.translate(x, y)
   // Cut into slopes on both faces, keeping the path's light edge intact.
-  ctx.beginPath()
   const roof = walk.below ? Math.round(walk.support.surface(x)) - y : null
   const top = Math.min(inside ? -224 : -154, roof ?? 0)
   const span = inside ? interiorSpan : frontage
   const left = Math.max(-span, walk.left - x)
   const right = Math.min(span, walk.right - x)
-  ctx.moveTo(left, top)
-  ctx.lineTo(right, top)
   const ground = (j) => Math.round(walk.surface(x + j)) - y
-  for (let j = right; j >= left; j--) ctx.lineTo(j, ground(j))
-  ctx.closePath()
-  ctx.clip()
+  clipSlope(ctx, left, right, top, ground)
   const colors = palette(p.site, g.night)
   const c = paint(colors)
   if (id === 'tree') heartwood(b, c, site, ground, t, roof, inside)

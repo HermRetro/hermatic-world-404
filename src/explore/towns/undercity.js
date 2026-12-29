@@ -112,7 +112,7 @@ export function passages(s, branch) {
   }
 }
 
-export function undercity(b, p, w, move) {
+export function* undercity(b, p, w, move) {
   const c = paint(p)
   const { left, right } = w
   const { d, disk, line } = b
@@ -125,6 +125,7 @@ export function undercity(b, p, w, move) {
   const seam = blend(wall, c.wood, 0.25)
   const bed = blend(c.pine, c.ink, 0.46)
   for (let x = left; x <= right; x++) {
+    if (x % 96 === 0) yield
     const high = roof(x),
       low = floor(x)
     d(wall, x, high, 1, low - high + 5)
@@ -147,6 +148,7 @@ export function undercity(b, p, w, move) {
   }
   if (w.site.town.extension) return cellar(b, c, w, roof, floor, move)
   for (let a = left + 79; a < right - 69; a += 120) {
+    yield
     const v = floor(a),
       u = roof(a)
     if (id === 'harbour') {

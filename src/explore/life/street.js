@@ -1,3 +1,4 @@
+import { clipSlope } from '../scenery/paths.js'
 import { skyline } from '../wilds/skyline.js'
 import { trailSigns } from '../journeys/signals.js'
 import { rooftops } from '../journeys/inverted.js'
@@ -72,12 +73,7 @@ export function streetLife(ctx, g, ox, oy, W, t) {
       ctx.save()
       ctx.translate(u, y)
       // Preserve the bright walking edge even on a steep bank.
-      ctx.beginPath()
-      ctx.moveTo(-124, -162)
-      ctx.lineTo(124, -162)
-      for (let dx = 124; dx >= -124; dx -= 2) ctx.lineTo(dx, ground(dx))
-      ctx.closePath()
-      ctx.clip()
+      clipSlope(ctx, -124, 124, -162, ground, 2)
       setting(
         b,
         c,

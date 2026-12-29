@@ -1,6 +1,7 @@
 import { brush } from '../../art/brush.js'
 import { limb, rippled } from '../../lands/kit/behind/marks.js'
 import { drift, speck, tint } from '../../lands/kit/paint/raster.js'
+import { imageCache } from './cache.js'
 import { woodcut } from './woodcut.js'
 import { blend } from './palettes.js'
 import { halo } from './light.js'
@@ -178,9 +179,17 @@ export function fir(b, p, x, y, h, r, lean) {
 
 // The roots disappear into a continuous bed of moss and ferns. Its
 // profile belongs to the trees, so it never slides away from their feet.
-function understory(c, width, floor) {
-  const { b, finish } = woodcut(width, 320, 771)
-  const { d, rnd } = b
+const beds = imageCache(3 * 1024 * 1024)
+const profiles = new WeakMap()
+const stride = 384
+function profile(width, floor, c) {
+  const heights = new Int16Array(width)
+  const moss = new Uint8Array(width)
+  const ferns = []
+  const b = brush({}, 771)
+  const { rnd } = b
+  // Record each fern's seed without rasterizing needles outside the view.
+  const survey = { rnd, d() {} }
   const edge = (i) =>
     round(
       floor(i) +
@@ -191,20 +200,36 @@ function understory(c, width, floor) {
         0.033 * max(0, 108 - Math.min(i, width - i)) ** 2,
     )
   for (let i = 0; i < width; i++) {
-    const y = edge(i)
-    if (y >= 320) continue
-    d(c.shadow, i, y, 1, 320 - y)
-    d(c.deep, i, y, 1, 7 + 21 * drift(i * 0.03, 8))
-    if (rnd() < 0.46) d(c.pine, i, y - 1, 2, 1 + rnd() * 5)
+    heights[i] = edge(i)
+    if (heights[i] < 320 && rnd() < 0.46) moss[i] = round(1 + rnd() * 5)
   }
   for (let x = 92; x < width - 104; x += 41 + rnd() * 85) {
     const side = rnd() < 0.5 ? 1 : -1
     for (let k = 0; k < 9; k++) {
       const i = round(x + k * 5)
-      const y = edge(i)
       const r = round(4 + sin(k * 0.39) * (5 + rnd() * 5))
-      spray(b, c, i, y - 2, r, side, k % 3 === 0)
+      const lit = k % 3 === 0
+      ferns.push({ x: i, r, side, lit, seed: b.seed() })
+      spray(survey, c, i, heights[i] - 2, r, side, lit)
     }
+  }
+  return { heights, moss, ferns }
+}
+
+function understory(c, profile, left, right) {
+  const { heights, moss, ferns } = profile
+  const { b, finish } = woodcut(right - left, 320, 771, -left)
+  // Tips and moss can extend one pixel beyond the column that owns them.
+  for (let i = max(0, left - 1); i < right; i++) {
+    const y = heights[i]
+    if (y >= 320) continue
+    b.d(c.shadow, i, y, 1, 320 - y)
+    b.d(c.deep, i, y, 1, 7 + 21 * drift(i * 0.03, 8))
+    if (moss[i]) b.d(c.pine, i, y - 1, 2, moss[i])
+  }
+  for (const { x, r, side, lit, seed } of ferns) {
+    if (x + r + 1 < left || x - r >= right) continue
+    spray(brush(b.ctx, seed), c, x, heights[x] - 2, r, side, lit)
   }
   return finish()
 }
@@ -248,8 +273,20 @@ function seeds(b, p, x, y, t) {
 export function pinewood(p, site, parallax) {
   const c = pigment(p)
   const floor = (x) => round(site.floor.surface(site.left + x / parallax) * parallax) - 23
-  const bed = understory(c, round((site.right - site.left) * parallax), floor)
-  const rays = sunlight(p)
+  const width = round((site.right - site.left) * parallax)
+  let rays
+  function* floorTiles(left, right) {
+    for (let x = max(0, Math.floor(left / stride) * stride); x < Math.min(width, right); x += stride) {
+      const key = [site.id, p.night, width, x].join('/')
+      let tile = beds.get(key)
+      if (!tile) {
+        if (!profiles.has(site)) profiles.set(site, profile(width, floor, c))
+        const image = understory(c, profiles.get(site), x, Math.min(width, x + stride))
+        tile = beds.put(key, { image, x })
+      }
+      yield tile
+    }
+  }
   const trees = grove.map(([at, h, r, lean]) => {
     const x = round(at * parallax)
     const y = floor(x) + 15
@@ -268,7 +305,8 @@ export function pinewood(p, site, parallax) {
       const gust = breeze(t, x)
       rippled(ctx, tree.image, u - half, v, (i) => gust * ((i - half) / 98) ** 2)
     }
-    ctx.drawImage(bed, left, ground - bankTop)
+    for (const tile of floorTiles(-left, ctx.canvas.width - left))
+      ctx.drawImage(tile.image, left + tile.x, ground - bankTop)
     const b = brush(ctx)
     for (const gap of [469, 1397]) {
       const x = round(gap * parallax)
@@ -276,12 +314,14 @@ export function pinewood(p, site, parallax) {
       if (left + x + 230 < 0 || left + x - 73 > ctx.canvas.width || y > ctx.canvas.height + 286) continue
       const gust = breeze(t, x)
       ctx.globalAlpha = 0.86 + gust * 0.05
+      rays ??= sunlight(p)
       ctx.drawImage(rays, left + x - 55 + round(gust), y - 286)
       halo(ctx, left + x + 28, y - 49, 87, p.light)
       seeds(b, p, left + x, y - 150, t)
     }
   }
   paint.prepare = function* (left, right) {
+    yield* floorTiles(left, right)
     for (const tree of trees) if (tree.x + half >= left && tree.x - half <= right) yield prepare(tree)
   }
   return paint

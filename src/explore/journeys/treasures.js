@@ -1,4 +1,5 @@
-import { hull, limb } from '../../lands/kit/behind/marks.js'
+import { branch } from '../scenery/cache.js'
+import { hull } from '../../lands/kit/behind/marks.js'
 import { halo } from '../scenery/light.js'
 const { round, sin, cos, PI, abs } = Math
 
@@ -39,12 +40,12 @@ export function glint(b, c, w, t, ghost = false) {
       const y = w.surface(x)
       const dir = x < left + r ? -1 : 1
       const base = w.site.floor.surface(x)
-      limb(b, c.ink, [
+      branch(b, c.ink, [
         [x, y + 3, 6],
         [x - dir * 4, base - 12, 5],
         [x + dir * 14, base, 7],
       ])
-      limb(b, c.shade, [
+      branch(b, c.shade, [
         [x, y + 3, 4],
         [x - dir * 4, base - 12, 3],
         [x + dir * 14, base, 5],
@@ -62,8 +63,8 @@ export function glint(b, c, w, t, ghost = false) {
       [a, h + 12, 6],
       [mid, w.surface(mid) + 7, 4],
     ]
-    limb(b, c.ink, path, 2)
-    limb(b, c.shade, path)
+    branch(b, c.ink, path, 2)
+    branch(b, c.shade, path)
     for (let i = 1; i < path.length; i++) {
       const [x, y, r] = path[i - 1],
         [z, v] = path[i]

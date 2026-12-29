@@ -127,11 +127,10 @@ function traveller(g, dt) {
   return idleFrame(g.reduced ? 0 : g.time)
 }
 
-export function landscape(ctx, layout) {
+export function landscape(ctx, layout, ground = terrain()) {
   const { W, H } = layout
   const back = scenery(W, H)
   const wader = giant()
-  const ground = terrain()
   const focus = round(H * 0.7)
   const camera = { x: 0, y: 0, warp: -1 }
   const track = follower(34)
@@ -473,10 +472,31 @@ export function landscape(ctx, layout) {
     }
   }
 
+  let journal
   function paint(g, dt, avatar = null) {
     const exit = doors.frame(g, dt, g.reduced)
-    const pos = world(g, dt, false, exit)
+    // Time stops while reading. Let a moving camera settle before reusing
+    // the backdrop, and always composite a turned page onto clean scenery.
+    const reading = g.page != null && !exit && !camera.exit
+    if (!reading) journal = null
+    const cached =
+      journal?.game === g &&
+      journal.time === g.time &&
+      journal.night === g.night &&
+      journal.warp === g.warp &&
+      journal.reduced === g.reduced
+    if (cached && avatar && journal.page === g.page) return
+    const pos = cached ? null : world(g, dt, false, exit)
     if (g.page != null) {
+      if (cached) {
+        ctx.clearRect(0, 0, W, H)
+        ctx.drawImage(journal.image, 0, 0)
+      } else if (reading && track.settled() && boom.settled()) {
+        const image = canvas(W, H)
+        image.getContext('2d').drawImage(ctx.canvas, 0, 0)
+        journal = { game: g, time: g.time, night: g.night, reduced: g.reduced, warp: g.warp, image }
+      } else journal = null
+      if (journal) journal.page = g.page
       ledger(ctx, g, W, H)
       if (avatar) avatar(traveller(g, 0), { x: -100, y: -100, turn: 0 }, g.hero.dir)
       return

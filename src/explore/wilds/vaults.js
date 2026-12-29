@@ -1,3 +1,4 @@
+import { stamp } from '../scenery/cache.js'
 import { bell } from '../hollows/marks.js'
 // Positions in these tableaux belong to the passage, even when the camera
 // is over another district. Small moving parts share the same local clock.
@@ -24,10 +25,21 @@ export function seal(b, id, x, y, c, on) {
 
 export function gear(b, c, x, y, r, a, n) {
   const { disk, line } = b
-  disk(c.deep, x, y, r + 3)
-  disk(c.face, x, y, r)
-  disk(c.stone, x, y, r - 3)
-  disk(c.deep, x, y, r - 10)
+  const size = r * 2 + 7
+  stamp(
+    b,
+    ['gear', c.deep, c.face, c.stone, r].join('/'),
+    x - r - 3,
+    y - r - 3,
+    size,
+    size,
+    ({ disk }) => {
+      disk(c.deep, x, y, r + 3)
+      disk(c.face, x, y, r)
+      disk(c.stone, x, y, r - 3)
+      disk(c.deep, x, y, r - 10)
+    },
+  )
   for (let i = 0; i < n; i++) {
     const j = a + (2 * PI * i) / n,
       X = cos(j),
@@ -139,33 +151,39 @@ function nest(b, c, t, g) {
   }
 }
 
-function bulbs(b, c, t, orchard, cut) {
+function bulbs(b, c, t, orchard, cut, left, right) {
   const { line, disk, d } = b
   for (let i = 0; i < 18; i++) {
     const x = 110 + 173 * i
+    // Include the outermost swinging lamp and the full radius of its light.
+    if (x + 128 < left || x - 176 > right) continue
     const y = cut.bed.surface(cut.start + x) - cut.datum
     const a = orchard ? 1 : -1
     const root = orchard ? y + 25 : y - 294
-    if (orchard) {
-      for (let k = 0; k < 10; k++) {
-        const X = x + 56 * sin(k * 5.13 + i),
-          Y = root - 194 + 28 * cos(4 * k)
-        disk(c.stone, X, Y, 31, 27)
-        disk(c.deep, X, Y + 7, 31, 24)
-        for (let j = 0; j < 4; j++) d(c.face, X + 14 * sin(j), Y - 11 + j * 7, 4, 2)
+    const top = Math.floor(root) - (orchard ? 264 : 30)
+    stamp(b, cut.id + '/' + i, x - 90, top, 182, 296, (b) => {
+      const { disk, d } = b
+      if (orchard) {
+        for (let k = 0; k < 10; k++) {
+          const X = x + 56 * sin(k * 5.13 + i),
+            Y = root - 194 + 28 * cos(4 * k)
+          disk(c.stone, X, Y, 31, 27)
+          disk(c.deep, X, Y + 7, 31, 24)
+          for (let j = 0; j < 4; j++) d(c.face, X + 14 * sin(j), Y - 11 + j * 7, 4, 2)
+        }
       }
-    }
-    limb(b, c.deep, [
-      [x, root, 29],
-      [x - 20, root - 127 * a, 14],
-      [x + 27, root - 203 * a, 8],
-      [x + 81, root - 258 * a, 2],
-    ])
-    limb(b, c.stone, [
-      [x - 8, root, 8],
-      [x - 24, root - 127 * a, 4],
-      [x + 27, root - 208 * a, 2],
-    ])
+      limb(b, c.deep, [
+        [x, root, 29],
+        [x - 20, root - 127 * a, 14],
+        [x + 27, root - 203 * a, 8],
+        [x + 81, root - 258 * a, 2],
+      ])
+      limb(b, c.stone, [
+        [x - 8, root, 8],
+        [x - 24, root - 127 * a, 4],
+        [x + 27, root - 208 * a, 2],
+      ])
+    })
     for (let j = 0; j < 4; j++) {
       const u = x - 115 + j * 59,
         v = root - a * ((orchard ? 180 : 127) + 42 * cos(i + j))
@@ -194,10 +212,11 @@ function bulbs(b, c, t, orchard, cut) {
   }
 }
 
-function clock(b, c, t) {
+function clock(b, c, t, g, cut, left, right) {
   const { line, disk, d } = b
   for (let i = 0; i < 8; i++) {
     const x = 376 + i * 302
+    if (x + 156 < left || x - 156 > right) continue
     line(c.face, x - 60, -302, x + 70, 221, 14)
     line(c.deep, x - 56, -302, x + 74, 221, 10)
     const y = sin(t * 0.42 + PI * i) * 80 - 40
@@ -224,47 +243,52 @@ function clock(b, c, t) {
   }
 }
 
-function skeleton(b, c, t) {
-  const { disk, line, d } = b
-  for (let i = 0; i < 39; i++) {
-    const x = 803 - i * 15,
-      y = -8 - 55 * sin(i / 13)
-    disk(c.deep, x, y, 14, 11)
-    disk(c.face, x, y, 10, 8)
-    line(c.stone, x, y, x + 9, y - 15, 5)
-    if (i > 9 && i < 34) {
-      const rise = 108 + 58 * sin((i - 10) / 8)
-      for (const a of [1, -1])
-        limb(b, a === 1 ? c.stone : c.face, [
-          [x, y, 5],
-          [x + 22 * a, y + 38, 5],
-          [x + 29 * a, y + rise - 40, 3],
-          [x + 5 * a, y + rise, 1],
-        ])
+function skeleton(b, c, t, g, cut, left, right) {
+  const { disk, d } = b
+  if (left > 832 || right < 24) return
+  stamp(b, 'whale', 24, -96, 808, 272, bones)
+  function bones(b) {
+    const { disk, line } = b
+    for (let i = 0; i < 39; i++) {
+      const x = 803 - i * 15,
+        y = -8 - 55 * sin(i / 13)
+      disk(c.deep, x, y, 14, 11)
+      disk(c.face, x, y, 10, 8)
+      line(c.stone, x, y, x + 9, y - 15, 5)
+      if (i > 9 && i < 34) {
+        const rise = 108 + 58 * sin((i - 10) / 8)
+        for (const a of [1, -1])
+          limb(b, a === 1 ? c.stone : c.face, [
+            [x, y, 5],
+            [x + 22 * a, y + 38, 5],
+            [x + 29 * a, y + rise - 40, 3],
+            [x + 5 * a, y + rise, 1],
+          ])
+      }
     }
+    hull(b, c.face, [
+      [284, -45],
+      [216, -83],
+      [161, -78],
+      [76, -12],
+      [37, 3],
+      [201, -18],
+      [242, -9],
+    ])
+    hull(b, c.stone, [
+      [232, -40],
+      [191, -59],
+      [101, -17],
+      [35, 6],
+      [184, -10],
+    ])
+    disk(c.deep, 218, -44, 18, 13)
+    limb(b, c.face, [
+      [251, -22, 7],
+      [178, 10, 4],
+      [48, 11, 1],
+    ])
   }
-  hull(b, c.face, [
-    [284, -45],
-    [216, -83],
-    [161, -78],
-    [76, -12],
-    [37, 3],
-    [201, -18],
-    [242, -9],
-  ])
-  hull(b, c.stone, [
-    [232, -40],
-    [191, -59],
-    [101, -17],
-    [35, 6],
-    [184, -10],
-  ])
-  disk(c.deep, 218, -44, 18, 13)
-  limb(b, c.face, [
-    [251, -22, 7],
-    [178, 10, 4],
-    [48, 11, 1],
-  ])
   for (let i = 0; i < 7; i++) {
     const x = 217 + 71 * i + 14 * sin(t + i),
       y = 118 + 24 * cos(0.7 * t + 5 * i)
@@ -343,11 +367,12 @@ function organ(b, c, t, g) {
   }
 }
 
-function ice(b, c, t) {
+function ice(b, c, t, g, cut, left, right) {
   const { line, disk } = b
   for (let i = 0; i < 36; i++) {
     const x = 45 + i * 87,
       y = sin(i * 3.47) * 99
+    if (x + 46 < left || x - 40 > right) continue
     hull(b, c.stone, [
       [x - 38, -275],
       [x + 44, -292],
@@ -363,55 +388,59 @@ function ice(b, c, t) {
     ])
   }
   // A traveller from the last thaw still encased in blue ice.
+  if (left > 862 || right < 359) return
   b.ctx.save()
   b.ctx.translate(159, -10)
   disk(c.face, 455, 82, 228, 163)
   disk(c.stone, 455, 82, 217, 154)
   halo(b.ctx, 379, 70, 136, c.glow)
-  limb(b, c.face, [
-    [378, 91, 6],
-    [347, 126, 5],
-    [273, 108, 4],
-    [252, 91, 1],
-  ])
-  for (const x of [403, 446, 514, 552]) b.d(c.deep, x, 103, 26, 112)
-  disk(c.deep, 482, 94, 102, 81)
-  disk(c.deep, 414, 50, 66)
-  limb(b, c.deep, [
-    [375, 54, 32],
-    [342, 125, 22],
-    [324, 157, 10],
-    [303, 144, 7],
-  ])
-  for (let i = 0; i < 23; i++) {
-    const x = 389 + i * 8,
-      y = 120 + 7 * cos(i * 8)
-    hull(b, c.deep, [
-      [x, y],
-      [x + 8, y + 62 + 10 * sin(i * 5.3)],
-      [x + 18, y],
+  stamp(b, 'ice/traveller', 222, -42, 368, 264, (b) => {
+    const { line, disk } = b
+    limb(b, c.face, [
+      [378, 91, 6],
+      [347, 126, 5],
+      [273, 108, 4],
+      [252, 91, 1],
     ])
-    line(c.stone, x, y, x + 6, y + 31)
-  }
-  for (let i = 0; i < 7; i++) {
-    const x = 364 + i * 12,
-      y = -6 + 5 * sin(i * 3)
-    hull(b, c.deep, [
-      [x, y + 18],
-      [x + 18, y - 22],
-      [x + 16, y + 15],
+    for (const x of [403, 446, 514, 552]) b.d(c.deep, x, 103, 26, 112)
+    disk(c.deep, 482, 94, 102, 81)
+    disk(c.deep, 414, 50, 66)
+    limb(b, c.deep, [
+      [375, 54, 32],
+      [342, 125, 22],
+      [324, 157, 10],
+      [303, 144, 7],
     ])
-  }
-  disk(c.stone, 426, 50, 34, 43)
-  disk(c.deep, 435, 52, 29, 39)
-  limb(b, c.glow, [
-    [391, 82, 7],
-    [362, 114, 7],
-    [302, 121, 5],
-    [257, 87, 2],
-    [259, 65, 1],
-  ])
-  disk(c.glow, 374, 56, 3)
+    for (let i = 0; i < 23; i++) {
+      const x = 389 + i * 8,
+        y = 120 + 7 * cos(i * 8)
+      hull(b, c.deep, [
+        [x, y],
+        [x + 8, y + 62 + 10 * sin(i * 5.3)],
+        [x + 18, y],
+      ])
+      line(c.stone, x, y, x + 6, y + 31)
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = 364 + i * 12,
+        y = -6 + 5 * sin(i * 3)
+      hull(b, c.deep, [
+        [x, y + 18],
+        [x + 18, y - 22],
+        [x + 16, y + 15],
+      ])
+    }
+    disk(c.stone, 426, 50, 34, 43)
+    disk(c.deep, 435, 52, 29, 39)
+    limb(b, c.glow, [
+      [391, 82, 7],
+      [362, 114, 7],
+      [302, 121, 5],
+      [257, 87, 2],
+      [259, 65, 1],
+    ])
+    disk(c.glow, 374, 56, 3)
+  })
   for (let i = 0; i < 7; i++) line(c.glow + '26', 221 + i * 51, 190, 324 + i * 51, -94, 2 + (i % 4))
   for (let i = 0; i < 27; i++) {
     const x = 205 + ((i * 373) % 493),
@@ -505,9 +534,10 @@ function pages(b, c, t) {
       b.d(c.glow, u - 20 - 8 * j, y - 123 + 21 * sin(t + i - j * 0.2), 3 - j * 0.5)
   }
 }
-function loom(b, c, t) {
+function loom(b, c, t, g, cut, left, right) {
   for (let j = 0; j < 12; j++) {
     const x = 131 + j * 234
+    if (x + 222 < left || x - 44 > right) continue
     b.d(c.deep, x, -330, 68, 1093)
     gear(b, c, x + 31, 95 + j * 12, 64, t * 0.27, 18)
     for (let i = 0; i < 12; i++) {
@@ -600,7 +630,7 @@ function lostStreet(b, c, t, g) {
 const tableaux = {
   flour: mill,
   rookery: nest,
-  nursery: (b, c, t, g, cut) => bulbs(b, c, t, false, cut),
+  nursery: (b, c, t, g, cut, l, r) => bulbs(b, c, t, false, cut, l, r),
   lung: clock,
   whale: skeleton,
   tide: stacks,
@@ -609,9 +639,9 @@ const tableaux = {
   hush: railway,
   margin: pages,
   weft: loom,
-  orchard: (b, c, t, g, cut) => bulbs(b, c, t, true, cut),
+  orchard: (b, c, t, g, cut, l, r) => bulbs(b, c, t, true, cut, l, r),
   zero: lostStreet,
 }
-export function vault(b, c, t, g, cut) {
-  tableaux[cut.id](b, c, t, g, cut)
+export function vault(b, c, t, g, cut, left, right) {
+  tableaux[cut.id](b, c, t, g, cut, left, right)
 }

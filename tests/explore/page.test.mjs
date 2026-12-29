@@ -499,3 +499,40 @@ test('A phone in either orientation stays on the ordinary 404 and cannot load th
     }
   }
 })
+
+test('Reading reuses settled scenery across unchanged resizes and refreshes on night and resume', async (t) => {
+  const page = await desktop(t)
+  await hold(page, 'a', 180)
+  await page.keyboard.press('j')
+  await advance(page, 2300)
+  const picture = () => page.locator('#game').evaluate((c) => c.toDataURL())
+  const day = await picture()
+  const copies = await page.evaluate(async () => {
+    const ctx = document.querySelector('#game').getContext('2d')
+    const draw = ctx.drawImage
+    let count = 0
+    ctx.drawImage = function (...args) {
+      count++
+      draw.apply(this, args)
+    }
+    for (let i = 0; i < 5; i++) window.dispatchEvent(new Event('resize'))
+    await window.advance(50)
+    await window.advance(50)
+    ctx.drawImage = draw
+    return count
+  })
+  assert.equal(copies, 0)
+  assert.ok((await picture()) === day)
+  await page.keyboard.press('n')
+  await advance(page, 50)
+  const night = await picture()
+  assert.ok(night !== day)
+  await page.setViewportSize({ width: 1024, height: 640 })
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')))
+  await advance(page, 100)
+  assert.equal(await page.locator('#game').evaluate((c) => c.width), 512)
+  const resized = await picture()
+  await page.keyboard.press('j')
+  await advance(page, 100)
+  assert.ok((await picture()) !== resized)
+})

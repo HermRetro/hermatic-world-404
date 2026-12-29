@@ -1,4 +1,4 @@
-import { halo } from './light.js'
+import { halo, shaft } from './light.js'
 import { level } from './landforms.js'
 import { hull, limb, smooth } from '../../lands/kit/behind/marks.js'
 import { blend } from './palettes.js'
@@ -176,22 +176,13 @@ function drowned(b, p, move) {
   const { d, rnd } = b
   // Light ripples down from the surface high above the city. It moves
   // along the walls while a shoal passes between the two rows of towers.
-  move((b, t) => {
+  move((b, t, touch, viewer, bounds) => {
     for (let i = -6; i <= 6; i++) {
       const x = 54 * i + sin(t * 0.6 + i) * 16
+      if (bounds && (x + 25 < bounds.left || x - 86 > bounds.right)) continue
       const spread = 14 + 9 * sin(t * 0.82 + i * 2)
-      hull(b, p.light + '0c', [
-        [x, -38],
-        [x + spread, -38],
-        [x - 37, 191],
-        [x - 61 - spread, 191],
-      ])
-      hull(b, p.light + '0d', [
-        [x + 8, -38],
-        [x + 10, -38],
-        [x - 46, 191],
-        [x - 54, 191],
-      ])
+      shaft(b.ctx, bounds, p.light + '0c', -38, 191, x, x + spread, x - 37, x - 61 - spread)
+      shaft(b.ctx, bounds, p.light + '0d', -38, 191, x + 8, x + 10, x - 46, x - 54)
     }
   })
   for (const [i, x] of [-341, -276, -223, -154, -107, 31, 89, 221, 282, 335].entries()) {

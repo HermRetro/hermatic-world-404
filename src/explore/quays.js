@@ -51,7 +51,7 @@ function arcade(b, p, w, water, timber, iron) {
   }
 }
 
-export function quayside(b, p, w, depth) {
+export function quayside(b, p, w, depth, from = w.bay.left, to = w.bay.right + 1) {
   const { ctx, d, line } = b
   const { left, right, x: bow, exit, bridges } = w.bay
   const water = round(w.surface(bow)) + 13
@@ -64,7 +64,7 @@ export function quayside(b, p, w, depth) {
   const pitch = timber ? 11 : iron ? 18 : 24
   const archway = arcade(b, p, w, water, timber, iron)
 
-  for (let x = left; x <= right; x++) {
+  for (let x = max(from, left); x <= min(to - 1, right); x++) {
     const top = round(w.support.surface(x))
     const edge = min(x - left, right - x)
     const shape = 31 * drift(x * 0.026, 2, p.seed) + 8 * drift(x * 0.13, 3, p.seed)

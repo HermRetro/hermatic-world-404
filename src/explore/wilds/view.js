@@ -1,3 +1,4 @@
+import { clipSlope } from '../scenery/paths.js'
 import { strata, exposure } from './strata.js'
 import { roadside, mole } from '../hollows/echoes.js'
 import { frontage, openingArt } from '../hollows/marks.js'
@@ -216,15 +217,7 @@ function gallery(b, c, cut, g, t, ox, oy, W, H) {
   if (p) {
     // Keep the banks, cuttings and neighbouring roofs intact until
     // the camera is below them. Follow the whole cross-section.
-    ctx.beginPath()
-    for (let i = ox; i <= ox + W; i += 2) {
-      const y = round(p.ground.surface(i)) + 8
-      if (i === ox) ctx.moveTo(i, y)
-      else ctx.lineTo(i, y)
-    }
-    ctx.lineTo(ox + W, lo)
-    ctx.lineTo(ox, lo)
-    ctx.clip()
+    clipSlope(ctx, ox, ox + W, lo, (i) => round(p.ground.surface(i)) + 8, 2, true)
   }
   d(c.ink, ox, oy, W, H)
   strata(b, c, cut, ox, oy, W, H)
@@ -241,7 +234,7 @@ function gallery(b, c, cut, g, t, ox, oy, W, H) {
   }
   ctx.save()
   ctx.translate(start, datum)
-  vault(b, c, t, g, cut)
+  vault(b, c, t, g, cut, l - start, r - start)
   ctx.restore()
   d(c.deep + '44', l, oy, r - l, H)
   for (let i = l; i < r; i++) {

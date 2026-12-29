@@ -192,7 +192,7 @@ export function stilt(tone, move) {
   }
   let previous = 0
   let attention = 0
-  move((b, time, touch, viewer) => {
+  move((b, time, touch, viewer, bounds) => {
     const t = time + 3.4
     const bird = wading(t)
     const { age, x, face, walk, bow, dip } = bird
@@ -203,6 +203,8 @@ export function stilt(tone, move) {
     previous = time
     if (dt < 0 || dt > 0.3 || time === 0) attention = 0
     else attention += ((still ? 1 : 0) - attention) * -Math.expm1(-dt * 0.85)
+    // Attention still follows the walker while the bird is out of view.
+    if (bounds && (x + 200 < bounds.left || x - 200 > bounds.right)) return
     const gaze = Math.tanh((target - x - face * 60) / 45)
     const watch = viewer ? attention * smooth(1 - abs(target - x) / 245) * (1 - bow) : 0
     b.ctx.save()

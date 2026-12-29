@@ -1,3 +1,4 @@
+import { advance, imageCache } from './scenery/cache.js'
 import { frontage, openingArt } from './hollows/marks.js'
 import { bank as riverBed } from './journeys/river.js'
 import { brush } from '../art/brush.js'
@@ -7,9 +8,9 @@ import { drift, speck } from '../lands/kit/paint/raster.js'
 import { roofOf, vault } from './scenery/vaults.js'
 import { hull, trailing } from '../lands/kit/behind/marks.js'
 import { blend, palette } from './scenery/palettes.js'
-import { districtAt } from './routes.js'
+import { districtAt, width } from './routes.js'
 import { trees, upperWalk } from './supports.js'
-import { barriers } from './barriers.js'
+import { barrier } from './barriers.js'
 import { outcrop } from './outcrops.js'
 import { crossingArt } from './climbs.js'
 import { sidings } from './scenery/railway.js'
@@ -41,7 +42,7 @@ const viaducts = new Set([
 ])
 
 // The same surface function gives every plank, rung, stone and boot its height.
-function bridge(b, p, ground, a, z, raised = false) {
+function bridge(b, p, ground, a, z, raised, from, to) {
   const depth = ground.site.depth
   const { d, line } = b
   const floor = (x) => round(ground.surface(x))
@@ -57,6 +58,7 @@ function bridge(b, p, ground, a, z, raised = false) {
   for (let i = 0; i < bays; i++) {
     const left = joint(i),
       right = joint(i + 1)
+    if (right + 24 < from || left - 24 >= to) continue
     const high = floor(left)
     const r = (right - left) / 2
     if (crown)
@@ -95,17 +97,30 @@ function bridge(b, p, ground, a, z, raised = false) {
       }
     }
   }
-  decking(b, p, a, z, floor, masonry, raised)
+  decking(b, p, a, z, floor, masonry, raised, from, to)
 }
 
 // Broken strata catch just enough light to give a bank thickness. The
 // occasional clump or trailing root belongs to the lip, never to the air.
-function bank(b, p, x, y, stone, room, stratum) {
-  const { d, rnd } = b
+function grain(rnd, country, seed, x, room, stratum) {
+  const block = mortar.has(country)
+  const notch = rnd() * 3
+  const stripe = !block && rnd() < 0.58 ? 1 + rnd() * 6 : 0
+  const chip = !block && rnd() < 0.38
+  const glint = !block && rnd() < 0.16
+  const crack = room && x % 34 === 0 && drift(x * 0.027, 2, stratum) > 0.54
+  const drop = crack ? 24 + rnd() * 43 : 0
+  const width = crack ? 6 + rnd() * 14 : 0
+  const root = room && x % 15 === 0 && speck(x, 1, seed) > 0.49 ? 16 + rnd() * 31 : 0
+  return { block, notch, stripe, chip, glint, drop, width, root }
+}
+
+function bank(b, p, x, y, stone, marks, stratum) {
+  const { d } = b
   const { base, wall, dirt, edge, depth } = stone
-  const block = mortar.has(p.country)
+  const { block, notch, stripe, chip, glint, drop, width, root } = marks
   const u = drift(x * 0.027, 2, stratum)
-  const lip = round(4 + u * 9 + rnd() * 3)
+  const lip = round(4 + u * 9 + notch)
   const face = round((0.2 + drift(x * 0.008, 0, stratum)) * 61)
   d(base, x, y, 1, depth - y)
   d(wall, x, y, 1, lip + face)
@@ -118,13 +133,13 @@ function bank(b, p, x, y, stone, room, stratum) {
     if (brick) d(wall, x, y + 1, 1, lip + 4)
     if (x % 3) d(p.near, x, y + 6)
   } else {
-    if (rnd() < 0.58) d(wall, x, y + lip - 3, 1, 1 + rnd() * 6)
-    if (rnd() < 0.38) d(edge, x, y - 1, 1, 2)
-    if (rnd() < 0.16) d(p.light, x, y)
+    if (stripe) d(wall, x, y + lip - 3, 1, stripe)
+    if (chip) d(edge, x, y - 1, 1, 2)
+    if (glint) d(p.light, x, y)
   }
-  if (room && x % 34 === 0 && u > 0.54) {
-    const v = y + 24 + rnd() * 43,
-      w = 6 + rnd() * 14
+  if (drop) {
+    const v = y + drop,
+      w = width
     hull(b, base, [
       [x - w, v],
       [x - 3, v - 7],
@@ -132,8 +147,8 @@ function bank(b, p, x, y, stone, room, stratum) {
       [x, v],
     ])
   }
-  if (room && x % 15 === 0 && speck(x, 1, p.seed) > 0.49) {
-    const v = y + 16 + rnd() * 31
+  if (root) {
+    const v = y + root
     d(p.near, x - 3, v, 3, 3)
     d(dirt, x - 3, v, 2)
   }
@@ -197,10 +212,10 @@ function abutment(b, p, x, y, dir, depth) {
 
 // A lower walk cuts a real opening through the bank. The moving scenery
 // remains visible between supports and through gaps below the deck.
-function gallery(b, p, w, road) {
+function gallery(b, p, w, from, to) {
   if (w.bay) {
-    quayside(b, p, w, w.site.depth)
-    for (const [left, right] of w.bay.bridges) bridge(b, p, road, left, right, true)
+    quayside(b, p, w, w.site.depth, from, to)
+    for (const [left, right] of w.bay.bridges) bridge(b, p, w.support, left, right, true, from, to)
     return
   }
   const { d, ctx } = b
@@ -209,7 +224,7 @@ function gallery(b, p, w, road) {
   const roof = (x) => roofOf(w, x)
   const floor = (x) => round(surface(x))
   const lining = blend(p.mid, p.near, 0.68)
-  for (let x = left; x <= right; x++) {
+  for (let x = Math.max(from, left); x <= Math.min(to - 1, right); x++) {
     const y = roof(x),
       end = floor(x)
     ctx.clearRect(x, y, 1, depth - y)
@@ -226,11 +241,15 @@ function gallery(b, p, w, road) {
     d(p.mid, x, end + 2, 1, 4)
     if (x % 18 === 0) d(dark, x, end + 1, 1, 6)
   }
-  if (!w.west) abutment(b, p, left, roof(left), 1, depth)
-  if (!w.east) abutment(b, p, right, roof(right), -1, depth)
-  if (!road.below) bridge(b, p, road, left, right, true)
+}
+
+function galleryDeck(b, p, w, from, to) {
+  const { left, right, support: road } = w
+  const { d } = b
+  const roof = (x) => roofOf(w, x)
+  if (!road.below) bridge(b, p, road, left, right, true, from, to)
   else {
-    for (let x = left; x <= right; x++) {
+    for (let x = Math.max(from, left); x <= Math.min(to - 1, right); x++) {
       d(p.rim, x, roof(x), 1, 2)
       d(p.mid, x, roof(x) + 2, 1, 4)
       if (x % 18 === 0) d(dark, x, roof(x) + 1, 1, 6)
@@ -266,20 +285,28 @@ function socket(b, p, stop, depth) {
   }
 }
 
-function* tile(site, p) {
-  const motion = []
+// The district's art uses one continuous random sequence. Index the seed at
+// each group once, so any strip can be painted first (or evicted and rebuilt)
+// without relocating a pebble. Only the small moving details survive as strokes.
+const span = 384
+function* layout(site, p) {
+  const jobs = [],
+    motion = [],
+    openings = []
+  const skip = () => {}
+  const survey = brush({ fillRect: skip }, 953 + p.seed * 173)
+  const pen = { ...survey, d: skip, line: skip, disk: skip, rock: skip }
   const move = (stroke) => motion.push(stroke)
+  function add(left, right, paint, seed = null) {
+    jobs.push({ left, right, paint, seed })
+  }
+  function group(left, right, paint) {
+    add(left, right, paint, survey.seed())
+    paint(pen, move)
+  }
   const floors = [site.floor, ...site.walks, ...site.shelves, ...site.obstacles.flatMap((o) => o.pieces)]
   const head = (site.id === 'underside' ? 410 : 65) - Math.floor(Math.min(...floors.map((w) => w.top)))
   const depth = Math.ceil(Math.max(...floors.map((w) => w.bottom))) + 250
-  const { b, finish } = woodcut(
-    site.right - site.left,
-    head + depth,
-    953 + p.seed * 173,
-    -site.left,
-    head,
-  )
-  const { ctx } = b
   const floor = (x) => round(site.floor.surface(x))
   function strata(p) {
     return {
@@ -292,81 +319,95 @@ function* tile(site, p) {
   }
   const stone = strata(p)
   // Root flares sit behind the bank so the walkable rim runs in front.
-  trees(b, p, site)
+  group(site.left, site.left + width, (b) => trees(b, p, site))
   yield
   const start = site.left === site.path.left ? site.left + 18 : site.left
   const end = site.right === site.path.right ? site.right - 18 : site.right
   const solid = (x) => !site.spans.some(([a, z]) => x >= site.left + a && x < site.left + z)
-  // Water beneath a bridge gives way to bedrock. A deep passage at
-  // the edge of a district must never look back out through the sky.
-  for (let x = site.left; x < site.right; x++) {
-    if (x % 480 === 0) yield
-    const seam = round(floor(x) + 158 + drift(x * 0.016, 1, 5) * 16 + drift(x * 0.057, 4, 16) * 5)
-    if (seam + 12 < depth) {
-      b.d(stone.wall, x, seam, 1, depth - seam)
-      b.d(stone.base, x, seam + 12, 1, depth - seam - 12)
-    }
-  }
-  for (let x = start; x < end; x++) {
-    if (x % 160 === 0) yield
-    if (!solid(x)) continue
+  const stratum = site.path.row + 81
+  function toneAt(x, surveying) {
     const edge = Math.min(x - start, end - x - 1)
-    let tone = p
-    if (edge < 210) {
-      const next = districtAt(site.path, x < start + 210 ? start - 1 : end + 1)
-      if (next !== site) {
-        const u = 0.5 * (1 - edge / 210) ** 2
-        const q = palette(next, p.night)
-        tone = {
-          ...p,
-          country: speck(Math.floor(x / 13), 3) < u ? q.country : p.country,
-          near: blend(p.near, q.near, u),
-          rim: blend(p.rim, q.rim, u),
-          light: blend(p.light, q.light, u),
-        }
-      }
+    if (edge >= 210) return p
+    const next = districtAt(site.path, x < start + 210 ? start - 1 : end + 1)
+    if (next === site) return p
+    const u = 0.5 * (1 - edge / 210) ** 2
+    const q = palette(next, p.night)
+    const country = speck(Math.floor(x / 13), 3) < u ? q.country : p.country
+    if (surveying) return country === p.country ? p : q
+    return {
+      ...p,
+      country,
+      near: blend(p.near, q.near, u),
+      rim: blend(p.rim, q.rim, u),
+      light: blend(p.light, q.light, u),
     }
-    bank(b, tone, x, floor(x), tone === p ? stone : strata(tone), solid(x - 23), site.path.row + 81)
   }
-  for (const [x, dir] of [
-    [start, -1],
-    [end, 1],
-  ]) {
-    if ((x === start && start > site.left) || (x === end && end < site.right))
-      abutment(b, p, x, floor(x), dir, depth)
-  }
-  for (const [a, z] of site.spans) {
+  // The deepest cracks reach twenty pixels back into the previous strip.
+  for (let left = start; left < end; left += 128) {
+    const right = Math.min(end, left + 128)
+    group(left - 21, right, (b) => {
+      for (let x = left; x < right; x++) {
+        if (!solid(x)) continue
+        const tone = toneAt(x, b === pen)
+        const marks = grain(b.rnd, tone.country, p.seed, x, solid(x - 23), stratum)
+        if (b !== pen) bank(b, tone, x, floor(x), tone === p ? stone : strata(tone), marks, stratum)
+      }
+    })
     yield
-    for (const [x, dir] of [
-      [site.left + a, 1],
-      [site.left + z, -1],
-    ])
-      abutment(b, p, x, floor(x), dir, depth)
-    bridge(b, p, site.floor, site.left + a, site.left + z)
   }
-  for (let x = start + 58; x < end - 48; x += round(86 + b.rnd() * 155)) {
+  function support(x, y, dir) {
+    add(x - 40, x + 40, (b) => abutment(b, p, x, y, dir, depth), survey.seed())
+    // Only the chipped rows of an abutment consume a random number.
+    for (let i = 22; i < depth - y; i++) survey.rnd()
+  }
+  if (start > site.left) support(start, floor(start), -1)
+  if (end < site.right) support(end, floor(end), 1)
+  for (const [a, z] of site.spans) {
+    const left = site.left + a,
+      right = site.left + z
+    support(left, floor(left), 1)
+    support(right, floor(right), -1)
+    add(left - 40, right + 40, (b, move, from, to) =>
+      bridge(b, p, site.floor, left, right, false, from, to),
+    )
+    yield
+  }
+  for (let x = start + 58; x < end - 48; x += round(86 + pen.rnd() * 155)) {
     if (!solid(x - 25) || !solid(x + 25) || site.stops.some((s) => Math.abs(x - s.x) < 53)) continue
     if (site.buildings.some((b) => x > b.left - 15 && x < b.right + 15)) continue
-    grasses(b, p, floor, x)
+    group(x - 32, x + 32, (b) => grasses(b, p, floor, x))
   }
-  const openings = []
   for (const w of site.walks) {
     yield
     if (w.below) {
-      // The flooded cutting continues below the railway past the end
-      // of the walkable rock. Its contour only bounds the walking side.
       const room = w.chasm ? { ...w, bank: w.left, left: w.chasm } : w
-      gallery(b, p, room, w.support)
-      if (!w.bay) openings.push(vault(room, p))
-    } else upperWalk(b, p, w, bridge, move)
+      const { left, right } = room.bay ?? room
+      add(left - 48, right + 48, (b, move, from, to) => gallery(b, p, room, from, to))
+      if (!w.bay) {
+        if (!room.west) support(left, roofOf(room, left), 1)
+        if (!room.east) support(right, roofOf(room, right), -1)
+        add(left - 48, right + 48, (b, move, from, to) => galleryDeck(b, p, room, from, to))
+        openings.push(vault(room, p))
+      }
+    } else
+      group(w.left - 180, w.right + 180, (b, move, from, to) => {
+        const deck = b === pen ? skip : (...args) => bridge(...args, from, to)
+        upperWalk(b, p, w, deck, move)
+      })
   }
+  for (const w of site.shelves) group(w.left - 180, w.right + 180, (b) => outcrop(b, p, w, site.floor))
+  for (const { steps } of site.steps)
+    for (const step of steps)
+      group(step.left - 180, step.right + 180, (b) => outcrop(b, p, step, step.support))
   yield
-  for (const w of site.shelves) outcrop(b, p, w, site.floor)
-  for (const { steps } of site.steps) for (const step of steps) outcrop(b, p, step, step.support)
-  barriers(b, p, site, move)
-  yield
-  for (const s of site.stops) crossingArt(b, p, s, ladder)
-  for (const s of site.stops) socket(b, p, s, depth)
+  for (const obstacle of site.obstacles) {
+    const left = Math.min(...obstacle.pieces.map((w) => w.left))
+    const right = Math.max(...obstacle.pieces.map((w) => w.right))
+    group(left - 200, right + 200, (b, move) => barrier(b, p, site, obstacle, move))
+    yield
+  }
+  for (const s of site.stops) group(s.x - 40, s.x + 40, (b) => crossingArt(b, p, s, ladder))
+  for (const s of site.stops) add(s.x - 48, s.x + 48, (b) => socket(b, p, s, depth))
   // Cut the shaft after the load-bearing pieces, including the narrow
   // steps over the gap. The west side of Prism Falls reaches across the
   // district boundary. Keep the same cut and noise on both sides.
@@ -376,83 +417,139 @@ function* tile(site, p) {
       (s.site === site || (s.kind === 'prism' && s.x > site.left - 910 && s.x < site.right + 910)),
   )
   const caverns = site.walks.filter((w) => w.excavation)
-  for (const s of mouths) {
-    const crystal = s.kind === 'prism'
-    const ice = crystal || s.kind === 'draft'
-    const island = ice || s.kind === 'vineway'
-    const tones = palette(s.site, p.night)
-    for (let x = site.left; x < site.right; x++) {
-      const offset = Math.abs(x - s.x)
-      const y = floor(x)
-      if (offset <= 163) {
-        ctx.clearRect(x, y + 9, 1, depth - y)
-      } else if (island) {
-        const ridge = drift(x * 0.021, 12, tones.seed)
-        const lip = drift(x * 0.14, 18, tones.seed)
-        const tooth = ice ? (x + 19000) % 29 : sin(x * 0.17) * 4
-        const edge = crystal ? 910 - offset : Math.min(x - site.left, site.right - 1 - x)
-        const shoulder = Math.max(0, 1 - edge / 348)
-        const u = Math.min(1, (offset - 163) / 93)
-        const drop = 36 + 54 * ridge + 16 * lip + tooth + 316 * shoulder ** 2
-        let underside = round(y + 9 + (drop - 9) * u * u * (3 - 2 * u))
-        // A hanging glacier can be hollow. Preserve its lower shelf,
-        // and taper the ice back into the island on either side.
-        for (const w of caverns) {
-          const edge = Math.max(0, w.left - x, x - w.right)
-          if (edge > 400) continue
-          const bed = w.surface(Math.max(w.left, Math.min(w.right, x)))
-          underside = Math.max(underside, round(bed + drop * 0.78 - 1.25 * edge))
-        }
-        if (underside >= depth) continue
-        ctx.clearRect(x, underside, 1, depth - underside)
-        const thickness = Math.min(18, underside - y - 6)
-        const band = Math.min(8, thickness)
-        b.d(dark, x, underside - thickness, 1, thickness)
-        b.d(tones.near, x, underside - band, 1, band)
-        b.d(ice ? tones.mid : stone.wall, x, underside - 3, 1, 3)
-        if (ice && x % 11 === 0) b.d(tones.rim, x, underside, 1, 2 + lip * 15)
-        if (!ice && speck(x, 57) > 0.965) trailing(b, x, underside - 3, 13 + ridge * 44, p.near, p.mid)
-      } else {
-        // The undercut returns to the cavern wall before the bottom
-        // of the terrain tile can come into view.
-        // A shaft is a local opening. Deep galleries farther down the
-        // road must retain their floors and the steps built above them.
-        const returnToRock = Math.max(0, offset - 425) * 0.7
-        const bottom = round(
-          s.y + 153 + Math.min(120, (offset - 163) * 0.81) + returnToRock + 11 * drift(x * 0.058, 4, 72),
-        )
-        if (bottom < depth) ctx.clearRect(x, bottom, 1, depth - bottom + 2)
+  function* strip(from, to) {
+    const { b, finish } = woodcut(to - from, head + depth, 1, -from, head)
+    const { ctx } = b
+    for (let x = from; x < to; x++) {
+      const seam = round(floor(x) + 158 + drift(x * 0.016, 1, 5) * 16 + drift(x * 0.057, 4, 16) * 5)
+      if (seam + 12 < depth) {
+        b.d(stone.wall, x, seam, 1, depth - seam)
+        b.d(stone.base, x, seam + 12, 1, depth - seam - 12)
       }
     }
+    yield
+    for (const job of jobs) {
+      if (job.left >= to || job.right < from) continue
+      job.paint(job.seed === null ? b : brush(ctx, job.seed), skip, from, to)
+      yield
+    }
+    for (const s of mouths) {
+      const crystal = s.kind === 'prism'
+      const ice = crystal || s.kind === 'draft'
+      const island = ice || s.kind === 'vineway'
+      const tones = palette(s.site, p.night)
+      for (let x = Math.max(from - 4, site.left); x < Math.min(to + 4, site.right); x++) {
+        const offset = Math.abs(x - s.x)
+        const y = floor(x)
+        if (offset <= 163) {
+          ctx.clearRect(x, y + 9, 1, depth - y)
+        } else if (island) {
+          const ridge = drift(x * 0.021, 12, tones.seed)
+          const lip = drift(x * 0.14, 18, tones.seed)
+          const tooth = ice ? (x + 19000) % 29 : sin(x * 0.17) * 4
+          const edge = crystal ? 910 - offset : Math.min(x - site.left, site.right - 1 - x)
+          const shoulder = Math.max(0, 1 - edge / 348)
+          const u = Math.min(1, (offset - 163) / 93)
+          const drop = 36 + 54 * ridge + 16 * lip + tooth + 316 * shoulder ** 2
+          let underside = round(y + 9 + (drop - 9) * u * u * (3 - 2 * u))
+          // A hanging glacier can be hollow. Preserve its lower shelf,
+          // and taper the ice back into the island on either side.
+          for (const w of caverns) {
+            const edge = Math.max(0, w.left - x, x - w.right)
+            if (edge > 400) continue
+            const bed = w.surface(Math.max(w.left, Math.min(w.right, x)))
+            underside = Math.max(underside, round(bed + drop * 0.78 - 1.25 * edge))
+          }
+          if (underside >= depth) continue
+          ctx.clearRect(x, underside, 1, depth - underside)
+          const thickness = Math.min(18, underside - y - 6)
+          const band = Math.min(8, thickness)
+          b.d(dark, x, underside - thickness, 1, thickness)
+          b.d(tones.near, x, underside - band, 1, band)
+          b.d(ice ? tones.mid : stone.wall, x, underside - 3, 1, 3)
+          if (ice && x % 11 === 0) b.d(tones.rim, x, underside, 1, 2 + lip * 15)
+          if (!ice && speck(x, 57) > 0.965) trailing(b, x, underside - 3, 13 + ridge * 44, p.near, p.mid)
+        } else {
+          // The undercut returns to the cavern wall before the bottom
+          // of the terrain tile can come into view.
+          // A shaft is a local opening. Deep galleries farther down the
+          // road must retain their floors and the steps built above them.
+          const returnToRock = Math.max(0, offset - 425) * 0.7
+          const bottom = round(
+            s.y +
+              153 +
+              Math.min(120, (offset - 163) * 0.81) +
+              returnToRock +
+              11 * drift(x * 0.058, 4, 72),
+          )
+          if (bottom < depth) ctx.clearRect(x, bottom, 1, depth - bottom + 2)
+        }
+      }
+    }
+    return { image: finish(), left: from }
   }
-  return { image: finish(), head, openings, motion, open: mouths.length > 0 }
+  return { strip, head, depth, openings, motion, open: mouths.length > 0 }
 }
 
 export function terrain() {
   const banks = new Map()
-  // Prepare the next screen in small strips while the player approaches.
-  // A restored save or a warp may need the complete image immediately.
-  function bankFor(site, night, visible) {
+  const strips = imageCache(32 * 1024 * 1024)
+  function bankFor(site, night) {
     const p = palette(site, night)
-    const entry = banks.get(p) ?? { work: tile(site, p), picture: null }
+    const bank = banks.get(p) ?? { work: layout(site, p), picture: null }
     banks.delete(p)
-    if (banks.size >= 3) banks.delete(banks.keys().next().value)
-    banks.set(p, entry)
-    if (!entry.picture) {
-      do {
-        const next = entry.work.next()
-        if (next.done) entry.picture = next.value
-      } while (visible && !entry.picture)
-    }
-    return entry.picture
+    if (banks.size >= 4) banks.delete(banks.keys().next().value)
+    banks.set(p, bank)
+    return bank
   }
-  function prepare(stop, night, radius = 0) {
-    bankFor(stop.site, night, false)
-    if (radius)
-      for (const site of stop.site.path.sites) {
-        if (site === stop.site || site.left > stop.x + radius || site.right < stop.x - radius) continue
-        bankFor(site, night, false)
+  function plan(site, night, deadline) {
+    const bank = bankFor(site, night)
+    if (!bank.picture) {
+      bank.picture = advance(bank.work, deadline)
+      if (bank.picture) bank.work = null
+    }
+    return bank.picture
+  }
+
+  let pending
+  function piece(site, night, picture, x, deadline = Infinity) {
+    const left = site.left + Math.floor((x - site.left) / span) * span
+    const key = site.id + '/' + left + '/' + night
+    const hit = strips.get(key)
+    if (hit) return hit
+    if (pending?.key !== key)
+      pending = { key, work: picture.strip(left, Math.min(site.right, left + span)) }
+    const tile = advance(pending.work, deadline)
+    if (!tile) return
+    pending = null
+    return strips.put(key, tile)
+  }
+
+  // Give the ground priority over underground decorations. Warm one
+  // strip beyond the view, including the other side of a district line.
+  function ahead(path, night, left, right, top, bottom) {
+    const deadline = performance.now() + 1.5
+    const nearby = []
+    for (const site of path.sites) {
+      const from = Math.max(site.left, Math.floor(left))
+      const to = Math.min(site.right, Math.ceil(right))
+      if (from >= to) continue
+      const picture = plan(site, night, deadline)
+      if (!picture) return
+      for (let x = from; x < to;) {
+        const tile = piece(site, night, picture, x, deadline)
+        if (!tile) return
+        x = tile.left + tile.image.width
       }
+      nearby.push(...picture.openings)
+    }
+    for (const opening of nearby) {
+      if (performance.now() >= deadline) break
+      opening.prepare(left, right, top, bottom, deadline)
+    }
+  }
+  function prepare(stop, night, radius = span) {
+    ahead(stop.site.path, night, stop.x - radius, stop.x + radius, stop.y - 280, stop.y + 160)
   }
   function paint(
     ctx,
@@ -467,9 +564,15 @@ export function terrain() {
     const visible = []
     for (const site of path.sites) {
       const gap = Math.max(ox - site.right, site.left - ox - W)
-      if (gap > 360) continue
-      const picture = bankFor(site, night, gap <= 0)
       if (gap > 0) continue
+      // An animated opening can spill over the last column at a seam.
+      const picture = plan(site, night)
+      const tiles = []
+      for (let x = Math.max(ox, site.left); x < Math.min(site.right, ox + W);) {
+        const tile = piece(site, night, picture, x)
+        tiles.push(tile)
+        x = tile.left + tile.image.width
+      }
       const { openings } = picture
       for (const draw of openings) draw(ctx, ox, oy, W, t, touch?.site === site ? touch : null)
       // Recess the routes into their walls. The actual ground, ledges,
@@ -483,14 +586,14 @@ export function terrain() {
           openingArt(brush(ctx), p, { night, finds }, t)
           ctx.restore()
         }
-      visible.push({ site, picture })
+      visible.push({ site, picture, tiles })
     }
     // The mine railway runs inside these caverns, in front of their back walls.
     sidings(ctx, path, ox, oy, W, night, aboard, true)
     if (track) ctx.drawImage(track, 0, 0)
-    for (const { site, picture } of visible) {
-      const { image, head, motion, open } = picture
-      ctx.drawImage(image, site.left - ox, -oy - head)
+    for (const { site, picture, tiles } of visible) {
+      const { head, depth, motion, open } = picture
+      for (const tile of tiles) ctx.drawImage(tile.image, tile.left - ox, -oy - head)
       if (motion.length) {
         ctx.save()
         ctx.translate(-ox, -oy)
@@ -498,12 +601,13 @@ export function terrain() {
         for (const stroke of motion) stroke(pen, t)
         ctx.restore()
       }
-      const foot = image.height - head - oy
+      const foot = depth - oy
       if (foot < ctx.canvas.height && !open) {
         ctx.fillStyle = blend(dark, palette(site, night).near, 0.12)
-        ctx.fillRect(site.left - ox, foot, image.width, ctx.canvas.height - foot)
+        ctx.fillRect(site.left - ox, foot, site.right - site.left, ctx.canvas.height - foot)
       }
     }
+    ahead(path, night, ox - 360, ox + W + 360, oy - 80, oy + ctx.canvas.height + 80)
   }
   return { paint, prepare }
 }

@@ -8,7 +8,7 @@ import { riverbed } from './river.js'
 
 const { sin, cos, round, min, PI } = Math
 
-function roots(b, w, move) {
+function* roots(b, w, move) {
   const { pool: q, left, right } = w
   const { d, line, disk } = b
   const { top, seam } = q
@@ -20,8 +20,10 @@ function roots(b, w, move) {
   }
   for (let i = -5; i <= 4; i++) {
     const x = seam + 123 * i - 36
+    if (x + 80 < left || x - 80 > right) continue
     const y = top - 145 + sin(i * 3) * 27
     for (const sign of [-1, 1]) {
+      yield
       const path = [
         [x, top - 465, 20],
         [x - sign * 15, y - 87, 13],
@@ -86,8 +88,8 @@ const materials = {
   metro: ['#10162b', '#383856'],
   laundry: ['#211934', '#805161'],
 }
-export function excavation(b, p, w, top, base, move) {
-  if (w.pool) return roots(b, w, move)
+export function* excavation(b, p, w, top, base, move) {
+  if (w.pool) return yield* roots(b, w, move)
   const { d, line, disk, rnd } = b
   const { left, right, excavation: kind } = w
   const [ink, light] = materials[kind]
@@ -95,6 +97,7 @@ export function excavation(b, p, w, top, base, move) {
   for (let y = top; y < base; y += 6)
     d(blend(ink, light, 0.65 + 0.25 * sin(y / 94)), left, y, right - left + 1, 6)
   for (let x = left; x <= right; x++) {
+    if (x % 128 === 0) yield
     const y = w.support.surface(x),
       h = w.surface(x) - y
     const a = drift(x / 47, 2, 11)
@@ -188,6 +191,7 @@ export function excavation(b, p, w, top, base, move) {
     return
   }
   for (let x = left + 41; x < right - 20; x += 109) {
+    yield
     const y = w.surface(x),
       roof = w.support.surface(x)
     if (kind === 'roost') {

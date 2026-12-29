@@ -232,13 +232,15 @@ test('The steps out of a lower street survive the final terrain cutaway', (t) =>
     const image = terrain()
     view.copies.length = 0
     image.paint(ctx, s.path, w.left, 0, w.right - w.left, false, 0)
-    const [tile, ox, oy] = view.copies.find(
-      ([canvas]) => canvas.width === s.right - s.left && canvas.pixels,
-    )
+    const tiles = view.copies.filter(([canvas]) => canvas.pixels)
     const p = palette(s, false)
     const lit = [tint(p.rim), tint(p.light)]
     for (const step of flight.steps) {
       for (let x = step.left; x <= step.right; x++) {
+        const [tile, ox, oy] = tiles.find(([image, left]) => {
+          const u = x - w.left - left
+          return u >= 0 && u < image.width
+        })
         const at = x - w.left - ox + (Math.round(step.surface(x)) - oy) * tile.width
         assert.ok(lit.includes(tile.pixels[at]), w.trail + ' at ' + (x - s.left))
       }

@@ -1,3 +1,4 @@
+import { circle } from '../scenery/paths.js'
 import { brush } from '../../art/brush.js'
 import { hull } from '../../lands/kit/behind/marks.js'
 import { halo } from '../scenery/light.js'
@@ -92,7 +93,7 @@ function throughGlass(b, g, c, W, H, t) {
   disk(c.rope, 0, 0, r + 6)
   disk(c.ink, 0, 0, r + 4)
   ctx.beginPath()
-  ctx.arc(0, 0, r, 0, PI * 2)
+  circle(ctx, 0, 0, r)
   ctx.clip()
   d(c.iron, -110, -110, 220, 220)
   for (let i = 0; i < 64; i++) d(c.ice, 92 * sin(i * 51), 96 * cos(i * 43), 1 + (i % 2), 1)

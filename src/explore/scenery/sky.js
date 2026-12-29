@@ -1,6 +1,6 @@
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { brush } from '../../art/brush.js'
-import { speck, drift } from '../../lands/kit/paint/raster.js'
+import { speck, drift, tint, plain } from '../../lands/kit/paint/raster.js'
 import { halo } from './light.js'
 import { blend, palette } from './palettes.js'
 import { districtAt, width } from '../routes.js'
@@ -70,11 +70,13 @@ export function crossingSky(from, night, t, driftX = 0) {
   return p
 }
 
-// Dither one short strip and tile it across the sky. A changing sky only
-// costs a few hundred marks, regardless of the size of the window.
+// The pair of alternating pixels in each row repeats across the sky.
+// Write the swatch in memory as the palette changes at a district line.
 export function heavens(W, H) {
   const swatch = canvas(32, H)
-  const { d } = brush(swatch.getContext('2d'))
+  const ctx = plain(swatch)
+  const data = ctx.createImageData(32, H)
+  const pixels = new Uint32Array(data.data.buffer)
   const pattern = [0, 2, 3, 1]
   let key
   function grade(p) {
@@ -82,16 +84,18 @@ export function heavens(W, H) {
     if (next === key) return
     key = next
     const tones = Array.from({ length: 17 }, (_, i) =>
-      i < 8 ? blend(p.top, p.sky, i / 8) : blend(p.sky, p.haze, (i - 8) / 8),
+      tint(i < 8 ? blend(p.top, p.sky, i / 8) : blend(p.sky, p.haze, (i - 8) / 8)),
     )
-    for (let y = 0; y < 208; y++) {
+    for (let y = 0; y < min(208, H); y++) {
       const i = Math.floor(y / 13)
       const shade = round((y / 13 - i) ** 2 * 4)
-      d(tones[i], 0, y, 32)
-      for (let j = 0; j < 2; j++)
-        if (pattern[j + (y % 2) * 2] < shade) for (let x = j; x < 32; x += 2) d(tones[i + 1], x, y)
+      for (let j = 0; j < 2; j++) {
+        const color = pattern[j + (y % 2) * 2] < shade ? tones[i + 1] : tones[i]
+        for (let x = j; x < 32; x += 2) pixels[32 * y + x] = color
+      }
     }
-    d(p.haze, 0, 208, 32, H - 208)
+    pixels.fill(tones[16], 208 * 32)
+    ctx.putImageData(data, 0, 0)
   }
 
   return function paint(ctx, p, t, lift) {

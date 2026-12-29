@@ -1,3 +1,4 @@
+import { circle } from '../scenery/paths.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
 import { lookout } from './echoes.js'
 import { brush } from '../../art/brush.js'
@@ -336,7 +337,6 @@ export function iris(ctx, g, pos, W, H) {
   ctx.fillStyle = dark
   ctx.beginPath()
   ctx.rect(0, 0, W, H)
-  ctx.moveTo(pos.x + r, pos.y - 19)
-  ctx.arc(pos.x, pos.y - 19, r, 0, Math.PI * 2, true)
+  circle(ctx, pos.x, pos.y - 19, r)
   ctx.fill('evenodd')
 }

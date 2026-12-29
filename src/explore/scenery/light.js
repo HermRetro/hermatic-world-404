@@ -22,3 +22,16 @@ export function halo(ctx, x, y, r, color) {
   }
   ctx.drawImage(image, Math.round(x) - r, Math.round(y) - r)
 }
+
+// Light shafts have two straight edges. Follow them from the same ends
+// as hull(), keeping its pixel rounding and the order of translucent spans.
+export function shaft(ctx, bounds, color, top, bottom, a, b, c, d) {
+  const first = Math.max(top, bounds?.top ?? top)
+  const last = Math.min(bottom, bounds?.bottom ?? bottom)
+  ctx.fillStyle = color
+  for (let y = first; y < last; y++) {
+    const left = Math.round(d + ((y - bottom) * (a - d)) / (top - bottom))
+    const right = Math.round(b + ((y - top) * (c - b)) / (bottom - top))
+    ctx.fillRect(left, y, Math.max(1, right - left), 1)
+  }
+}

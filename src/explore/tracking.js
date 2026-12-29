@@ -28,7 +28,8 @@ export function follower(rate) {
     previous = target
     return position
   }
-  return { follow, translate }
+  const settled = () => Math.abs(position - previous) < 1e-7 && Math.abs(lead - previous) < 1e-7
+  return { follow, translate, settled }
 }
 
 // A small jump on the same road leaves the horizon alone. In a shaft

@@ -1,3 +1,4 @@
+import { branch as staticBranch } from '../scenery/cache.js'
 import { hull, limb } from '../../lands/kit/behind/marks.js'
 import { lineOf } from '../life/craft.js'
 import { bark, cedar } from '../scenery/boughs.js'
@@ -54,10 +55,10 @@ function lanterns(b, c, w, t) {
     const u = x < fork ? (x - w.left) / (fork - w.left) : (w.right - x) / (w.right - fork)
     return 5 + 9 * u + 14 * u ** 4 + 2 * sin(x * 0.09)
   }
-  limb(b, c.ink, stem, 2)
-  limb(b, wood.shade, stem)
+  staticBranch(b, c.ink, stem, 2)
+  staticBranch(b, wood.shade, stem)
   for (const f of [-0.43, 0.12, 0.67])
-    limb(
+    staticBranch(
       b,
       f > 0.5 ? wood.grain : wood.wood,
       stem.map(([x, y, r]) => [x + f * r, y, r * 0.13]),
@@ -98,9 +99,9 @@ function grove(b, c, w, t) {
     [m + bend, y + 0.48 * (h - y), r * 0.78],
     [m, y + 19, r * 0.54],
   ]
-  limb(b, c.ink, bole, 2)
-  limb(b, bark, bole)
-  limb(
+  staticBranch(b, c.ink, bole, 2)
+  staticBranch(b, bark, bole)
+  staticBranch(
     b,
     leaf ? c.sage : c.shade,
     bole.map(([x, v, R]) => [x - R * 0.6, v, R * 0.16]),
@@ -113,8 +114,8 @@ function grove(b, c, w, t) {
       [m + (e - m) * 0.65, w.surface(m + (e - m) * 0.65) + 9, 5],
       [e, w.surface(e) + 2, 1],
     ]
-    limb(b, c.ink, branch, 2)
-    limb(b, bark, branch)
+    staticBranch(b, c.ink, branch, 2)
+    staticBranch(b, bark, branch)
     const x = m + (e - m) * 0.4,
       v = w.surface(x)
     line(c.shade, x, v + 9, x + 22 * dir, v + 29, 2)

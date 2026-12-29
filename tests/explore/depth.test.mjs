@@ -203,12 +203,13 @@ test('The five views of Sunset Lake share one moving waterline through each cros
       copies.length = 0
       paint(screen.getContext('2d'), lake.path, seam + dx, 0, 2, false)
       const centre = Math.round(screen.width / 2 - (dx * span) / width)
-      const panels = copies.filter((c) => c[3] === span)
+      const panels = copies.filter((c) => c[0].width === span && c.length === 10)
       assert.deepEqual(
-        panels.map((c) => c[5]),
+        panels.map((c) => c[5] - c[1]),
         [centre - span, centre],
       )
-      assert.equal(panels[0][6], panels[1][6])
+      assert.equal(panels[0][6] - panels[0][2], panels[1][6] - panels[1][2])
+      assert.equal(panels[0][3] + panels[1][3], screen.width)
       // The whole lake is mirrored as one image across the meeting point.
       const reflection = copies.filter((c) => c[3] === screen.width && c[6] > 0)
       assert.equal(reflection.length, 1)
@@ -231,9 +232,9 @@ test('The skyline stays level on each carriage roof while the ground drops away 
       paint(screen.getContext('2d'), s.path, x, walk.surface(x), 2, false)
       // Exclude adjacent districts entering at the edges.
       const left = Math.round(320 - (((x - s.left) % width) * span) / width)
-      const layer = copies.find((c) => c[3] === span && c[5] === left)
+      const layer = copies.find((c) => c[0].width === span && c[5] - c[1] === left)
       assert.ok(layer)
-      heights.add(layer[6])
+      heights.add(layer[6] - layer[2])
     }
     assert.equal(heights.size, 1, walk.trail)
   }

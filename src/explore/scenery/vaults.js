@@ -1,3 +1,4 @@
+import { advance, imageCache } from './cache.js'
 import { excavation } from '../journeys/vault.js'
 import { undercity } from '../towns/undercity.js'
 import { canvas } from '@hermretro/hermatic-engine/core/pixels'
@@ -68,10 +69,11 @@ function lanterns(b, p, w, move) {
   pool(b, p, w, y, move)
 }
 
-function fossil(b, p, w, move) {
+function* fossil(b, p, w, move) {
   const { d, rnd } = b
   const { left, right } = w
   for (let i = left + 41; i < right; i += 62 + round(74 * rnd())) {
+    yield
     const h = roofOf(w, i)
     const z = w.surface(i)
     const shift = round((rnd() - 0.46) * 103)
@@ -394,7 +396,7 @@ function cascades(b, p, w, move) {
 // The mill and the abbey share a single leat. Lay the bays out from the
 // meeting point in both directions, with one continuous water level and
 // brick courses even where the towpath rises above the water.
-function millrace(b, p, w, move) {
+function* millrace(b, p, w, move) {
   const { d } = b
   const join = w.east ? w.right : w.left
   const level = 182
@@ -408,6 +410,7 @@ function millrace(b, p, w, move) {
   for (let y = Math.floor(w.support.top / 4) * 4; y < level; y += 4)
     d(blend(masonry, water, Math.max(0, (y - 40) / 147)), w.left, y, w.right - w.left + 1, 4)
   for (let x = w.left; x <= w.right; x++) {
+    if (x % 64 === 0) yield
     const u = Math.abs(x - join - round((x - join) / 208) * 208)
     const arch = round(105 - 68 * Math.sqrt(Math.max(0, 1 - (u / 91) ** 2)))
     const y = u > 91 ? level : arch
@@ -553,7 +556,7 @@ function darkroom(b, p, w, move) {
   }
 }
 
-function cavern(b, p, w, top, base, move) {
+function* cavern(b, p, w, top, base, move) {
   const { left, right, trail } = w
   const lake = trail === 'Lantern Hollow'
   const tone =
@@ -570,6 +573,7 @@ function cavern(b, p, w, top, base, move) {
     b.d(blend(tone.near, wash, 0.2 + 0.75 * Math.sin(u * Math.PI)), left, y, right - left + 1, 4)
   }
   for (let x = left; x <= right; x++) {
+    if (x % 96 === 0) yield
     const a = roofOf(w, x)
     const z = w.surface(x)
     const tooth = drift(x * 0.014, 5, p.seed)
@@ -595,12 +599,14 @@ function cavern(b, p, w, top, base, move) {
   else if (trail === 'Salt Cove') saltCove(b, tone, w, move)
   else if (p.id === 'still') darkroom(b, tone, w, move)
   else if (p.id === 'whispering-pines')
-    fossil(b, { ...tone, mid: blend(p.mid, '#427560', 0.43) }, w, move)
+    yield* fossil(b, { ...tone, mid: blend(p.mid, '#427560', 0.43) }, w, move)
   else if (p.id === 'rainwell') cascades(b, tone, w, move)
-  else if (p.country === 'earth') fossil(b, tone, w, move)
+  else if (p.country === 'earth') yield* fossil(b, tone, w, move)
   else if (p.id === 'waterworks') pumps(b, tone, w, move)
   else seam(b, tone, w, move)
 }
+
+const galleries = imageCache(24 * 1024 * 1024)
 
 // Only the shaped opening behind its own deck is painted. The terrain
 // pass on top occludes the moving details with walls, pilings and supports.
@@ -608,25 +614,40 @@ export function vault(w, p) {
   const { left, right, trail } = w
   const top = Math.floor(w.support.top)
   const base = Math.ceil(w.bottom) + (w.chasm ? 250 : w.pool ? 182 : 31)
-  const image = canvas(right - left + 1, base - top)
-  const ctx = image.getContext('2d')
-  ctx.translate(-left, -top)
-  const b = brush(ctx, p.seed * 97 + Math.abs(left))
-  const strokes = []
-  const move = (fn) => strokes.push(fn)
-  if (w.excavation) excavation(b, p, w, top, base, move)
-  else if (w.understreet) undercity(b, p, w, move)
-  else if (trail === 'Millrace') millrace(b, p, w, move)
-  else cavern(b, p, w, top, base, move)
-  // Where another walk continues below, the pool ends at its supporting
-  // deck. It must not paint a rectangular strip across the next opening.
-  const overWater = w.site.walks.some((lower) => lower.bay && lower.support === w)
-  for (let x = left; x <= right; x++) {
-    ctx.clearRect(x, top, 1, roofOf(w, x) - top)
-    if (overWater) ctx.clearRect(x, round(w.surface(x)) + 5, 1, base - top)
+  const key = [p.id, !!p.night, trail, left, right].join('/')
+  function* background(image, strokes) {
+    const ctx = image.getContext('2d')
+    ctx.translate(-left, -top)
+    const b = brush(ctx, p.seed * 97 + Math.abs(left))
+    const move = (fn) => strokes.push(fn)
+    if (w.excavation) yield* excavation(b, p, w, top, base, move)
+    else if (w.understreet) yield* undercity(b, p, w, move)
+    else if (trail === 'Millrace') yield* millrace(b, p, w, move)
+    else yield* cavern(b, p, w, top, base, move)
+    // Stop at a supporting deck where another walk continues below.
+    const overWater = w.site.walks.some((lower) => lower.bay && lower.support === w)
+    for (let x = left; x <= right; x++) {
+      if (x % 256 === 0) yield
+      ctx.clearRect(x, top, 1, roofOf(w, x) - top)
+      if (overWater) ctx.clearRect(x, round(w.surface(x)) + 5, 1, base - top)
+    }
+    return true
   }
-  return function draw(ctx, ox, oy, W, t, touch) {
-    if (left > ox + W || right < ox || top > oy + ctx.canvas.height || base < oy) return
+  function prepare(x0, x1, y0, y1, deadline = Infinity) {
+    if (left > x1 || right < x0 || top > y1 || base < y0) return
+    let tile = galleries.get(key)
+    if (!tile) {
+      const image = canvas(right - left + 1, base - top)
+      const strokes = []
+      tile = galleries.put(key, { image, strokes, work: background(image, strokes) })
+    }
+    if (tile.work && advance(tile.work, deadline)) tile.work = null
+    if (!tile.work) return tile
+  }
+  function draw(ctx, ox, oy, W, t, touch) {
+    const tile = prepare(ox, ox + W, oy, oy + ctx.canvas.height)
+    if (!tile) return
+    const { image, strokes } = tile
     ctx.drawImage(image, left - ox, top - oy)
     ctx.save()
     ctx.translate(-ox, -oy)
@@ -634,4 +655,6 @@ export function vault(w, p) {
     for (const stroke of strokes) stroke(b, t, touch)
     ctx.restore()
   }
+  draw.prepare = prepare
+  return draw
 }

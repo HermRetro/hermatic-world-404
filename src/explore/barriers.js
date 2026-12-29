@@ -518,42 +518,36 @@ function ledge(b, p, w, base, group) {
   }
 }
 
-export function barriers(b, p, site, move) {
+export function barrier(b, p, site, group, move) {
   const base = (x) => round(site.floor.surface(x))
   const edge = blend(p.rim, p.mid, 0.45)
-  for (const group of site.obstacles) {
-    if (site.id === 'canopy' && group.pieces[0].material === 'root') hangingRoots(b, p, group, base)
-    for (const w of group.pieces) {
-      const { left, right, material } = w
-      if (material === 'books' || material === 'paper') block(b, p, w, site.floor)
-      else if (['ice', 'basalt', 'crystal', 'ballast', 'rock', 'clay'].includes(material))
-        crag(b, p, w, base)
-      else if (w.solid && material === 'root') stump(b, p, w, base)
-      else if (w.solid) face(b, p, w, base, move)
-      else ledge(b, p, w, base, group)
-      if (material === 'root') {
-        const radius = (right - left) / 2
-        const depth = (x) =>
-          (w.solid ? 9 : 5) + (w.solid ? 7 : 11) * (1 - ((x - left - radius) / radius) ** 2)
-        bark(b, p, left, right - 1, (x) => round(w.surface(x)), depth, left)
-        continue
-      }
-      for (let x = left; x < right; x++) {
-        const top = round(w.surface(x))
-        const i = x - left
-        if (!w.solid) b.d(ink, x, top, 1, 6)
-        const living = ['clay', 'straw'].includes(material)
-        if (living && b.rnd() < 0.27) b.d(edge, x, top - 2, 1, 3)
-        b.d(edge, x, top, 1, living ? 4 + b.rnd() * 4 : 4)
-        b.d(p.rim, x, top, 1, material === 'ice' ? 4 : 2)
-        if (material === 'ice') b.d(p.light, x, top)
-        if (
-          !living &&
-          !['rock', 'ice', 'basalt', 'ballast', 'crystal'].includes(material) &&
-          i % 17 === 0
-        )
-          b.d(p.mid, x, top + 2, 1, 3)
-      }
+  if (site.id === 'canopy' && group.pieces[0].material === 'root') hangingRoots(b, p, group, base)
+  for (const w of group.pieces) {
+    const { left, right, material } = w
+    if (material === 'books' || material === 'paper') block(b, p, w, site.floor)
+    else if (['ice', 'basalt', 'crystal', 'ballast', 'rock', 'clay'].includes(material))
+      crag(b, p, w, base)
+    else if (w.solid && material === 'root') stump(b, p, w, base)
+    else if (w.solid) face(b, p, w, base, move)
+    else ledge(b, p, w, base, group)
+    if (material === 'root') {
+      const radius = (right - left) / 2
+      const depth = (x) =>
+        (w.solid ? 9 : 5) + (w.solid ? 7 : 11) * (1 - ((x - left - radius) / radius) ** 2)
+      bark(b, p, left, right - 1, (x) => round(w.surface(x)), depth, left)
+      continue
+    }
+    for (let x = left; x < right; x++) {
+      const top = round(w.surface(x))
+      const i = x - left
+      if (!w.solid) b.d(ink, x, top, 1, 6)
+      const living = ['clay', 'straw'].includes(material)
+      if (living && b.rnd() < 0.27) b.d(edge, x, top - 2, 1, 3)
+      b.d(edge, x, top, 1, living ? 4 + b.rnd() * 4 : 4)
+      b.d(p.rim, x, top, 1, material === 'ice' ? 4 : 2)
+      if (material === 'ice') b.d(p.light, x, top)
+      if (!living && !['rock', 'ice', 'basalt', 'ballast', 'crystal'].includes(material) && i % 17 === 0)
+        b.d(p.mid, x, top + 2, 1, 3)
     }
   }
 }

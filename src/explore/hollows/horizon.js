@@ -1,4 +1,5 @@
-import { hull, limb } from '../../lands/kit/behind/marks.js'
+import { branch, stamp } from '../scenery/cache.js'
+import { hull } from '../../lands/kit/behind/marks.js'
 import { halo } from '../scenery/light.js'
 import { dark, hot, fire, beacon } from './marks.js'
 import { blend } from '../scenery/palettes.js'
@@ -147,25 +148,27 @@ function heart(b, t, g, left, top, right, bottom) {
     for (let j = 0; j < 4; j++) {
       const y = -120 + j * 330 + 60 * sin(k * 8)
       if (y + 155 < top || y - 113 > bottom) continue
-      limb(b, '#262138', [
+      branch(b, '#262138', [
         [x + 76, y + 120, 54],
         [x + 101, y + 46, 27],
         [x + 245, y - 45, 11],
         [x + 287, y - 74, 2],
       ])
       if (j === 0 || j === 1) {
-        for (let i = 0; i < 18; i++) {
-          const X = x + 50 + i * 13,
-            Y = y - 35 + 21 * sin(i * 0.63 + k)
-          disk('#1c3a41', X, Y, 39, 27)
-          disk('#306052', X, Y - 11, 37, 18)
-          disk('#4f805c', X, Y - 20, 24, 10)
-          if (i % 2) d('#326557', X, Y + 10, 2, 18 + (i % 4) * 18)
-        }
+        stamp(b, 'leaves/' + k + '/' + j, x + 10, floor(y) - 90, 302, 166, ({ disk, d }) => {
+          for (let i = 0; i < 18; i++) {
+            const X = x + 50 + i * 13,
+              Y = y - 35 + 21 * sin(i * 0.63 + k)
+            disk('#1c3a41', X, Y, 39, 27)
+            disk('#306052', X, Y - 11, 37, 18)
+            disk('#4f805c', X, Y - 20, 24, 10)
+            if (i % 2) d('#326557', X, Y + 10, 2, 18 + (i % 4) * 18)
+          }
+        })
       } else if ((k + j) % 3 !== 1) {
         const X = x + 148,
           Y = y + 39
-        limb(b, '#231c32', [
+        branch(b, '#231c32', [
           [x + 66, y + 98, 22],
           [X - 10, Y + 10, 13],
           [X + 48, Y, 3],
@@ -206,6 +209,7 @@ function mountain(b, t, g, l, u, W, H) {
   for (let j = 0; j < 24; j++) {
     const x = ((j * 166 + 13 * t) % 2160) - 358,
       y = -168 + 117 * sin(j * 13)
+    if (x + 142 < l || x - 45 > l + W || y + 19 < u || y - 19 > u + H) continue
     for (let i = 0; i < 5; i++)
       b.disk('#f2d8ee2a', x + 24 * i, y - 5 * sin(i * 5 + j), 43, 9 + 3 * sin(i))
   }
@@ -217,40 +221,43 @@ function mountain(b, t, g, l, u, W, H) {
     const x = i * 205 - 206,
       y = abs(sin(i * 5 + 3)) * 208 - 92
     if (x + 270 < l * 0.83 || x - 260 > l * 0.83 + W || y > u * 0.91 + H) continue
-    const far = g.night ? '#384679' : '#6778a0'
-    const ridge = [
-      [x - 248, 643],
-      [x - 128, y + 180],
-      [x - 97, y + 160],
-      [x - 56, y + 64],
-      [x - 22, y + 41],
-      [x, y],
-      [x + 19, y + 18],
-      [x + 65, y + 104],
-      [x + 92, y + 117],
-      [x + 232, 642],
-    ]
-    hull(b, far, ridge)
-    hull(b, g.night ? '#262f58' : '#404e78', [
-      [x, y],
-      [x + 19, y + 18],
-      [x + 65, y + 104],
-      [x + 92, y + 117],
-      [x + 232, 642],
-      [x - 70, 642],
-      [x + 5, y + 151],
-      [x - 11, y + 116],
-      [x + 8, y + 60],
-    ])
-    hull(b, g.night ? '#7789b3' : '#dccfdc', [
-      ...ridge.slice(3, 8),
-      [x + 20, y + 61],
-      [x + 28, y + 91],
-      [x - 1, y + 39],
-      [x - 27, y + 94],
-      [x - 24, y + 56],
-      [x - 56, y + 80],
-    ])
+    const peak = floor(y)
+    stamp(b, 'summit/' + g.night + '/' + i, x - 249, peak, 484, 644 - peak, (b) => {
+      const far = g.night ? '#384679' : '#6778a0'
+      const ridge = [
+        [x - 248, 643],
+        [x - 128, y + 180],
+        [x - 97, y + 160],
+        [x - 56, y + 64],
+        [x - 22, y + 41],
+        [x, y],
+        [x + 19, y + 18],
+        [x + 65, y + 104],
+        [x + 92, y + 117],
+        [x + 232, 642],
+      ]
+      hull(b, far, ridge)
+      hull(b, g.night ? '#262f58' : '#404e78', [
+        [x, y],
+        [x + 19, y + 18],
+        [x + 65, y + 104],
+        [x + 92, y + 117],
+        [x + 232, 642],
+        [x - 70, 642],
+        [x + 5, y + 151],
+        [x - 11, y + 116],
+        [x + 8, y + 60],
+      ])
+      hull(b, g.night ? '#7789b3' : '#dccfdc', [
+        ...ridge.slice(3, 8),
+        [x + 20, y + 61],
+        [x + 28, y + 91],
+        [x - 1, y + 39],
+        [x - 27, y + 94],
+        [x - 24, y + 56],
+        [x - 56, y + 80],
+      ])
+    })
     line('#8790b090', x - 68, y + 123, x - 116, y + 249, 3)
     line('#9ea3c674', x - 65, y + 149, x - 89, y + 227, 2)
   }
@@ -259,36 +266,41 @@ function mountain(b, t, g, l, u, W, H) {
     const x = i * 242,
       y = 342 + 86 * sin(4 * i)
     if (x + 253 < l || x - 254 > l + W) continue
-    hull(b, '#243057', [
-      [x - 250, 824],
-      [x - 67, y + 86],
-      [x - 35, y + 63],
-      [x, y],
-      [x + 53, y + 52],
-      [x + 93, y + 147],
-      [x + 251, 831],
-    ])
-    hull(b, '#385587', [
-      [x - 250, 824],
-      [x - 67, y + 86],
-      [x - 35, y + 63],
-      [x, y],
-      [x - 18, y + 98],
-      [x - 72, 825],
-    ])
+    if (y > u + H || 832 < u) continue
+    stamp(b, 'ridge/' + i, x - 251, floor(y), 504, 832 - floor(y), (b) => {
+      hull(b, '#243057', [
+        [x - 250, 824],
+        [x - 67, y + 86],
+        [x - 35, y + 63],
+        [x, y],
+        [x + 53, y + 52],
+        [x + 93, y + 147],
+        [x + 251, 831],
+      ])
+      hull(b, '#385587', [
+        [x - 250, 824],
+        [x - 67, y + 86],
+        [x - 35, y + 63],
+        [x, y],
+        [x - 18, y + 98],
+        [x - 72, 825],
+      ])
+    })
   }
   for (const x of [282, 837]) {
     const y = x === 282 ? 211 : 260
     if (x + 160 < l || x - 56 > l + W) continue
-    hull(b, '#34466e', [
-      [x - 62, 700],
-      [x - 33, y + 58],
-      [x - 7, y + 14],
-      [x + 42, y - 8],
-      [x + 92, y],
-      [x + 136, y + 62],
-      [x + 177, 796],
-    ])
+    stamp(b, 'falls/' + x, x - 63, y - 9, 242, 806 - y, (b) =>
+      hull(b, '#34466e', [
+        [x - 62, 700],
+        [x - 33, y + 58],
+        [x - 7, y + 14],
+        [x + 42, y - 8],
+        [x + 92, y],
+        [x + 136, y + 62],
+        [x + 177, 796],
+      ]),
+    )
     for (let i = 0; i < 25; i++) {
       const a = x + i * 4,
         drop = y + round(4 * sin(i * 0.39) + 8 * cos(i * 0.12))
@@ -301,6 +313,7 @@ function mountain(b, t, g, l, u, W, H) {
   }
   for (let i = 0; i < 7; i++) {
     const x = ((t * 42 + 178 * i + 170) % 1550) - 93
+    if (x < l - 40 || x > l + W + 40) continue
     migrant(b, x, 133 + i * 32 + 32 * sin(x * 0.014 + i), t * 2 + i, '#303960')
   }
   for (let x = l; x < l + W; x++) {
@@ -311,6 +324,7 @@ function mountain(b, t, g, l, u, W, H) {
   for (let j = 0; j < 8; j++) {
     const x = 236 * j - 130,
       y = 752 + 61 * sin(j * 8)
+    if (x - 86 > l + W || x + 205 < l || y - 96 > u + H) continue
     // Behind the timbers is one continuous wall, including the joins
     // below the ice where mine bays are staggered.
     d('#14182d', x - 80, y, 264, 640)

@@ -245,14 +245,24 @@ export function scenery(W, H) {
       ctx.drawImage(image, x - origin, y - top)
       return
     }
-    work.clearRect(0, 0, image.width, image.height)
-    work.drawImage(image, 0, 0)
+    // The scratch sheet can be much larger than the visible panel. Keep
+    // the original coordinates for moving strokes, including reflections.
+    const left = Math.max(0, origin - x)
+    const above = Math.max(0, top - y)
+    const right = Math.min(image.width, origin - x + ctx.canvas.width)
+    const base = Math.min(image.height, top - y + ctx.canvas.height)
+    const w = right - left,
+      h = base - above
+    if (w <= 0 || h <= 0) return
+    work.clearRect(left, above, w, h)
+    work.drawImage(image, left, above, w, h, left, above, w, h)
     work.save()
     work.translate(origin, top)
     const b = brush(work)
-    for (const stroke of strokes) stroke(b, t, touch, exposure)
+    const bounds = { left: left - origin, right: right - origin, top: above - top, bottom: base - top }
+    for (const stroke of strokes) stroke(b, t, touch, exposure, bounds)
     work.restore()
-    ctx.drawImage(ink, 0, 0, image.width, image.height, x - origin, y - top, image.width, image.height)
+    ctx.drawImage(ink, left, above, w, h, x - origin + left, y - top + above, w, h)
   }
 
   function roadscape(ctx, path, center, height, frame, rise = 0, shift = 0, peak = null) {

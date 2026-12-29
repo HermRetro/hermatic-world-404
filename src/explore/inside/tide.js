@@ -1,3 +1,4 @@
+import { columns } from '../scenery/paths.js'
 import { brush } from '../../art/brush.js'
 import { hull } from '../../lands/kit/behind/marks.js'
 import { halo } from '../scenery/light.js'
@@ -404,9 +405,20 @@ function paint(ctx, g) {
   // inside the openwork, including when the whole roof is in view.
   ctx.save()
   ctx.beginPath()
-  ctx.moveTo(15, 786)
-  for (let x = 155; x < width; x += 310) ctx.ellipse(x, 128, 155, 107, 0, PI, 2 * PI)
-  ctx.lineTo(width - 15, 786)
+  if (typeof document === 'undefined') {
+    const arch = (x) => 128 - 107 * Math.sqrt(1 - ((x % 310) / 155 - 1) ** 2)
+    columns(ctx, 15, width - 15, arch, 786)
+    for (let i = 0; i < 15; i++) {
+      const y = Math.round(arch(i))
+      const h = 128 + Math.round(((786 - 128) * (i + 0.5)) / 15) - y
+      ctx.rect(i, y, 1, h)
+      ctx.rect(width - 1 - i, y, 1, h)
+    }
+  } else {
+    ctx.moveTo(15, 786)
+    for (let x = 155; x < width; x += 310) ctx.ellipse(x, 128, 155, 107, 0, PI, 2 * PI)
+    ctx.lineTo(width - 15, 786)
+  }
   ctx.clip()
   ctx.drawImage(g.night ? (night ??= seafloor(true)) : (day ??= seafloor(false)), 0, 0)
   water(b, t, age)

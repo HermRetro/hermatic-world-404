@@ -61,14 +61,17 @@ function lighthouse(b, p, x, y, t) {
   halo(b.ctx, x, lens, 24 + round(12 * (1 - sweep * sweep)), warm)
 }
 
-export function headlands(b, p, W, y, u, t) {
+export function headlands(b, p, W, y, u, t, left = 0, right = W) {
   const { d } = b
   // The outer shore is one eroded ridge. A second, lower bank has
   // fingers of pine, with occasional clear water all the way to the sun.
   const origin = round(W / 2 - u * 496)
   const ridge = blend(p.mid, p.far, 0.68)
   const shore = blend(p.mid, p.far, 0.21)
-  for (let i = -origin; i < W - origin; i++) {
+  // Even the tallest pine is below the picture on the high road.
+  const start = Math.max(0, left - 6) - origin
+  const end = y - 48 < b.ctx.canvas.height ? Math.min(W, right + 6) - origin : start
+  for (let i = start; i < end; i++) {
     const rock = drift(i * 0.007, 21, 745)
     const shoulder = drift(i * 0.022, 11, 748)
     const v = round(y - 3 - 19 * rock - 12 * shoulder - 6 * drift(i * 0.09, 2, 43))

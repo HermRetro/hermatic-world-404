@@ -144,7 +144,8 @@ export function passage(W, H) {
     const sky = covered ? { ...p, clear: 0, stars: 0, aurora: 0 } : { ...p, height: p.height - shift }
     paintSky(film, sky, t, 0)
     if (shift) film.restore()
-    strait(brush(film, 431), p, W, level, u, t, stop.vista)
+    // Reflection rows sample up to ten pixels on either side of the inlet.
+    strait(brush(film, 431), p, W, level, u, t, stop.vista, left - 11, right + 11)
     if (level < H) {
       mirror.drawImage(image, 0, 0)
       water(film, { ...p, seed: 37 }, mirror.canvas, level, t, span * u * 0.46)
